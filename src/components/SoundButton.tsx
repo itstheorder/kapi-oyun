@@ -1,0 +1,32 @@
+import { useState } from "react";
+import { sound, useSoundSettings } from "../audio";
+
+export default function SoundButton({ className }: { className?: string }) {
+  const s = useSoundSettings();
+  const [open, setOpen] = useState(false);
+  const off = !s.music && !s.sfx;
+  return (
+    <div className={`snd ${className ?? ""}`} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+      <button className="snd-btn" onClick={() => { sound.unlock(); setOpen((o) => !o); }} aria-label="Ses ayarları">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+          {off ? (
+            <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          ) : (
+            <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+          )}
+        </svg>
+      </button>
+      {open && (
+        <div className="snd-menu">
+          <button className={s.music ? "on" : ""} onClick={() => sound.toggle("music")}>
+            <span>Müzik</span><i />
+          </button>
+          <button className={s.sfx ? "on" : ""} onClick={() => sound.toggle("sfx")}>
+            <span>Ses</span><i />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

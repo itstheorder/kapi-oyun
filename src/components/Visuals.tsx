@@ -1,0 +1,150 @@
+import Avatar from "./Avatar";
+import type { Look } from "../game/types";
+import type { Visual } from "../game/story";
+
+export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look; name: string }) {
+  switch (v) {
+    case "defne":
+      return (
+        <div className="v-polaroid">
+          <div className="v-polaroid-img">
+            <Avatar look={defne} />
+          </div>
+          <div className="v-polaroid-cap">Defne · Moda, yaz</div>
+        </div>
+      );
+    case "phone":
+      return (
+        <div className="v-phone">
+          <div className="v-phone-head">
+            <b>Defne</b>
+            <span>son görülme: 5 gün önce</span>
+          </div>
+          <div className="v-phone-body">
+            <div className="v-phone-day">Cuma</div>
+            <div className="v-msg">Arka Soda'dayım. Geç gelirim, annem sorarsa uyuyorum de.<i>23:48</i></div>
+            <div className="v-msg me">Tamam. Dikkat et.<i>23:51</i></div>
+            <div className="v-msg me">Defne? Neredesin?<i>Cmt 11:02</i></div>
+            <div className="v-msg me">Ara beni lütfen.<i>Paz 09:30</i></div>
+          </div>
+        </div>
+      );
+    case "dosya":
+      return (
+        <div className="v-file">
+          <div className="v-file-tab">KAYIP BAŞVURUSU</div>
+          <div className="v-file-body">
+            <div>Dosya no: 2026/4471</div>
+            <div>Adı: Defne ({name}'in kardeşi)</div>
+            <div>Yaş: 24</div>
+            <div>Not: Kendi isteğiyle ayrıldığı değerlendirilmektedir.</div>
+            <div className="v-file-stamp">BEKLEMEDE</div>
+          </div>
+        </div>
+      );
+    case "door":
+      return (
+        <div className="v-door">
+          <div className="v-door-leaf">
+            <span className="v-door-knob" />
+            <span className="v-door-eye" />
+          </div>
+          <div className="v-knock k1">TAK</div>
+          <div className="v-knock k2">TAK</div>
+        </div>
+      );
+    case "arkasoda":
+      return (
+        <div className="v-bar">
+          <div className="wall" />
+          <div className="v-bar-neon">ARKA SODA</div>
+          <div className="v-bar-door" />
+          <div className="v-bar-lamp" />
+          <div className="v-bar-sign">Moda · Kadıköy</div>
+        </div>
+      );
+    case "sonuc":
+      return (
+        <div className="v-rows">
+          <div className="v-row good"><b>Doğru misafir</b><span>Kasa artar · İtibar artar</span></div>
+          <div className="v-row bad"><b>Sarhoş</b><span>Kavga çıkar · İtibar düşer</span></div>
+          <div className="v-row bad"><b>Reşit değil</b><span>Polis gelir · Ceza yazılır</span></div>
+          <div className="v-row bad"><b>Kimliksiz</b><span>Denetimde ceza</span></div>
+        </div>
+      );
+    case "hud":
+      return (
+        <div className="v-hud">
+          <div className="stat"><span>Kasa</span><b>₺0</b></div>
+          <div className="stat"><span>İtibar</span><div className="bar"><i style={{ width: "50%" }} /></div></div>
+          <div className="stat"><span>Risk</span><b>0</b></div>
+          <div className="stat"><span>İçeride</span><b>0/16</b></div>
+        </div>
+      );
+    case "loca":
+      return (
+        <div className="v-ladder">
+          <div className="v-step on"><b>ARKA SODA</b><span>Moda · küçük bar</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step lock"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step lock"><b>? ? ?</b><span>daha büyük mekanlar</span></div>
+        </div>
+      );
+    case "takvim":
+    case "takvim3":
+    case "takvim4":
+      return (
+        <div className="v-cal">
+          {(v === "takvim" ? ["11", "12", "13"] : v === "takvim3" ? ["15", "16"] : ["17", "18", "19", "20"]).map((d) => (
+            <div key={d} className="v-cal-page"><span>EKİM</span><b>{d}</b></div>
+          ))}
+        </div>
+      );
+    case "locadis":
+      return (
+        <div className="v-bar loca">
+          <div className="v-bar-neon gold">LOCA</div>
+          <div className="v-bar-door" />
+          <div className="v-bar-lamp" />
+          <div className="v-car c1" />
+          <div className="v-car c2" />
+          <div className="v-bar-sign">Bebek · Cevdet Paşa Cd.</div>
+        </div>
+      );
+    case "ladder2":
+      return (
+        <div className="v-ladder">
+          <div className="v-step done"><b>ARKA SODA</b><span>Moda · küçük bar</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step on"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step lock"><b>BORTIE</b><span>şehrin en büyük kulübü</span></div>
+        </div>
+      );
+    case "arkakapi":
+      return (
+        <div className="v-door back">
+          <div className="v-door-leaf" />
+          <div className="v-smoke" />
+          <div className="v-butt" />
+        </div>
+      );
+    case "zarf":
+      return (
+        <div className="v-zarf">
+          <div className="v-zarf-flap" />
+          <div className="v-zarf-cash">₺10.000</div>
+        </div>
+      );
+    case "kartvizit":
+      return (
+        <div className="card-item big">
+          <div className="card-front">LOCA</div>
+          <div className="card-back">Bebek</div>
+        </div>
+      );
+    default:
+      return null;
+  }
+}

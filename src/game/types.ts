@@ -1,0 +1,153 @@
+export type Gender = "k" | "e";
+
+export type HairStyle =
+  | "kisa" | "kazinmis" | "uzun" | "topuz" | "kivircik" | "dazlak"
+  | "ibik" | "atkuyrugu" | "kesik" | "yanayatik" | "afro";
+export type Outfit = "tisort" | "gomlek" | "ceket" | "kapusonlu" | "elbise" | "deri" | "triko";
+export type Eyes = "normal" | "uykulu" | "iri" | "kisik";
+export type Mouth = "gulus" | "duz" | "sirit" | "acik" | "asik";
+export type Facial = "yok" | "biyik" | "sakal" | "kirli" | "kecisakal";
+
+export interface Look {
+  gender: Gender;
+  skin: string;
+  head: number; // 0-3 kafa biçimi
+  hair: HairStyle;
+  hairColor: string;
+  eyes: Eyes;
+  brows: number; // 0-3
+  nose: number; // 0-4
+  mouth: Mouth;
+  facial: Facial;
+  outfit: Outfit;
+  outfitColor: string;
+  glasses: boolean;
+  cap: boolean;
+  earrings: boolean;
+  chain: boolean;
+  makeup: boolean;
+  lip: string;
+  old: boolean;
+  young: boolean; // sivilce, ufak yüz
+  drunk: boolean;
+  gray?: boolean; // sakalda hafif kırlar
+  shades?: boolean; // güneş gözlüğü
+}
+
+export interface IdCard {
+  name: string;
+  birth: string; // GG.AA.YYYY
+  birthYear: number;
+  birthMonth: number;
+  idNo: string;
+  photo: Look;
+}
+
+export interface Person {
+  key: string;
+  name: string;
+  age: number;
+  look: Look;
+  card: IdCard | null; // null = kimliksiz
+  fakeId: boolean; // kart başkasına ait
+  drunk: boolean;
+  blacklisted: boolean;
+  items: string[]; // üst aramada çıkanlar
+  weapon: boolean;
+  spend: number;
+  vibe: number;
+  regular?: string;
+  tip?: number;
+}
+
+export interface Party {
+  id: string;
+  members: Person[];
+  lines: string[];
+  story?: string; // hikaye olayı anahtarı
+  coach?: string; // Süleyman'ın ipucu
+  mustRead?: boolean; // kritik karakter: diyalog bitmeden karar verilemez
+  bond?: { key: string; line: string }; // bu kişi, gruptan biri alınmazsa o da girmez
+  vip?: boolean; // kurallar işlemez, bekletmenin bedeli ağır
+  listed?: boolean; // rezervasyon listesinde
+  claim?: boolean; // listede olduğunu iddia ediyor
+  bribe?: { key: string; amount: number }; // rüşvet teklif eden kişi ve miktar
+}
+
+export interface BlackEntry {
+  name: string;
+  reason: string;
+  look: Look;
+}
+
+export type VenueKey = "arkasoda" | "loca";
+
+export interface Features {
+  group: boolean;
+  search: boolean;
+  blacklist: boolean;
+  maleRule: boolean;
+  dress?: boolean; // kapüşonlu ve tişört yok
+  list?: boolean; // 01:00 sonrası sadece rezervasyon listesi
+}
+
+export interface NightConfig {
+  n: number;
+  venue: VenueKey;
+  title: string;
+  dateLabel: string;
+  stamp: string;
+  extra?: boolean;
+  capacity: number;
+  rules: string[];
+  features: Features;
+  blacklist: BlackEntry[];
+  guestList: { name: string; count: number }[];
+  parties: Party[];
+  wage: number;
+}
+
+export interface Violation {
+  code: string;
+  text: string;
+  money: number; // kasadan düşen
+  rep: number;
+  risk: number;
+  who?: string;
+}
+
+export interface Reward {
+  code: string;
+  text: string;
+  money: number; // ciroya eklenen
+  tip: number; // cebe giren
+}
+
+export interface Decision {
+  party: Party;
+  admitted: Person[];
+  rejected: Person[];
+  searched: boolean;
+}
+
+export interface NightResult {
+  n: number;
+  revenue: number;
+  tips: number;
+  wage: number;
+  violations: Violation[];
+  repDelta: number;
+  risk: number;
+  admittedCount: number;
+  women: number;
+  men: number;
+  rejectedProfesor: boolean;
+  balanceBonus: number;
+  wrong: number;
+  missed: number;
+  rewards: Reward[];
+  risky: number;
+  incidents: number;
+  bribes: number;
+  bribesCaught: number;
+}

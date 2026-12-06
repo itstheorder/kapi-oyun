@@ -1,0 +1,368 @@
+import { Fragment, useEffect, useState } from "react";
+import Avatar from "./Avatar";
+import SceneVisual from "./Visuals";
+import { T } from "./Text";
+import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
+import { NAMES, FINAL_MESSAGES, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { gtext } from "../game/gender";
+import { sound } from "../audio";
+import SoundButton from "./SoundButton";
+import type { Look, NightResult } from "../game/types";
+
+export interface Goal { goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }
+
+function iosBrowser() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as unknown as { standalone?: boolean }).standalone || window.matchMedia("(display-mode: standalone)").matches;
+  return ios && !standalone;
+}
+
+export function Title({ save, onContinue, onStart }: { save: { name: string; label: string } | null; onContinue: () => void; onStart: () => void }) {
+  const [sure, setSure] = useState(false);
+  const ios = iosBrowser();
+  return (
+    <div className="screen title">
+      <div className="wall" />
+      <SoundButton className="corner" />
+      <div className="title-neon">KAPI</div>
+      <div className="title-sub">çalışma adı · prototip</div>
+      <div className="title-cast">
+        <Avatar look={CAST.suleyman} />
+      </div>
+      {save ? (
+        <>
+          <button className="big-btn" onClick={onContinue}>Devam et</button>
+          <div className="save-info">{save.name} · {save.label}</div>
+          <button className={`link-btn ${sure ? "warn" : ""}`} onClick={() => (sure ? onStart() : setSure(true))}>
+            {sure ? "Kayıt yeni oyunda silinecek. Emin misin?" : "Yeni oyun"}
+          </button>
+        </>
+      ) : (
+        <button className="big-btn" onClick={onStart}>Başla</button>
+      )}
+      {ios && <div className="ios-hint">İlerlemen güvende kalsın diye: Paylaş → Ana Ekrana Ekle</div>}
+    </div>
+  );
+}
+
+export function NameInput({ onDone }: { onDone: (n: string) => void }) {
+  const [v, setV] = useState("");
+  const clean = v.trim().replace(/\s+/g, " ");
+  const ok = clean.length >= 2 && clean.length <= 16;
+  const submit = () => ok && onDone(clean.charAt(0).toLocaleUpperCase("tr-TR") + clean.slice(1));
+  return (
+    <div className="screen name">
+      <div className="paper name-paper">
+        <label>Adın</label>
+        <input
+          autoFocus
+          maxLength={16}
+          value={v}
+          placeholder="Adını yaz"
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submit()}
+        />
+      </div>
+      <button className="big-btn" disabled={!ok} onClick={submit}>Devam</button>
+    </div>
+  );
+}
+
+export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => void }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const [gen, setGen] = useState<"e" | "k">("e");
+  const shown = PLAYER_LOOKS.map((l, i) => ({ l, i })).filter((x) => x.l.gender === gen);
+  return (
+    <div className="screen pick">
+      <div className="pick-title">
+        <T text={`Hangisi sensin ${name}?`} />
+      </div>
+      <div className="seg">
+        <button className={gen === "e" ? "on" : ""} onClick={() => { setGen("e"); setSel(null); }}>Erkek</button>
+        <button className={gen === "k" ? "on" : ""} onClick={() => { setGen("k"); setSel(null); }}>Kadın</button>
+      </div>
+      <div className="pick-grid">
+        {shown.map(({ l, i }) => (
+          <button key={i} className={`pick-card ${sel === i ? "on" : ""}`} onClick={() => setSel(i)}>
+            <Avatar look={l} />
+          </button>
+        ))}
+      </div>
+      <button className="big-btn" disabled={sel === null} onClick={() => sel !== null && onDone(PLAYER_LOOKS[sel])}>
+        Bu benim
+      </button>
+    </div>
+  );
+}
+
+export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void }) {
+  const [i, setI] = useState(0);
+  const [beats, setBeats] = useState<Beat[]>(def.beats);
+  const [picked, setPicked] = useState<Record<number, boolean>>({});
+  const b = beats[i];
+  let place = "";
+  for (let k = 0; k <= i; k++) if (beats[k].place) place = beats[k].place!;
+  const look: Look | null =
+    b.who === "anlati" ? null : b.who === "sen" ? player : b.who === "defne" || b.who === "anne" ? familyLook(b.who, player) : CAST[b.who];
+  const waiting = !!b.choice && !picked[i];
+  const next = () => {
+    if (waiting) return;
+    sound.sfx("page");
+    if (i < beats.length - 1) setI(i + 1);
+    else onDone();
+  };
+  const choose = (opt: ChoiceOption) => {
+    if (!b.choice) return;
+    sound.sfx("tap");
+    setPicked((p) => ({ ...p, [i]: true }));
+    setBeats((bs) => [...bs.slice(0, i + 1), ...opt.beats, ...bs.slice(i + 1)]);
+    onChoice?.(b.choice.id, opt);
+    setI(i + 1);
+  };
+  const who = b.who === "sen" ? name : b.who === "anlati" ? "" : NAMES[b.who];
+  return (
+    <div className="screen scene" onClick={next}>
+      <SoundButton className="corner" />
+      <div className="scene-place" key={place}>{place}</div>
+      <div className="scene-stage">
+        {b.visual ? (
+          <div className="scene-visual" key={b.visual}>
+            <SceneVisual v={b.visual} defne={familyLook("defne", player)} name={name} />
+          </div>
+        ) : (
+          look && (
+            <div className={`scene-face ${b.who === "sen" ? "me" : ""}`} key={b.who}>
+              <Avatar look={look} />
+            </div>
+          )
+        )}
+      </div>
+      <div className={`scene-box ${b.who === "anlati" ? "narr" : ""}`} key={i}>
+        {who && (
+          <div className="scene-who">
+            {b.visual && look && (
+              <span className="scene-mini">
+                <Avatar look={look} face />
+              </span>
+            )}
+            {who}
+          </div>
+        )}
+        <div className="scene-text">
+          <T text={gtext(b.text, player.gender)} para />
+        </div>
+        {waiting && (
+          <div className="choices" onClick={(e) => e.stopPropagation()}>
+            {b.choice!.options.map((o) => (
+              <button key={o.key} className="choice-btn" onClick={() => choose(o)}>{o.label}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="scene-tap">{waiting ? "seçimini yap" : `dokun ▸ ${i + 1}/${beats.length}`}</div>
+    </div>
+  );
+}
+
+export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook }: { r: NightResult; totalKasa: number; rep: number; cep: number; goal: Goal; label: string; onNext: () => void; notebook?: React.ReactNode }) {
+  const fines = r.violations.reduce((s, v) => s + v.money, 0);
+  const kasa = r.revenue - fines;
+  const bad = r.violations.filter((v) => v.risk > 0 || v.money > 0).length;
+  const comment =
+    bad === 0 ? "Temiz iş. Baban görse gurur duyardı." : bad <= 2 ? "Fena değil. Ama gözünü dört aç." : "Böyle giderse Rıza Bey ikimizi de kapı dışarı eder.";
+  return (
+    <div className="screen summary">
+      {notebook && <div className="corner-nb">{notebook}</div>}
+      <div className="paper report">
+        <div className="paper-head">{label} · KAPANIŞ RAPORU</div>
+        <div className="rep-grid">
+          <span>İçeri alınan</span><b>{r.admittedCount} kişi ({r.women} K / {r.men} E)</b>
+          <span>Ciro</span><b>₺{r.revenue.toLocaleString("tr-TR")}</b>
+          <span>Cezalar ve zararlar</span><b className="neg">-₺{fines.toLocaleString("tr-TR")}</b>
+          <span>Gecenin kasası</span><b>₺{kasa.toLocaleString("tr-TR")}</b>
+          <span>Haksız ret</span><b>{r.wrong} kişi · kaçan ₺{r.missed.toLocaleString("tr-TR")}{r.wrong ? ` · -${r.wrong}★` : ""}</b>
+          <span>Riskli misafir</span><b>{r.risky} · olay çıkan {r.incidents}</b>
+          <span>Ortam dengesi</span><b className={r.balanceBonus > 0 ? "pos" : r.balanceBonus < 0 ? "neg" : ""}>{r.balanceBonus > 0 ? "Dengeli +3" : r.balanceBonus < 0 ? "Erkek ağırlıklı -4" : "Normal"}</b>
+          <span>İtibar değişimi</span><b className={r.repDelta >= 0 ? "pos" : "neg"}>{r.repDelta >= 0 ? "+" : ""}{r.repDelta}</b>
+        </div>
+        {r.violations.length > 0 && (
+          <div className="cites">
+            {r.violations.map((v, i) => (
+              <div key={i} className="cite">
+                <span>{v.text}{v.who ? ` (${v.who})` : ""}</span>
+                <b>{v.money ? `-₺${v.money}` : ""} {v.rep ? `-${v.rep}★` : ""}</b>
+              </div>
+            ))}
+          </div>
+        )}
+        {r.rewards.length > 0 && (
+          <div className="cites">
+            {r.rewards.map((w, i) => (
+              <div key={i} className="cite good">
+                <span>{w.text}</span>
+                <b>{w.money ? `+₺${w.money}` : ""}{w.tip ? ` cebine ₺${w.tip}` : ""}</b>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="pay">
+          <span>Yevmiye ₺{r.wage.toLocaleString("tr-TR")} · Bahşiş ₺{r.tips.toLocaleString("tr-TR")}{r.bribes ? ` · Rüşvet ₺${r.bribes.toLocaleString("tr-TR")}` : ""}</span>
+          <b>Cebin: ₺{cep.toLocaleString("tr-TR")}</b>
+        </div>
+      </div>
+      <div className="coach static">
+        <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
+        <div className="coach-text"><b>Süleyman Ağabey</b><T text={comment} /></div>
+      </div>
+      <Gate kasa={totalKasa} rep={rep} goal={goal} />
+      <button className="big-btn" onClick={onNext}>Devam</button>
+    </div>
+  );
+}
+
+export function Gate({ kasa, rep, goal }: { kasa: number; rep: number; goal: Goal }) {
+  const k = Math.max(0, Math.min(100, (kasa / goal.goalKasa) * 100));
+  const rr = Math.max(0, Math.min(100, (rep / goal.goalRep) * 100));
+  return (
+    <div className="gate">
+      <div className="gate-head">Sonraki mekan: <b>{goal.next}</b> <span>{goal.nextDesc}</span></div>
+      <div className="gate-row"><span>Toplam kasa</span><div className="bar"><i style={{ width: `${k}%` }} /></div><b>₺{kasa.toLocaleString("tr-TR")} / {goal.goalKasa.toLocaleString("tr-TR")}</b></div>
+      <div className="gate-row"><span>İtibar</span><div className="bar"><i style={{ width: `${rr}%` }} /></div><b>{rep} / {goal.goalRep}</b></div>
+    </div>
+  );
+}
+
+export function ExtraGate({ kasa, rep, goal, onGo }: { kasa: number; rep: number; goal: Goal; onGo: () => void }) {
+  const needK = Math.max(0, goal.goalKasa - kasa);
+  const needR = Math.max(0, goal.goalRep - rep);
+  return (
+    <div className="screen extra">
+      <div className="title-neon small">EKSTRA VARDİYA</div>
+      <div className="paper report">
+        <div className="paper-head">{goal.title.toUpperCase()} · EKSİKLER</div>
+        <div className="rep-grid">
+          <span>Kasada eksik</span><b className={needK ? "neg" : "pos"}>{needK ? `₺${needK.toLocaleString("tr-TR")}` : "Tamam"}</b>
+          <span>İtibarda eksik</span><b className={needR ? "neg" : "pos"}>{needR ? `${needR} puan` : "Tamam"}</b>
+        </div>
+        <p className="end-note">
+          <T text="Hikaye bekliyor ama mekan seni henüz bırakmıyor. Bir gece daha kapıdasın. Hikaye olayı yok, sadece kapı." />
+        </p>
+      </div>
+      <Gate kasa={kasa} rep={rep} goal={goal} />
+      <button className="big-btn" onClick={onGo}>Vardiyaya başla</button>
+    </div>
+  );
+}
+
+export function Phone({ items, onDone }: { items: string[]; onDone: () => void }) {
+  const [shown, setShown] = useState(0);
+  const [after, setAfter] = useState(false);
+  useEffect(() => {
+    if (shown < FINAL_MESSAGES.length) {
+      const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 1800 : 1500);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setAfter(true), 1600);
+    return () => clearTimeout(t);
+  }, [shown]);
+  return (
+    <div className="screen phone-screen">
+      <div className="phone-time">04:12 · Eve dönüş yolu</div>
+      <div className="phone">
+        <div className="phone-head">
+          <b>Bilinmeyen numara</b>
+          <span>+90 5•• ••• •• ••</span>
+        </div>
+        <div className="phone-body">
+          {FINAL_MESSAGES.slice(0, shown).map((m, i) => (
+            <div key={i} className="msg">{m}</div>
+          ))}
+          {shown < FINAL_MESSAGES.length && <div className="msg typing"><i /><i /><i /></div>}
+        </div>
+      </div>
+      {after && (
+        <div className="phone-after">
+          <p><T text="Numarayı aradın. Kapalı." /></p>
+          {items.includes("Loca kartviziti") && (
+            <div className="card-item">
+              <div className="card-front">LOCA</div>
+              <div className="card-back"><T text={`Arkasında el yazısı: "Perşembe, 01:00. Arka kapı."`} /></div>
+            </div>
+          )}
+          <button className="big-btn" onClick={onDone}>Devam</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; onRestart: () => void }) {
+  return (
+    <div className="screen end">
+      <div className="title-neon small">PROTOTİP SONU</div>
+      <div className="paper report">
+        <div className="paper-head">KARİYERİN</div>
+        <div className="rep-grid">
+          {stats.map((v) => (
+            <Fragment key={v.title}>
+              <span>{v.title} · {v.nights} gece</span><b>₺{v.kasa.toLocaleString("tr-TR")} · {v.rep}★</b>
+            </Fragment>
+          ))}
+          <span>Cebin</span><b>₺{cep.toLocaleString("tr-TR")}</b>
+          {debt > 0 && (<><span>Süleyman'a borcun</span><b className="neg">₺{debt.toLocaleString("tr-TR")}</b></>)}
+          <span>Ağabey'i geri çevirdin</span><b>{profRejected} kez</b>
+        </div>
+        <p className="end-note">
+          <T text="Selim Bey seni Bortie'ye önerdi. Komiser Nazlı artık senden haber bekliyor. Defne hâlâ saklanıyor." />
+        </p>
+      </div>
+      <div className="end-next">Devamı: <b>Bortie</b></div>
+      <button className="big-btn" onClick={onRestart}>Baştan oyna</button>
+    </div>
+  );
+}
+
+export interface BillLine { label: string; amount: number }
+
+export function Bills({ title, lines, cep, debt, onPay }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void }) {
+  const total = lines.reduce((x, l) => x + l.amount, 0);
+  const paid = Math.min(cep, total);
+  const short = total - paid;
+  const left = cep - paid;
+  const canRepay = short === 0 && debt > 0 && left > 0;
+  return (
+    <div className="screen bills">
+      <div className="paper report">
+        <div className="paper-head">{title}</div>
+        <div className="rep-grid">
+          {lines.map((l) => (
+            <Fragment key={l.label}><span>{l.label}</span><b>₺{l.amount.toLocaleString("tr-TR")}</b></Fragment>
+          ))}
+          <span><b>Toplam</b></span><b className="neg">₺{total.toLocaleString("tr-TR")}</b>
+          <span>Cebindeki</span><b>₺{cep.toLocaleString("tr-TR")}</b>
+        </div>
+        {short > 0 ? (
+          <p className="end-note"><T text={`Cebin yetmiyor. Eksik kalan ₺${short.toLocaleString("tr-TR")} için Süleyman Ağabey'i aradın.`} /></p>
+        ) : (
+          <p className="end-note"><T text={`Hesap kapandı. Cebinde ₺${left.toLocaleString("tr-TR")} kaldı.`} /></p>
+        )}
+        {debt > 0 && <p className="end-note bill-debt">Süleyman'a borcun: ₺{debt.toLocaleString("tr-TR")}</p>}
+      </div>
+      {short > 0 && (
+        <div className="coach static">
+          <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
+          <div className="coach-text"><b>Süleyman Ağabey</b><T text="Dert etme. Babanın hakkı var üstümde. Sonra ödersin." /></div>
+        </div>
+      )}
+      <div className="bill-btns">
+        <button className="big-btn" onClick={() => onPay(false)}>{short > 0 ? "Borçlanarak öde" : "Öde"}</button>
+        {canRepay && (
+          <button className="link-btn" onClick={() => onPay(true)}>
+            Süleyman'a da ₺{Math.min(left, debt).toLocaleString("tr-TR")} öde
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
