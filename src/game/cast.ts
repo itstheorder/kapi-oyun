@@ -30,6 +30,7 @@ export const CAST = {
   ozan: L({ head: 2, hair: "yanayatik", hairColor: "#1d1a1f", outfit: "deri", outfitColor: "#5a2a2a", nose: 1, brows: 0, mouth: "sirit", chain: true, glasses: true, shades: true, facial: "kirli", skin: "#d9a272" }),
   can: L({ head: 0, hair: "kivircik", hairColor: "#6b4428", outfit: "kapusonlu", outfitColor: "#ef7f2e", nose: 3, brows: 3, mouth: "acik", young: true, skin: "#f6d3b3" }),
   kerem: L({ head: 2, hair: "kisa", hairColor: "#6b6560", outfit: "gomlek", outfitColor: "#7a2a2a", nose: 2, brows: 3, mouth: "asik", facial: "kirli", eyes: "uykulu", skin: "#f3c9a5", chain: true }),
+  leyla: L({ gender: "k", head: 1, hair: "topuz", hairColor: "#1c1714", outfit: "ceket", outfitColor: "#14141a", nose: 1, brows: 2, mouth: "duz", eyes: "normal", skin: "#e9c3a3", makeup: true, lip: "#6b1f2a", earrings: true, glasses: true }),
   polis: L({ head: 1, hair: "kisa", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#5b7fa6", nose: 0, brows: 0, mouth: "duz", facial: "biyik", eyes: "uykulu", skin: "#eebf98" }),
 };
 export type CastKey = keyof typeof CAST;

@@ -1,10 +1,11 @@
-import { GEAR } from "../game/gear";
+import { gearFor } from "../game/gear";
+import type { VenueKey } from "../game/types";
 import { Fragment, useEffect, useState } from "react";
 import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, FINAL_MESSAGES, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, FINAL_MESSAGES, ENDINGS, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
@@ -161,7 +162,10 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
         {waiting && (
           <div className="choices" onClick={(e) => e.stopPropagation()}>
             {b.choice!.options.map((o) => (
-              <button key={o.key} className="choice-btn" onClick={() => choose(o)}>{o.label}</button>
+              <button key={o.key} className={`choice-btn ${o.locked ? "locked" : ""}`} disabled={!!o.locked} onClick={() => !o.locked && choose(o)}>
+                <span>{o.label}</span>
+                {o.locked && <small>{o.locked}</small>}
+              </button>
             ))}
           </div>
         )}
@@ -228,6 +232,13 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
 }
 
 export function Gate({ kasa, rep, goal }: { kasa: number; rep: number; goal: Goal }) {
+  // son bölümde hedef yok, sadece sırada ne olduğu yazar
+  if (!goal.goalKasa)
+    return (
+      <div className="gate">
+        <div className="gate-head">Sırada: <b>{goal.next}</b> <span>{goal.nextDesc}</span></div>
+      </div>
+    );
   const k = Math.max(0, Math.min(100, (kasa / goal.goalKasa) * 100));
   const rr = Math.max(0, Math.min(100, (rep / goal.goalRep) * 100));
   return (
@@ -303,10 +314,11 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
   );
 }
 
-export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; onRestart: () => void }) {
+export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; ending?: string; onRestart: () => void }) {
+  const e = ENDINGS[ending ?? ""];
   return (
-    <div className="screen end">
-      <div className="title-neon small">Şimdilik bu kadar</div>
+    <div className={`screen end ${e ? e.kind : ""}`}>
+      <div className="title-neon small">{e ? e.title : "Hikayenin sonu"}</div>
       <div className="paper report">
         <div className="paper-head">Kariyerin</div>
         <div className="rep-grid">
@@ -320,10 +332,10 @@ export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number
           <span>Ağabey'i geri çevirdin</span><b>{profRejected} kez</b>
         </div>
         <p className="end-note">
-          <T text="Bortie satıldı. Süleyman ortadan kayboldu. Komiser Nazlı seni Klinik'in kapısına gönderiyor. Defne hâlâ saklanıyor." />
+          <T text={e ? e.text : "Yılbaşı gecesi geçti. Klinik'in kapısı hâlâ açık."} />
         </p>
       </div>
-      <div className="end-next">Devamı: <b>Klinik</b></div>
+      <div className="end-next">Sırada: <b>Serbest mod</b>, yakında</div>
       <button className="big-btn" onClick={onRestart}>Baştan oyna</button>
     </div>
   );
@@ -331,7 +343,7 @@ export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number
 
 export interface BillLine { label: string; amount: number }
 
-export interface Lender { key: "suleyman" | "kerem"; name: string; line: string }
+export interface Lender { key: "suleyman" | "kerem" | "leyla"; name: string; line: string }
 const SULEYMAN: Lender = { key: "suleyman", name: "Süleyman Ağabey", line: "Dert etme. Babanın hakkı var üstümde. Sonra ödersin." };
 
 export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void; lender?: Lender }) {
@@ -376,7 +388,7 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
   );
 }
 
-export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string[]; onBuy: (id: string, price: number) => void; onDone: () => void }) {
+export function Shop({ cep, owned, venue, onBuy, onDone }: { cep: number; owned: string[]; venue: VenueKey; onBuy: (id: string, price: number) => void; onDone: () => void }) {
   return (
     <div className="screen bills shop-screen">
       <div className="paper report">
@@ -384,7 +396,7 @@ export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string
         <p className="end-note">Cebinde ₺{cep.toLocaleString("tr-TR")} var. Bir şey almak zorunda değilsin.</p>
       </div>
       <div className="shop">
-        {GEAR.map((g) => {
+        {gearFor(venue).map((g) => {
           const has = owned.includes(g.id);
           return (
             <div key={g.id} className={`shop-item ${has ? "owned" : ""}`}>
@@ -419,6 +431,21 @@ function GearIcon({ id }: { id: string }) {
         <rect x="3" y="9" width="11" height="6" rx="1.5" />
         <path d="M14 8 L19 5 V19 L14 16 Z" />
         <path d="M21 9 L23 8 M21 12 H23.5 M21 15 L23 16" />
+      </svg>
+    );
+  if (id === "kayit")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <rect x="6" y="2" width="12" height="20" rx="3" />
+        <circle cx="12" cy="9" r="3" />
+        <path d="M9 16 H15 M9 18.5 H13" />
+      </svg>
+    );
+  if (id === "senet")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <path d="M6 3 H15 L19 7 V21 H6 Z" />
+        <path d="M15 3 V7 H19 M9 11 H16 M9 14 H16 M9 17 H13" />
       </svg>
     );
   if (id === "dedektor")

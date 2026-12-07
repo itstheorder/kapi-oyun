@@ -129,3 +129,28 @@ export function TicketView({ members }: { members: Person[] }) {
     </div>
   );
 }
+
+export function MemberView({ members }: { members: Person[] }) {
+  return (
+    <div className="paper members-doc">
+      <div className="paper-head">Üye kartları</div>
+      {members.map((m) => (
+        <div key={m.key} className="mcard-row">
+          <span className="search-face"><Avatar look={m.look} face /></span>
+          {m.member ? (
+            <div className={`mcard ${m.member.founder ? "founder" : ""}`}>
+              <div className="mcard-photo"><Avatar look={m.member.photo} face /></div>
+              <div className="mcard-tx">
+                <span className="mcard-brand">KLİNİK{m.member.founder ? ", kurucu üye" : ""}</span>
+                <b>{m.member.name}</b>
+                <em>Geçerlilik {String(m.member.untilM).padStart(2, "0")}/{m.member.untilY}</em>
+              </div>
+            </div>
+          ) : (
+            <div className="ticket none">Üye kartı yok</div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

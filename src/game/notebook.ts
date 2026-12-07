@@ -43,6 +43,9 @@ export const ENTRIES: Entry[] = [
       { id: "agabey_kamera", text: "Selim'in kameralarının kör noktalarını biliyordu." },
       { id: "agabey_bortie", text: "Kerem'i tanıyor. \"İyi adamdır ama hesabı kötüdür.\"" },
       { id: "agabey_iyilik", text: "Bortie'de kimliksiz bir arkadaşını getirdi. \"Ben kefilim.\"" },
+      { id: "agabey_kurucu", text: "Klinik'in kurucu üyesi. Kartının numarası K-0001." },
+      { id: "agabey_k4", text: "Klinik'e kartsız bir misafir getirdi. Misafir yukarıdan Kerem'in dosyalarıyla indi." },
+      { id: "agabey_teklif", text: "Klinik'in kapısını sana teklif etti. Ayda on beş bin." },
     ],
   },
   { id: "kisi_kenan", kind: "kisi", title: "Kenan", look: "kenan", text: () => "Arka Soda'nın kara listesinde. Kavga, personele tehdit." },
@@ -70,6 +73,10 @@ export const ENTRIES: Entry[] = [
       { id: "nazli_anlat", text: "Ona Süleyman'ın çantalı misafirini anlattın." },
       { id: "nazli_sakla", text: "Süleyman'ın çantalı misafirini ondan sakladın." },
     ],
+  },
+  {
+    id: "kisi_leyla", kind: "kisi", title: "Leyla Hanım", look: "leyla", text: () => "Klinik'i yönetiyor. Sahibini bilmediğini söylüyor.",
+    extras: [],
   },
   {
     id: "kisi_kerem", kind: "kisi", title: "Kerem Bey", look: "kerem", text: () => "Bortie'nin sahibi. Kulüp yüzünden büyük borcu var.",
@@ -103,6 +110,11 @@ export const ENTRIES: Entry[] = [
   { id: "ip_kalem", kind: "ipucu", title: "Otopark", text: () => "Süleyman siyah bir arabaya zarf verdi. Zarfı alan elin parmaklarında bir dolma kalem vardı." },
   { id: "ip_ofis", kind: "ipucu", title: "Kerem'in odası", text: () => "Biri girip çıkmış. Giriş defterinde yok, kameralarda yok. Kameraların yerini bilen biri." },
   { id: "ip_klinik", kind: "ipucu", title: "Klinik", text: () => "Nişantaşı'nda üyelikle girilen bir kulüp. Doktor'un parasının izi oraya çıkıyor." },
+  { id: "ip_sule_tel", kind: "ipucu", title: "Süleyman aradı", text: () => "Gizli numaradan aradı: \"Klinik'te kimseye güvenme. Kurucu üyelere hiç.\"" },
+  { id: "ip_senet", kind: "ipucu", title: "Babanın senedi", text: () => "Klinik'in kasasında babanın adına bir senet var, karşılığı annenin evi. Süleyman yıllarca taksidini ödemiş. Sahibini Leyla söylemiyor." },
+  { id: "ip_defne_k3", kind: "ipucu", title: "Defne'yle buluşma", text: () => "Doktor, Klinik'in kurucu üyelerinden biri. Nazlı'nın ekibinde sızıntı var." },
+  { id: "ip_kurucular", kind: "ipucu", title: "Kurucu üyeler", text: () => "Selim Gür, Haluk Bayrak, yurt dışında iki ortak ve Öner Tüter. Nazlı Haluk'tan şüpheleniyor." },
+  { id: "ip_anahtar", kind: "ipucu", title: "Üst kat", text: () => "Ağabey: \"Bu şehirde her kapının bir anahtarı vardır. Ben anahtarları toplarım.\"" },
   { id: "ip_doktor", kind: "ipucu", title: "Doktor", text: () => "Kulüpler üzerinden kara parayı yöneten adam. Herkes ona Doktor diyor. Yüzünü gören yok." },
 ];
 
@@ -120,6 +132,12 @@ export const SCENE_CLUES: Record<string, string[]> = {
   b4: ["ip_kalem", "ip_borc", "ip_kayip"],
   b5: ["ip_ofis"],
   bkarar: ["ip_klinik", "kerem_satti"],
+  klinikintro: ["kisi_leyla"],
+  k1: ["ip_sule_tel"],
+  k2: ["ip_senet"],
+  k3: ["ip_defne_k3"],
+  k4: ["ip_kurucular"],
+  k5: ["ip_anahtar", "agabey_teklif"],
 };
 
 export const STORY_CLUES: Record<string, string[]> = {
@@ -135,6 +153,7 @@ export const STORY_CLUES: Record<string, string[]> = {
   profesor_b1: ["agabey_bortie"],
   orhan_kerem: ["kerem_orhan"],
   agabey_iyilik: ["agabey_iyilik"],
+  profesor_k1: ["agabey_kurucu"],
 };
 
 export function choiceClues(id: string, key: string): string[] {
@@ -147,6 +166,7 @@ export function choiceClues(id: string, key: string): string[] {
 
 export function sceneExtraClues(sceneId: string, f: F): string[] {
   if (sceneId === "nazli" && f.zarf === "soyle") return ["melis_birakti"];
+  if (sceneId === "k4" && f.k4 === "al") return ["agabey_k4"];
   if (sceneId === "b3") return [f.canta === "ret" ? "ip_canta_ret" : "ip_canta_al"];
   return [];
 }

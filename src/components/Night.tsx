@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
-import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView } from "./Docs";
+import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "./Docs";
 import { FRIEND_BOND, ALONE_LINE } from "../game/nights";
 import { T } from "./Text";
 import { CAST } from "../game/cast";
@@ -13,7 +13,7 @@ import SoundButton from "./SoundButton";
 import { NotebookButton } from "./Notebook";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
-type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez" | "bilet";
+type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez" | "bilet" | "uye";
 
 type Msg =
   | { kind: "slip"; lines: string[] }
@@ -173,7 +173,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   const liveRep = Math.max(0, Math.min(100, rep + acc.current.rep));
   const fines = acc.current.violations.reduce((s, v) => s + v.money, 0);
-  const sule = (text: string): Msg => ({ kind: "say", look: CAST.suleyman, name: NAMES.suleyman, text, accent: true });
+  const mentor = cfg.mentor ?? "suleyman";
+  const sule = (text: string): Msg => ({ kind: "say", look: CAST[mentor], name: NAMES[mentor], text, accent: true });
 
   function decide(admit: boolean) {
     if (!party || anim || intro || waiting) return;
@@ -263,13 +264,32 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (s?.startsWith("profesor") && out.rejectedProfesor) {
       msgs.push(
         mentorHere
-          ? sule("Ne yaptın sen? Ağabey'i kapıda çevirmek ne demek! Bir daha olmasın.")
+          ? sule(mentor === "leyla" ? "Kurucu üyeyi kapıda mı çevirdin? Bir daha olmasın." : "Ne yaptın sen? Ağabey'i kapıda çevirmek ne demek! Bir daha olmasın.")
           : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Anlıyorum kardeşim. Kural kuraldır. Seni bu yüzden sevdim zaten." },
       );
     } else if (s === "profesor4" && admitted.length && mentorHere) {
       msgs.push({ kind: "note", text: "Ağabey içeri girerken Süleyman ceketinin önünü ilikledi." });
     } else if (s === "kenan" && rejected.length) {
       msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Seni unutmam. Yüzüne iyi baktım." });
+    } else if (s === "defne_kapi") {
+      onFlag("defne_kapi", admitted.length ? "al" : "ret");
+      msgs.push(
+        admitted.length
+          ? { kind: "note", text: "Defne yanından geçerken eline bir peçete sıkıştırdı: \"Kapanış. Arka sokak.\"" }
+          : { kind: "note", text: "Defne gülümsedi, sanki bunu bekliyormuş gibi. Giderken fısıldadı: \"Kapanış. Arka sokak.\"" },
+      );
+    } else if (s === "agabey_k4") {
+      const friendIn = admitted.some((m) => m.regular !== "profesor");
+      onFlag("k4", friendIn ? "al" : "ret");
+      msgs.push(
+        friendIn
+          ? { kind: "note", text: "Ağabey'in misafiri doğruca yukarı kata çıktı. Leyla Hanım görmezden geldi." }
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Peki kardeşim. Kural kuraldır. Ama burada kuralı kimin koyduğunu bir gün öğreneceksin." },
+      );
+    } else if (s === "haluk_k2" && admitted.length) {
+      msgs.push({ kind: "note", text: "Haluk bütün gece kapıya yakın bir masada oturdu. Her açılışta kapıya baktı." });
+    } else if (s === "nazli_k6") {
+      msgs.push({ kind: "note", text: "Nazlı yanından geçerken kulağına eğildi: \"Kapanışta yukarı çıkma. Biz geleceğiz.\"" });
     } else if (s === "nazli_kapi") {
       msgs.push(
         admitted.length
@@ -423,7 +443,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       <header className="hud">
         <div className="hud-row">
           <div className="hud-title">
-            <span className="neon-mini">{cfg.title.toUpperCase()}</span>
+            <span className="neon-mini">{cfg.title.toLocaleUpperCase("tr-TR")}</span>
             <span className="hud-date">{cfg.dateLabel}</span>
           </div>
           <div className="hud-right">
@@ -447,7 +467,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       <section className={`door ${cfg.venue}`} onClick={() => { if (queue.length && !party) nextMsg(); }}>
         <div className="wall" />
         <div className={`door-top ${msg || (coach && mentorHere && party) ? "busy" : ""}`}>
-          <div className="neon">{cfg.title.toUpperCase()}</div>
+          <div className="neon">{cfg.title.toLocaleUpperCase("tr-TR")}</div>
           {msg ? (
             msg.kind === "slip" || msg.kind === "reward" ? (
               <div className={`citation ${msg.kind === "reward" ? "good" : ""}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
@@ -472,8 +492,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           ) : (
             coach && mentorHere && party && (
               <div className="coach" onClick={() => setCoach(null)}>
-                <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
-                <div className="coach-text"><b>{NAMES.suleyman}</b><T text={coach} /></div>
+                <div className="coach-face"><Avatar look={CAST[mentor]} face /></div>
+                <div className="coach-text"><b>{NAMES[mentor]}</b><T text={coach} /></div>
                 <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </div>
             )
@@ -555,11 +575,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       </section>
 
       <section className="docs">
-        <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.search].filter(Boolean).length}`}>
+        <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.member, cfg.features.search].filter(Boolean).length}`}>
           <button className={tab === "kimlik" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kimlik"); }}>Kimlik</button>
           <button className={tab === "kurallar" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kurallar"); }}>Kurallar</button>
           {cfg.features.blacklist && <button className={tab === "liste" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("liste"); }}>Kara liste</button>}
           {cfg.features.list && <button className={tab === "rez" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("rez"); }}>Liste</button>}
+          {cfg.features.member && <button className={tab === "uye" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("uye"); }}>Üye kartı</button>}
           {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>Bilet</button>}
           {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>Üst ara</button>}
         </div>
@@ -589,6 +610,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
             />
           )}
           {party && tab === "bilet" && <TicketView members={members} />}
+          {party && tab === "uye" && <MemberView members={members} />}
           {tab === "liste" && <BlacklistView list={cfg.blacklist} />}
           {tab === "rez" && <GuestListView list={cfg.guestList} afterOne={idx * minutesPer >= 120} />}
           {party && tab === "arama" && (

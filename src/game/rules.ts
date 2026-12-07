@@ -1,6 +1,6 @@
 import type { NightConfig, Person, Reward, Violation } from "./types";
 
-export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet";
+export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet" | "uye";
 
 export interface Ctx {
   afterOne: boolean; // saat 01:00'i geçti mi
@@ -9,6 +9,15 @@ export interface Ctx {
 }
 export const NO_CTX: Ctx = { afterOne: false, listed: true, vip: false };
 export type RiskCode = Issue | "kapasite" | "erkekgrup";
+
+// Klinik'te bugün Aralık 2026: süresi bu aydan önce dolan kart geçmez
+export function memberOk(p: Person) {
+  const m = p.member;
+  if (!m || !p.card) return false;
+  if (m.name !== p.card.name) return false;
+  if (m.untilY < 2026 || (m.untilY === 2026 && m.untilM < 12)) return false;
+  return true;
+}
 
 export function issuesOf(p: Person, cfg: NightConfig, ctx: Ctx = NO_CTX): Issue[] {
   const out: Issue[] = [];
@@ -23,6 +32,7 @@ export function issuesOf(p: Person, cfg: NightConfig, ctx: Ctx = NO_CTX): Issue[
   if (cfg.features.dress && (p.look.outfit === "kapusonlu" || p.look.outfit === "tisort")) out.push("kiyafet");
   if (cfg.features.list && ctx.afterOne && !ctx.listed) out.push("liste");
   if (cfg.features.ticket && (!p.ticket || !p.card || p.ticket.name !== p.card.name)) out.push("bilet");
+  if (cfg.features.member && !memberOk(p)) out.push("uye");
   return out;
 }
 
@@ -40,6 +50,7 @@ const ODDS: Record<RiskCode, { olay: number; odul: number }> = {
   liste: { olay: 0.3, odul: 0.1 },
   yas: { olay: 0.3, odul: 0 },
   bilet: { olay: 0.3, odul: 0.05 },
+  uye: { olay: 0.35, odul: 0 },
 };
 
 const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
@@ -57,6 +68,7 @@ const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
   liste: (p) => ({ code: "liste", text: "Listede olmayan grup masası olmayınca olay çıkardı", money: 600, rep: 4, risk: 1, who: p?.name }),
   yas: (p) => ({ code: "yas", text: `Konser için yaş sınırı vardı, denetimde ${p?.age} yaşında biri yakalandı`, money: 800, rep: 4, risk: 1, who: p?.name }),
   bilet: (p) => ({ code: "bilet", text: "Biletsiz giren biri içeride yakalandı, organizatör kapıya hesap sordu", money: 500, rep: 3, risk: 0, who: p?.name }),
+  uye: (p) => ({ code: "uye", text: "Üye olmayan biri salonda fark edildi, Leyla Hanım kapıya indi", money: 800, rep: 4, risk: 0, who: p?.name }),
 };
 
 const ODUL: Partial<Record<RiskCode, (p?: Person) => Reward>> = {
@@ -81,6 +93,7 @@ export const RISK_LABEL: Record<RiskCode, string> = {
   liste: "Listede olmayan birini",
   yas: "Yaş sınırının altında birini",
   bilet: "Bileti tutmayan birini",
+  uye: "Üye kartı geçersiz birini",
 };
 
 export const RISK_ADVICE: Record<RiskCode, string> = {
@@ -96,6 +109,7 @@ export const RISK_ADVICE: Record<RiskCode, string> = {
   liste: "Saat birden sonra liste dışına kapı kapalı. Masası olmayan içeride sorun çıkarır.",
   yas: "Bu gece sınır 21. Doğum tarihine iyi bak, 18 yetmez.",
   bilet: "Biletteki isim kimlikteki isimle aynı olmalı. Başkasının biletiyle gelen çok olur.",
+  uye: "Üye kartındaki isim ve fotoğraf kişinin kendisi olmalı. Geçerlilik tarihine de bak, süresi dolan kart geçmez.",
 };
 
 export interface RiskEvent {
@@ -158,7 +172,7 @@ export function evaluate(
     tips += p.tip ?? 0;
     if (iss.length === 0) repGain += p.regular ? 2 : p.vibe >= 2 ? 1 : 0;
     // en ağır sorun belirleyici: reşit değilse sahte kimlik ayrıca sayılmaz
-    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "yas", "sarhos", "liste", "bilet", "kiyafet"];
+    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "yas", "sarhos", "liste", "bilet", "uye", "kiyafet"];
     const main = order.find((x) => iss.includes(x));
     if (main) roll(main, p);
     if (insideBefore + i + 1 > cfg.capacity) roll("kapasite", p);

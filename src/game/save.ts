@@ -8,6 +8,8 @@ export type Checkpoint =
   | { at: "gate"; venue: VenueKey }
   | { at: "locaIntro" }
   | { at: "bortieIntro" }
+  | { at: "klinikIntro" }
+  | { at: "final" }
   | { at: "end" };
 
 export interface SaveData {
@@ -29,10 +31,11 @@ export interface SaveData {
   debt: number;
   paid: string[];
   gear: string[];
+  bribeTotal: number; // oyun boyunca cebe giren rüşvet; sonu etkiler
 }
 
 const KEY = "kapi-save";
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.
 function migrate(raw: Record<string, unknown>): SaveData | null {
@@ -56,6 +59,8 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     paid: s.paid ?? [],
     // v3: ekipman; Loca'yı bitirmiş eski kayıtlar artık Bortie'den devam eder
     gear: s.gear ?? [],
+    // v4: rüşvet toplamı (eski kayıtlarda bilinmiyor, sıfırdan başlar)
+    bribeTotal: s.bribeTotal ?? 0,
   };
   // v3: Loca'yı bitirip sona gelmiş eski kayıtlar artık Bortie'nin başından devam eder
   if (s.v < 3 && s.cp.at === "end") {
@@ -65,6 +70,15 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     out.rep = 50;
     out.ext = 0;
     out.cp = { at: "bortieIntro" };
+  }
+  // v4: Bortie'yi bitirip sona gelmiş kayıtlar artık Klinik'in başından devam eder
+  if (s.v === 3 && s.cp.at === "end") {
+    const h = out.history;
+    if (!h.some((x) => x.title === "Bortie")) out.history = [...h, { title: "Bortie", kasa: out.kasa, rep: out.rep, nights: 6 + out.ext }];
+    out.kasa = 0;
+    out.rep = 50;
+    out.ext = 0;
+    out.cp = { at: "klinikIntro" };
   }
   return out;
 }

@@ -34,6 +34,16 @@ export interface Look {
   shades?: boolean; // güneş gözlüğü
 }
 
+// Klinik üye kartı: kartın sahibi, fotoğrafı ve geçerlilik tarihi
+export interface MemberCard {
+  name: string;
+  photo: Look;
+  no: string;
+  untilM: number;
+  untilY: number;
+  founder?: boolean; // kurucu üye
+}
+
 export interface IdCard {
   name: string;
   birth: string; // GG.AA.YYYY
@@ -60,6 +70,7 @@ export interface Person {
   tip?: number;
   forged?: boolean; // fotoğraf tutan ama doğum tarihi sahte kimlik (UV ile anlaşılır)
   ticket?: { name: string; no: string } | null; // bilet gecelerinde: null = bileti yok
+  member?: MemberCard | null; // Klinik: üye kartı; null = kartı yok
 }
 
 export interface Party {
@@ -83,7 +94,7 @@ export interface BlackEntry {
   look: Look;
 }
 
-export type VenueKey = "arkasoda" | "loca" | "bortie";
+export type VenueKey = "arkasoda" | "loca" | "bortie" | "klinik";
 
 export interface Features {
   group: boolean;
@@ -93,6 +104,7 @@ export interface Features {
   dress?: boolean; // kapüşonlu ve tişört yok
   list?: boolean; // 01:00 sonrası sadece rezervasyon listesi
   ticket?: boolean; // konser gecesi: biletteki isim kimlikle aynı olmalı
+  member?: boolean; // Klinik: herkesin kendi, süresi geçmemiş üye kartı olmalı
   minAge?: number; // varsayılan 18
 }
 
@@ -112,6 +124,7 @@ export interface NightConfig {
   wage: number;
   noMentor?: boolean; // Süleyman kapıda yok
   bribeCatch?: number; // rüşvette görülme ihtimali (varsayılanı mekan belirler)
+  mentor?: "suleyman" | "leyla"; // kapıda ipucu veren kişi
 }
 
 export interface Violation {

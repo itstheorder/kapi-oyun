@@ -2,7 +2,7 @@
 // Müzik: kulübün içinden, duvar arkasından gelir gibi boğuk. Ambiyans: kapıdaki kalabalık uğultusu.
 import { useEffect, useState } from "react";
 
-export type SoundVenue = "arkasoda" | "loca" | "bortie" | "title" | null;
+export type SoundVenue = "arkasoda" | "loca" | "bortie" | "klinik" | "title" | null;
 export type Sfx = "stamp" | "reject" | "tap" | "msg" | "cash" | "bad" | "page";
 interface Settings { music: boolean; sfx: boolean }
 
@@ -22,6 +22,7 @@ const STYLE = {
   arkasoda: { bpm: 116, wall: 210, roots: [55, 43.65, 49, 41.2], four: false },
   loca: { bpm: 124, wall: 190, roots: [43.65, 51.91, 46.25, 38.89], four: true },
   bortie: { bpm: 128, wall: 170, roots: [49, 41.2, 46.25, 36.71], four: true },
+  klinik: { bpm: 120, wall: 150, roots: [41.2, 38.89, 36.71, 43.65], four: true },
 };
 type Style = (typeof STYLE)["loca"];
 

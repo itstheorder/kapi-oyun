@@ -7,6 +7,7 @@ import { buildNight, VENUES } from "./game/nights";
 import {
   introScene, briefing, afterNight1, afterNight2, afterNight3, afterNight4, afterNight5, verdictScene,
   locaIntro, afterLoca1, afterLoca2, afterLoca3, afterLoca4, afterLoca5, nazliScene, locaVerdict,
+  klinikIntro, afterKlinik1, afterKlinik2, afterKlinik3, afterKlinik4, afterKlinik5, finaleScene,
   bortieIntro, afterBortie1, afterBortie2, afterBortie3, afterBortie4, afterBortie5, bortieVerdict, type SceneDef, type ChoiceOption,
 } from "./game/story";
 import { PLAYER_LOOKS } from "./game/cast";
@@ -26,6 +27,7 @@ type Phase =
   | { k: "phone"; next: Phase }
   | { k: "bills"; id: string; title: string; lines: BillLine[]; next: Phase; lender?: Lender }
   | { k: "shop"; id: string; next: Phase }
+  | { k: "final" }
   | { k: "end" };
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -38,7 +40,10 @@ const BILLS: Record<string, { title: string; lines: BillLine[] }> = {
   "loca-6": { title: "Ev hesabı, 4. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }, { label: "Kombi tamiri", amount: 3500 }] },
   "bortie-3": { title: "Ev hesabı, 5. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1600 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Annenin ilaçları", amount: 1800 }] },
   "bortie-6": { title: "Ev hesabı, 6. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Yılbaşı, anneye hediye", amount: 2000 }] },
+  "klinik-3": { title: "Ev hesabı, 7. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1400 }, { label: "Nişantaşı'na taksi", amount: 3200 }, { label: "Annenin ilaçları", amount: 1800 }] },
+  "klinik-6": { title: "Ev hesabı, 8. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1400 }, { label: "Nişantaşı'na taksi", amount: 3200 }, { label: "Yılbaşı sofrası", amount: 1500 }] },
 };
+const LEYLA: Lender = { key: "leyla", name: "Leyla Hanım", line: "Avans veririm. Faizi yok, ama unutmam." };
 const KEREM: Lender = { key: "kerem", name: "Kerem Bey", line: "Süleyman yok artık, biliyorum. Avans olsun, maaşından keseriz." };
 
 // Akışı kuran saf fonksiyonlar: hem oyun içinde hem kayıttan dönerken aynı yol izlenir
@@ -58,6 +63,10 @@ function bortieIntroPhase(name: string): Phase {
   return { k: "scene", def: bortieIntro(name), next: night("bortie", 1) };
 }
 
+function klinikIntroPhase(name: string): Phase {
+  return { k: "scene", def: klinikIntro(name), next: night("klinik", 1) };
+}
+
 function verdictFor(c: Run, venue: VenueKey, passed: boolean): SceneDef {
   if (venue === "arkasoda") return verdictScene(passed, c.name, c.ext);
   if (venue === "loca") return locaVerdict(passed, c.name, c.ext);
@@ -69,16 +78,16 @@ function closeVenue(c: Run, venue: VenueKey, passed: boolean): Phase {
   if (!passed) return { k: "scene", def, next: { k: "gate", venue } };
   if (venue === "arkasoda") return { k: "scene", def, next: locaIntroPhase(c.name) };
   if (venue === "loca") return { k: "scene", def, next: bortieIntroPhase(c.name) };
-  return { k: "scene", def, next: { k: "end" } };
+  return { k: "scene", def, next: klinikIntroPhase(c.name) };
 }
 
 function phaseAfter(c: Run, venue: VenueKey, n: number, extra: number): Phase {
   const core = coreAfter(c, venue, n, extra);
   const id = extra ? `${venue}-x${extra}` : `${venue}-${n}`;
   // her gecenin sonunda, alınacak bir şey kaldıysa ekipman dükkanı (ev hesabı varsa ondan sonra)
-  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear).length && !(venue === "bortie" && n === 6 && !extra) ? { k: "shop", id, next: core } : core;
+  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear, venue).length && !(venue === "klinik" && n === 6) ? { k: "shop", id, next: core } : core;
   if (extra || !BILLS[id]) return shop;
-  if (!c.paid.includes(id)) return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: id === "bortie-6" ? KEREM : undefined };
+  if (!c.paid.includes(id)) return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: id === "bortie-6" ? KEREM : venue === "klinik" ? LEYLA : undefined };
   return shop;
 }
 
@@ -98,9 +107,15 @@ function coreAfter(c: Run, venue: VenueKey, n: number, extra: number): Phase {
     if (n < v.nights) return { k: "scene", def: scenes[n]!, next: night("loca", n + 1) };
     return { k: "scene", def: nazliScene(c.name, c.flags), next: closeVenue(c, "loca", passed) };
   }
-  const scenes = [null, afterBortie1(), afterBortie2(), afterBortie3(c.flags), afterBortie4(c.name, c.flags), afterBortie5(c.flags)];
-  if (n < v.nights) return { k: "scene", def: scenes[n]!, next: night("bortie", n + 1) };
-  return closeVenue(c, "bortie", passed);
+  if (venue === "bortie") {
+    const scenes = [null, afterBortie1(), afterBortie2(), afterBortie3(c.flags), afterBortie4(c.name, c.flags), afterBortie5(c.flags)];
+    if (n < v.nights) return { k: "scene", def: scenes[n]!, next: night("bortie", n + 1) };
+    return closeVenue(c, "bortie", passed);
+  }
+  // Klinik: son bölüm, hedef yok; 6. geceden sonra final
+  const scenes = [null, afterKlinik1(), afterKlinik2(), afterKlinik3(c.flags), afterKlinik4(c.flags), afterKlinik5(c.flags, c.gear.includes("kayit"))];
+  if (n < v.nights) return { k: "scene", def: scenes[n]!, next: night("klinik", n + 1) };
+  return { k: "final" };
 }
 
 function phaseFromCheckpoint(c: Run, cp: Checkpoint): Phase {
@@ -111,6 +126,8 @@ function phaseFromCheckpoint(c: Run, cp: Checkpoint): Phase {
     case "gate": return { k: "gate", venue: cp.venue };
     case "locaIntro": return locaIntroPhase(c.name);
     case "bortieIntro": return bortieIntroPhase(c.name);
+    case "klinikIntro": return klinikIntroPhase(c.name);
+    case "final": return { k: "final" };
     case "end": return { k: "end" };
   }
 }
@@ -125,7 +142,9 @@ export function checkpointLabel(s: SaveData): string {
     case "gate": return `${t(cp.venue)}, ekstra vardiya`;
     case "locaIntro": return "Loca'ya geçiş";
     case "bortieIntro": return "Bortie'ye geçiş";
-    case "end": return "Prototip sonu";
+    case "klinikIntro": return "Klinik'e geçiş";
+    case "final": return "Yılbaşı gecesi, final";
+    case "end": return "Hikayenin sonu";
   }
 }
 
@@ -147,6 +166,7 @@ export default function App() {
   const [debt, setDebt] = useState(0);
   const [paid, setPaid] = useState<string[]>([]);
   const [gear, setGear] = useState<string[]>([]);
+  const [bribeTotal, setBribeTotal] = useState(0);
   const [items, setItems] = useState<string[]>([]);
   const [profRejected, setProfRejected] = useState(0);
   const [warned, setWarned] = useState<string[]>([]);
@@ -159,8 +179,8 @@ export default function App() {
   // her kayıt noktasında ve her sayaç değişiminde tarayıcıya yazılır
   useEffect(() => {
     if (!cp) return;
-    writeSave({ cp, name, look: Math.max(0, PLAYER_LOOKS.indexOf(player)), rep, kasa, ext, history, cep, items, profRejected, warned, flags, clues, debt, paid, gear });
-  }, [cp, name, player, rep, kasa, ext, history, cep, items, profRejected, warned, flags, clues, debt, paid, gear]);
+    writeSave({ cp, name, look: Math.max(0, PLAYER_LOOKS.indexOf(player)), rep, kasa, ext, history, cep, items, profRejected, warned, flags, clues, debt, paid, gear, bribeTotal });
+  }, [cp, name, player, rep, kasa, ext, history, cep, items, profRejected, warned, flags, clues, debt, paid, gear, bribeTotal]);
 
   // müzik ve uğultu sadece kapıda
   useEffect(() => {
@@ -181,8 +201,10 @@ export default function App() {
 
   const addClues = (ids: string[]) => setClues((c) => (ids.every((i) => c.includes(i)) ? c : [...c, ...ids.filter((i) => !c.includes(i))]));
 
+  // final sahnesi girildiği andaki para, ekipman ve kararlarla bir kez kurulur
+  const finalDef = useMemo(() => (phase.k === "final" ? finaleScene(name, flags, { cep, gear, bribeTotal }) : null), [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const nightCfg = useMemo(
-    () => (phase.k === "night" ? buildNight(phase.venue, phase.n, name, phase.extra, flags, player.gender) : null),
+    () => (phase.k === "night" ? buildNight(phase.venue, phase.n, name, phase.extra, flags, player.gender, player) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [phase, name, run],
   );
@@ -192,6 +214,7 @@ export default function App() {
     const fines = r.violations.reduce((s, v) => s + v.money, 0);
     setKasa((k) => k + r.revenue - fines);
     setCep((c) => c + r.wage + r.tips + (r.bribes ?? 0));
+    if (r.bribes) setBribeTotal((b) => b + r.bribes);
     setRep((x) => clamp(x + r.repDelta));
     setItems((it) => [...it, ...got]);
     if (r.rejectedProfesor) setProfRejected((p) => p + 1);
@@ -237,20 +260,22 @@ export default function App() {
   }
 
   function enterPhase(p: Phase) {
-    if (p.k === "scene" && (p.def.id === "locaintro" || p.def.id === "bortieintro")) {
+    if (p.k === "scene" && (p.def.id === "locaintro" || p.def.id === "bortieintro" || p.def.id === "klinikintro")) {
       // mekan kapanınca bir sonrakine geçerken sayaçlar sıfırlanır
-      const prev = p.def.id === "locaintro" ? VENUES.arkasoda : VENUES.loca;
+      const prev = p.def.id === "locaintro" ? VENUES.arkasoda : p.def.id === "bortieintro" ? VENUES.loca : VENUES.bortie;
       setHistory((h) => (h.some((x) => x.title === prev.title) ? h : [...h, { title: prev.title, kasa, rep, nights: prev.nights + ext }]));
       setKasa(0);
       setRep(gear.includes("takim") ? 60 : 50);
       setExt(0);
-      setCp(p.def.id === "locaintro" ? { at: "locaIntro" } : { at: "bortieIntro" });
+      setCp(p.def.id === "locaintro" ? { at: "locaIntro" } : p.def.id === "bortieintro" ? { at: "bortieIntro" } : { at: "klinikIntro" });
+    } else if (p.k === "final") {
+      setCp({ at: "final" });
     } else if (p.k === "night") {
       setCp({ at: "night", venue: p.venue, n: p.n, extra: p.extra });
     } else if (p.k === "gate") {
       setCp({ at: "gate", venue: p.venue });
     } else if (p.k === "end") {
-      setHistory((h) => (h.some((x) => x.title === VENUES.bortie.title) ? h : [...h, { title: VENUES.bortie.title, kasa, rep, nights: VENUES.bortie.nights + ext }]));
+      setHistory((h) => (h.some((x) => x.title === VENUES.klinik.title) ? h : [...h, { title: VENUES.klinik.title, kasa, rep, nights: VENUES.klinik.nights }]));
       setCp({ at: "end" });
     }
     go(p);
@@ -267,6 +292,7 @@ export default function App() {
     setDebt(s.debt);
     setPaid(s.paid);
     setGear(s.gear);
+    setBribeTotal(s.bribeTotal);
     setItems(s.items);
     setProfRejected(s.profRejected);
     setWarned(s.warned);
@@ -287,6 +313,7 @@ export default function App() {
     setDebt(0);
     setPaid([]);
     setGear([]);
+    setBribeTotal(0);
     setItems([]);
     setProfRejected(0);
     setWarned([]);
@@ -345,6 +372,9 @@ export default function App() {
               }}
             />
           )}
+          {phase.k === "final" && finalDef && (
+            <Scene key="final" def={finalDef} name={name} player={player} onChoice={choose} onDone={() => sceneDone(finalDef, { k: "end" })} />
+          )}
           {phase.k === "scene" && (
             <Scene key={phase.def.id} def={phase.def} name={name} player={player} onChoice={choose} onDone={() => sceneDone(phase.def, phase.next)} />
           )}
@@ -382,6 +412,7 @@ export default function App() {
             <Shop
               cep={cep}
               owned={gear}
+              venue={phase.id.split("-")[0] as VenueKey}
               onBuy={(id, price) => {
                 setCep((c) => c - price);
                 setGear((g) => [...g, id]);
@@ -407,7 +438,7 @@ export default function App() {
             />
           )}
           {phase.k === "phone" && <Phone items={items} onDone={() => enterPhase(phase.next)} />}
-          {phase.k === "end" && <End cep={cep} debt={debt} profRejected={profRejected} stats={history} onRestart={restart} />}
+          {phase.k === "end" && <End cep={cep} debt={debt} profRejected={profRejected} stats={history} ending={flags.son} onRestart={restart} />}
         </div>
         {nbOpen && <Notebook clues={clues} flags={flags} debt={debt} player={player} onClose={() => setNbOpen(false)} />}
       </div>
