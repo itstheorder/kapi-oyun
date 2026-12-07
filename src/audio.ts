@@ -1,3 +1,4 @@
+import { makeCrowd, type Crowd } from "./crowd";
 // Ses motoru: bütün sesler kodla üretilir, dosya yok.
 // Müzik: kulübün içinden, duvar arkasından gelir gibi boğuk. Ambiyans: kapıdaki kalabalık uğultusu.
 import { useEffect, useState } from "react";
@@ -133,7 +134,7 @@ class Engine {
     this.music.gain.cancelScheduledValues(t);
     this.music.gain.setTargetAtTime(musicOn ? (this.venue === "title" ? 0.5 : 0.9) : 0, t, 0.4);
     this.amb.gain.cancelScheduledValues(t);
-    this.amb.gain.setTargetAtTime(ambOn ? 0.2 : 0, t, 0.5);
+    this.amb.gain.setTargetAtTime(ambOn ? 0.55 : 0, t, 0.5);
     if (musicOn && this.timer === null) {
       this.next = t + 0.05;
       this.step = 0;
@@ -144,82 +145,6 @@ class Engine {
       window.setTimeout(() => window.clearInterval(id), 10);
     }
     if (ambOn && !this.crowd.length) this.startCrowd();
-  }
-
-  // kalabalığın içindeki insan sesleri: anlaşılmayan konuşma heceleri ve ara sıra kahkaha
-  private voiceBus: GainNode | null = null;
-  private talkers: { f0: number; next: number }[] = [];
-  private startVoices() {
-    const c = this.ctx!;
-    const lp = c.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 2200;
-    const g = c.createGain();
-    g.gain.value = 0.55;
-    lp.connect(g).connect(this.amb);
-    this.voiceBus = lp;
-    // farklı ses tonlarında 7 konuşan: erkek ve kadın
-    this.talkers = [100, 115, 130, 145, 195, 215, 240].map((f0) => ({ f0, next: c.currentTime + Math.random() * 2 }));
-    window.setInterval(() => this.talk(), 60);
-  }
-
-  private talk() {
-    const c = this.ctx;
-    if (!c || !this.voiceBus || this.amb.gain.value < 0.01) return;
-    const now = c.currentTime;
-    this.talkers.forEach((tk) => {
-      if (tk.next > now + 0.1) return;
-      if (Math.random() < 0.035) {
-        this.laugh(tk.next, tk.f0 * 1.3);
-        tk.next += 1.2 + Math.random() * 2;
-        return;
-      }
-      // bir cümle: 3-8 hece, sonra kısa bir sus
-      const n = 3 + Math.floor(Math.random() * 6);
-      let t = tk.next;
-      for (let i = 0; i < n; i++) {
-        const d = 0.07 + Math.random() * 0.13;
-        this.syllable(t, tk.f0 * (0.9 + Math.random() * 0.3), d, 0.05 + Math.random() * 0.05);
-        t += d + Math.random() * 0.05;
-      }
-      tk.next = t + 0.4 + Math.random() * 1.8;
-    });
-  }
-
-  private syllable(t: number, f0: number, d: number, v: number) {
-    const c = this.ctx!;
-    const o = c.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.linearRampToValueAtTime(f0 * (0.85 + Math.random() * 0.3), t + d);
-    // iki formant: ünlü sesi gibi
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(v, t + d * 0.25);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    const f1 = c.createBiquadFilter();
-    f1.type = "bandpass";
-    f1.frequency.value = 300 + Math.random() * 500;
-    f1.Q.value = 5;
-    const f2 = c.createBiquadFilter();
-    f2.type = "bandpass";
-    f2.frequency.value = 900 + Math.random() * 1300;
-    f2.Q.value = 7;
-    const m2 = c.createGain();
-    m2.gain.value = 0.6;
-    o.connect(f1).connect(g);
-    o.connect(f2).connect(m2).connect(g);
-    g.connect(this.voiceBus!);
-    o.start(t);
-    o.stop(t + d + 0.02);
-  }
-
-  private laugh(t: number, f0: number) {
-    const n = 4 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n; i++) {
-      const p = f0 * (1.15 - i * 0.05);
-      this.syllable(t + i * 0.17, p, 0.11, 0.08);
-    }
   }
 
   private schedule() {
@@ -303,37 +228,20 @@ class Engine {
     o2.stop(t + d + 0.02);
   }
 
+  private crowdObj: Crowd | null = null;
+  private crowdTimer: number | null = null;
   private startCrowd() {
     const c = this.ctx!;
-    [320, 640, 1150].forEach((fr, i) => {
-      const n = c.createBufferSource();
-      n.buffer = this.noise;
-      n.loop = true;
-      const f = c.createBiquadFilter();
-      f.type = "bandpass";
-      f.frequency.value = fr;
-      f.Q.value = 1.4;
-      const g = c.createGain();
-      g.gain.value = 0.5 - i * 0.12;
-      // konuşma ritmi gibi dalgalanma
-      const lfo = c.createOscillator();
-      lfo.frequency.value = 3.5 + i * 1.3;
-      const depth = c.createGain();
-      depth.gain.value = 0.18;
-      lfo.connect(depth).connect(g.gain);
-      const slow = c.createOscillator();
-      slow.frequency.value = 0.13 + i * 0.07;
-      const sd = c.createGain();
-      sd.gain.value = 0.15;
-      slow.connect(sd).connect(g.gain);
-      n.connect(f).connect(g).connect(this.amb);
-      n.start(0, i * 0.6);
-      lfo.start();
-      slow.start();
-      this.crowd.push(n, lfo, slow);
-    });
-    this.startVoices();
+    this.crowdObj = makeCrowd(c, this.amb, this.noise);
+    this.crowd.push(c.createGain());
+    // birkaç saniye ilerisini sürekli planla
+    this.crowdTimer = window.setInterval(() => {
+      if (!this.ctx || this.amb.gain.value < 0.01) return;
+      this.crowdObj!.schedule(this.ctx.currentTime, this.ctx.currentTime + 1.5);
+    }, 400);
+    this.crowdObj.schedule(c.currentTime, c.currentTime + 1.5);
   }
+
 
   sfx(name: Sfx) {
     if (!this.settings.sfx) return;
