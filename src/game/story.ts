@@ -1,6 +1,7 @@
+import { m } from "./money";
 import type { CastKey } from "./cast";
 
-export type Visual = "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik";
+export type Visual = "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis";
 
 export interface ChoiceOption {
   key: string;
@@ -8,6 +9,8 @@ export interface ChoiceOption {
   beats: Beat[];
   cep?: number;
   locked?: string; // seçilemiyorsa nedeni (önceki kararlar ya da para yetmiyor)
+  needCep?: number; // cepte en az bu kadar para olmalı (seçilince ekrandaki cebe bakılır)
+  gear?: string; // seçilince alınan şey (ör. senet ödendi)
 }
 
 export interface Beat {
@@ -116,6 +119,7 @@ export function afterNight4(name: string): SceneDef {
       { place: "Moda, ev", who: "anne", text: `Polis aradı mı ${name}?` },
       { who: "sen", text: "Aramadı anne. Aramayacaklar da." },
       { who: "anne", text: "O zaman sen bul onu." },
+      { who: "anne", text: "Baban da bir ara birine borçlanmıştı. Doktor derlerdi adamına. Allah korusun, Defne de öyle birine bulaşmasın." },
     ],
   };
 }
@@ -261,6 +265,8 @@ export function afterLoca3(name: string): SceneDef {
       { place: "Bebek, sahil, 04:30", who: "sen", text: "Defne burada Deniz adıyla çalışıyormuş. VIP masalarına bakıyormuş." },
       { who: "suleyman", text: "Deniz mi? Bilmiyordum." },
       { who: "anlati", text: "Süleyman bir süre denize baktı. Sigarasını yakarken eli hafifçe titriyordu." },
+      { who: "sen", text: "Melis, Haluk'un masasında Doktor diye birinden bahsedildiğini söyledi." },
+      { who: "suleyman", text: "Bebek'te herkesin bir Doktor hikayesi vardır. Çoğu uydurma." },
       { who: "suleyman", text: `Eve git ${name}. Annene bir şey söyleme, boşuna üzülmesin.` },
     ],
   };
@@ -315,7 +321,7 @@ export function afterLoca5(): SceneDef {
       },
       { place: "Bebek, arka sokak, 04:20", who: "anlati", text: "Vardiya bitince Orhan arka sokakta seni bekliyordu." },
       { who: "orhan", text: "Bu gece hostes kızla konuştun. Melis. Gördüm." },
-      { who: "orhan", visual: "zarf", text: "Sana ne anlattıysa söyle, bu zarf senin. On bin lira. Bu ay kirayı dert etmezsin." },
+      { who: "orhan", visual: "zarf", text: "Sana ne anlattıysa söyle, bu zarf senin. Kırk bin lira. Bu ay kirayı dert etmezsin." },
       {
         who: "anlati",
         visual: "zarf",
@@ -326,11 +332,11 @@ export function afterLoca5(): SceneDef {
             {
               key: "soyle",
               label: "Melis'in anlattıklarını söyle",
-              cep: 10000,
+              cep: m(10000),
               beats: [
                 { who: "sen", text: "Deniz'in Haluk'un masasında çok vakit geçirdiğini söyledi. O kadar." },
                 { who: "orhan", text: "Bu kadarı yeter." },
-                { who: "anlati", text: "Zarfı cebine koydun. İçinde on bin lira vardı." },
+                { who: "anlati", text: "Zarfı cebine koydun. İçinde kırk bin lira vardı." },
                 ...tail,
               ],
             },
@@ -355,8 +361,8 @@ export function nazliScene(name: string, flags: Flags = {}): SceneDef {
   return {
     id: "nazli",
     beats: [
-      { place: "Bebek, arka sokak, 04:40", who: "anlati", text: "Vardiya bitti. Kapıda sana takılan kadın, dediği gibi arka sokakta seni bekliyordu." },
-      { who: "nazli", name: "Nazlı", text: `Söz vermiştim ${name}. Hadi, bir şeyler içelim.` },
+      { place: "Bebek, arka sokak, 04:40", who: "anlati", text: "Vardiya bitti. Kapıda sana takılan {karsi}, dediği gibi arka sokakta seni bekliyordu." },
+      { who: "nazli", name: "{nazli}", text: `Söz vermiştim ${name}. Hadi, bir şeyler içelim.` },
       {
         who: "anlati",
         text: "Ne yapacaksın?",
@@ -368,8 +374,8 @@ export function nazliScene(name: string, flags: Flags = {}): SceneDef {
               label: "Sen de ona yürü",
               beats: [
                 { who: "sen", text: "Bu saatte açık tek yer sahildeki büfe. Gel, ben ısmarlıyorum." },
-                { who: "nazli", name: "Nazlı", text: "Dur. Özür dilerim. Sana böyle yaklaşmamalıydım." },
-                { who: "nazli", text: "Kapıda rol yapmam gerekiyordu, Selim'in kameraları her yerde. Ben Komiser Nazlı. Defne'yi tanıyorum." },
+                { who: "nazli", name: "{nazli}", text: "Dur. Özür dilerim. Sana böyle yaklaşmamalıydım." },
+                { who: "nazli", text: "Kapıda rol yapmam gerekiyordu, Selim'in kameraları her yerde. Ben Komiser {nazli}. Defne'yi tanıyorum." },
               ],
             },
             {
@@ -377,8 +383,8 @@ export function nazliScene(name: string, flags: Flags = {}): SceneDef {
               label: "İlgilenmiyorum de",
               beats: [
                 { who: "sen", text: "Kusura bakma, ilgilenmiyorum. İyi geceler." },
-                { who: "nazli", name: "Nazlı", text: "Kendini bir şey sanma. Seninle içmeye gelmedim." },
-                { who: "nazli", text: "Ben polisim. Komiser Nazlı. Defne'yi tanıyorum." },
+                { who: "nazli", name: "{nazli}", text: "Kendini bir şey sanma. Seninle içmeye gelmedim." },
+                { who: "nazli", text: "Ben polisim. Komiser {nazli}. Defne'yi tanıyorum." },
               ],
             },
           ],
@@ -438,11 +444,11 @@ export function bortieIntro(name: string): SceneDef {
       { place: "Bir hafta sonra, Maslak", who: "anlati", visual: "bortiedis", text: "Maslak. Eski bir fabrikadan bozma, üç katlı bir kulüp. Bortie. Bir gecede iki bin kişi geçer bu kapıdan." },
       { who: "kerem", text: `Hoş geldin ${name}. Ben Kerem. Bortie benim. Şimdilik.` },
       { who: "kerem", text: "Kurallar Loca'daki gibi. Bir farkla: konser gecelerinde bilet de soracaksın. Biletteki isim kimlikle aynı olacak." },
-      { who: "kerem", text: "İyi iş çıkarırsan iyi para veririm. Gecelik beş bin." },
+      { who: "kerem", text: "İyi iş çıkarırsan iyi para veririm. Gecelik yirmi bin." },
       { who: "suleyman", text: "Kerem'in kulüp yüzünden büyük borcu var. Kime olduğunu herkes bilir, kimse söylemez." },
       { who: "sen", text: "Haluk'a mı?" },
       { who: "suleyman", text: "Sen kapına bak." },
-      { who: "anlati", visual: "ladder3", text: "Bortie'de dönen para Loca'nın birkaç katı. Komiser Nazlı'ya göre gecenin içinden geçen her para buradan da geçiyor." },
+      { who: "anlati", visual: "ladder3", text: "Bortie'de dönen para Loca'nın birkaç katı. Komiser {nazliya} göre gecenin içinden geçen her para buradan da geçiyor." },
     ],
   };
 }
@@ -452,7 +458,7 @@ export function afterBortie1(): SceneDef {
     id: "b1",
     beats: [
       { place: "Maslak, 05:00", who: "anlati", text: "Tek gecede yüzlerce kimlik, yüzlerce yüz. Defne'ye benzeyen kimse yoktu." },
-      { place: "Telefon, gizli numara", who: "nazli", text: "Kerem kulübü ayakta tutmak için borç almış. Kimden aldığını öğren." },
+      { place: "Telefon, gizli numara", who: "nazli", text: "Kerem kulübü ayakta tutmak için borç almış. Para Doktor'dan geliyorsa izi buradan sürebiliriz. Kimden aldığını öğren." },
       { who: "sen", text: "Kapıdakine kimse hesap göstermez." },
       { who: "nazli", text: "Kapıdakine herkes bir şey söyler. Sen dinle yeter." },
     ],
@@ -466,6 +472,8 @@ export function afterBortie2(): SceneDef {
       { place: "Maslak, kapanış", who: "suleyman", text: "Orhan'ı Kerem'in odasına sen mi aldın? İyi yaptın. O adamı kapıda tutmak olmaz." },
       { who: "sen", text: "Haluk'un parasını mı istedi?" },
       { who: "suleyman", text: "Haluk'un parası diye bir şey yok. Haluk da birine çalışır." },
+      { who: "sen", text: "Doktor'a mı?" },
+      { who: "suleyman", text: "O adı burada yüksek sesle söyleme." },
       { place: "Taksi, 05:20", who: "anlati", visual: "uyari", text: "Eve dönerken telefonun titredi. Bilinmeyen numara. Tek satır." },
       { who: "anlati", visual: "uyari", text: "Geri aradın. Kapalı. Ama yazış şeklini tanıyorsun. Defne." },
     ],
@@ -490,7 +498,7 @@ export function afterBortie3(flags: Flags = {}): SceneDef {
       { place: "Telefon, gizli numara", who: "nazli", text: "Bu hafta kapıda olağan dışı bir şey oldu mu?" },
       {
         who: "anlati",
-        text: "Nazlı'ya ne diyeceksin?",
+        text: "{nazliya} ne diyeceksin?",
         choice: {
           id: "nazli",
           options: [
@@ -536,7 +544,9 @@ export function afterBortie4(name: string, flags: Flags = {}): SceneDef {
       { who: "suleyman", text: "Defne kaçmadı, saklanıyor. O adam da onu arıyor. Sen kapıda durdukça Defne'nin bir gün sana geleceğini biliyor." },
       { who: "sen", text: "Adı ne?" },
       { who: "suleyman", text: "Bilsem bile söyleyemem. Söylersem ikimiz de biteriz." },
-      { place: "Ertesi gün", who: "anlati", text: "Süleyman'ın telefonu kapalıydı. Evinin ışıkları yanmıyordu. Kimse onu görmemişti." },
+      { who: "suleyman", text: "Ben bu şehirde fazla kaldım. Bundan sonra kendine dikkat et." },
+      { who: "anlati", text: "Süleyman kalktı, ceketini ilikledi, bir daha arkasına bakmadan otoparktan çıktı." },
+      { place: "Ertesi gün", who: "anlati", text: "Süleyman'ın telefonu kapalıydı. Evinin ışıkları yanmıyordu. Sabaha karşı tek bir mesaj gelmişti: \"Kusura bakma. Gitmem lazımdı. Annene iyi bak.\"" },
     ],
   };
 }
@@ -549,7 +559,7 @@ export function afterBortie5(flags: Flags = {}): SceneDef {
       ...(flags.nazli === "anlat"
         ? ([{ who: "nazli", text: "Senin sayende onu izliyorduk. Yine de gözümüzün önünden kayboldu. Biri ona haber verdi." }] as Beat[])
         : ([{ who: "nazli", text: "Keşke daha önce bilseydik. Onu kimse izlemiyordu." }] as Beat[])),
-      { who: "nazli", text: "Bir şey daha. Haluk, Kerem'in borcunu satmış. Yeni alacaklı bir şirket. Kâğıt üstünde sahibi yok." },
+      { who: "nazli", text: "Bir şey daha. Haluk, Kerem'den alacağını bir şirkete devretmiş. Artık Kerem'in borcu o şirkete. Kâğıt üstünde sahibi yok." },
       { who: "nazli", text: "Kerem'in odasına bu hafta biri girip çıkmış. Giriş defterinde yok, kameralarda da yok." },
       { who: "sen", text: "Kameralarda nasıl olmaz?" },
       { who: "nazli", text: "Kameraların nerede olduğunu bilen biri." },
@@ -601,7 +611,7 @@ export function klinikIntro(name: string): SceneDef {
       { who: "nazli", text: "Doktor'un parası buradan geçiyor. Kimin girip çıktığını bana sen söyleyeceksin." },
       { place: "Klinik, ofis", who: "leyla", text: "Ben Leyla. Kulübü ben yönetirim. Sahibini sorma, ben de bilmem." },
       { who: "leyla", text: "Burada üye kartı kimlikten önemlidir. Kartı olmayan, süresi dolan, başkasının kartıyla gelen girmez." },
-      { who: "leyla", text: "Gecelik yedi bin. Bir de şunu bil: burada kimse kimseyi tanımaz. Sen de tanımazsın." },
+      { who: "leyla", text: "Gecelik yirmi sekiz bin. Bir de şunu bil: burada kimse kimseyi tanımaz. Sen de tanımazsın." },
     ],
   };
 }
@@ -612,9 +622,11 @@ export function afterKlinik1(): SceneDef {
     beats: [
       { place: "Nişantaşı, 05:10", who: "anlati", text: "Eve dönerken telefonun çaldı. Gizli numara." },
       { place: "Telefon, gizli numara", who: "suleyman", text: "Klinik'e girmişsin. Duydum." },
+      { who: "sen", text: "Süleyman Ağabey? Neredesin sen?" },
+      { who: "suleyman", text: "Türkmenistan'dayım. Aşkabat. Burada bir inşaatta bekçilik yapıyorum. Kimse burada beni aramaz." },
       { who: "suleyman", text: "Orada kimseye güvenme. Kurucu üyelere hiç." },
-      { who: "sen", text: "Neredesin? Kim haber verdi sana?" },
-      { who: "suleyman", text: "Beni arama. Ben de seni bir daha aramayacağım. Kendine dikkat et." },
+      { who: "sen", text: "Kim haber verdi sana? Neden kaçtın?" },
+      { who: "suleyman", text: "Kalsaydım, bir gün o otoparkta ben de bir zarfın içinden çıkardım. Beni arama. Annene selam söyle." },
     ],
   };
 }
@@ -623,12 +635,39 @@ export function afterKlinik2(): SceneDef {
   return {
     id: "k2",
     beats: [
-      { place: "Klinik, ofis, kapanış", who: "leyla", text: "Bir şey daha. Kasada babanın adına bir senet var." },
-      { who: "leyla", text: "Süleyman yıllarca taksidini ödedi. Süleyman yok artık." },
-      { who: "leyla", text: "Senedi otuz bine kapatabilirsin. Ne zaman istersen. Kapatmazsan, sahibi bir gün ister." },
-      { who: "sen", text: "Sahibi kim?" },
+      { place: "Klinik, ofis, kapanış", who: "leyla", text: "Bir şey daha. Kasada babanın imzasıyla bir senet var. Teminatı annenin oturduğu ev." },
+      { who: "leyla", text: "Senedin tamamını kimse kapıda çalışarak kapatamaz. Süleyman yıllarca her ay taksidini ödedi." },
+      { who: "leyla", text: "Süleyman gidince üç taksit birikti. Yüz yirmi bin. Ödenirse senet kasada uyur. Ödenmezse icraya gider." },
+      { who: "sen", text: "Senedin sahibi kim?" },
       { who: "leyla", text: "Söyledim. Burada kimse kimseyi tanımaz." },
-      { who: "anlati", text: "Senedin karşılığı annenin oturduğu ev. Bunu Leyla söylemedi, sen biliyordun." },
+      {
+        who: "anlati",
+        text: "Birikmiş taksitler ne olacak?",
+        choice: {
+          id: "senet_k2",
+          options: [
+            {
+              key: "odedi",
+              label: "Şimdi öde",
+              needCep: m(30000),
+              cep: -m(30000),
+              gear: "senet",
+              beats: [
+                { who: "leyla", text: "Makbuzun. Bundan sonraki taksitler de gecikmesin." },
+                { who: "anlati", text: "Cebin boşaldı ama annenin evi bu ay güvende." },
+              ],
+            },
+            {
+              key: "sonra",
+              label: "Sonra öderim",
+              beats: [
+                { who: "leyla", text: "Ne zaman getirirsen. Ama çok bekletme, icra beklemez." },
+                { who: "anlati", text: "Kapanışlarda kasaya uğrayıp ödeyebilirsin." },
+              ],
+            },
+          ],
+        },
+      },
     ],
   };
 }
@@ -640,7 +679,7 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
       { place: "Nişantaşı, arka sokak, 04:50", who: "anlati", text: flags.defne_kapi === "al" ? "Defne arka sokakta bekliyordu. Saçını kesmiş, boyamış. Yine de o." : "Kapıda çevirdiğin Defne arka sokakta bekliyordu. Saçını kesmiş, boyamış. Yine de o." },
       { who: "defne", text: "{Abi}. Kızma. Başka yolu yoktu." },
       { who: "defne", text: "Kayıtta her şey var, bir yüz hariç. Doktor, Klinik'in kurucu üyelerinden biri." },
-      { who: "defne", text: "Nazlı'nın ekibinde sızıntı var. Süleyman'a kaçmadan önce biri haber verdi." },
+      { who: "defne", text: "{nazlinin} ekibinde sızıntı var. Süleyman'a kaçmadan önce biri haber verdi." },
       { who: "defne", text: "Bana bir yer lazım. Birkaç gün." },
       {
         who: "anlati",
@@ -650,9 +689,9 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
           options: [
             {
               key: "nazli",
-              label: "Nazlı'ya güven, onunla buluş",
+              label: "{nazliya} güven, onunla buluş",
               beats: [
-                { who: "sen", text: "Nazlı seni korur. Sızıntı varsa onu da o bulur." },
+                { who: "sen", text: "{nazli} seni korur. Sızıntı varsa onu da o bulur." },
                 { who: "defne", text: "Peki. Senin için. Ama bir şey olursa kaydı sen sakla." },
               ],
             },
@@ -660,7 +699,7 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
               key: "sakla",
               label: "Seni ben saklarım",
               beats: [
-                { who: "sen", text: "Kimseye söyleme. Benim evde kal. Nazlı'ya bile." },
+                { who: "sen", text: "Kimseye söyleme. Benim evde kal. {nazliya} bile." },
                 { who: "defne", text: "Annemin yanına gidemem, orayı biliyorlar. Seninkini bilmiyorlar. Umarım." },
               ],
             },
@@ -683,6 +722,16 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
       { who: "nazli", text: "Haluk'un hesapları çökmüş, kaçmaya hazırlanıyor. Doktor oysa, yılbaşından önce yakalamalıyız." },
       { who: "sen", text: "Öner Tüter yıllardır gelir. Herkes ona Ağabey der." },
       { who: "nazli", text: "Herkesin bir Ağabey'i vardır. Bana Haluk lazım." },
+      ...(flags.defne_plan === "sakla"
+        ? ([
+            { place: "Moda, ev, 05:30", who: "anlati", text: "Eve döndüğünde Defne pencerenin kenarında, ışığı kapatmış oturuyordu." },
+            { who: "defne", text: "Sokağın başında bir araba var. İki saattir çalışıyor, kimse inmiyor." },
+            { who: "sen", text: "Uyu. Sabaha kadar ben bakarım." },
+          ] as Beat[])
+        : ([
+            { place: "Telefon, 05:30", who: "anlati", text: "Eve dönerken telefona tek satır mesaj düştü. Defne'den." },
+            { who: "defne", text: "{nazli} beni bir otele yerleştirdi. Kapıda iki polis var. Yine de uyuyamıyorum." },
+          ] as Beat[])),
     ],
   };
 }
@@ -695,7 +744,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
       ...(hasRecorder ? ([{ who: "anlati", text: "Cebindeki ses kayıt cihazının küçük ışığı yanıyordu." }] as Beat[]) : []),
       { who: "profesor", text: "Haluk yarın gidiyor. Borcu çok, kalbi zayıf. Ben kalıyorum." },
       { who: "profesor", text: "Bu şehirde her kapının bir anahtarı vardır kardeşim. Ben anahtarları toplarım." },
-      { who: "profesor", text: "Yılbaşından sonra Klinik'in kapısı senin olsun. Ayda on beş bin, şimdiden peşin." },
+      { who: "profesor", text: "Yılbaşından sonra Klinik'in kapısının başı sen ol. Maaşının üstüne haftada altmış bin. İlk hafta şimdiden peşin." },
       {
         who: "anlati",
         text: "Ağabey zarfı masaya bıraktı.",
@@ -705,7 +754,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
             {
               key: "kabul",
               label: "Zarfı al",
-              cep: 15000,
+              cep: m(15000),
               beats: [
                 { who: "sen", text: "Sağ ol Ağabey." },
                 { who: "profesor", text: "Ben sağ olayım. Baban da böyle derdi." },
@@ -727,7 +776,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
 }
 
 // ---- final: seçimlerin ve paranın sona etkisi ----
-export const ESCAPE_COST = 25000;
+export const ESCAPE_COST = m(25000);
 export interface FinalCtx { cep: number; gear: string[]; bribeTotal: number }
 
 // Nazlı'ya güven ve Ağabey'e yakınlık: oyun boyunca verilen kararların toplamı
@@ -748,7 +797,7 @@ export function endingScores(f: Flags, c: FinalCtx) {
   if (f.k4 === "ret") nazli++;
   if (f.k4 === "al") agabey++;
   if (f.teklif === "kabul") agabey += 2;
-  if (c.bribeTotal >= 8000) agabey++;
+  if (c.bribeTotal >= m(8000)) agabey++;
   const evidence = c.gear.includes("kayit") || (f.defne_plan === "nazli" && nazli >= 4);
   return { nazli, agabey, evidence };
 }
@@ -756,8 +805,7 @@ export function endingScores(f: Flags, c: FinalCtx) {
 export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
   const sc = endingScores(f, c);
   const senet = c.gear.includes("senet");
-  const goodLock = !sc.evidence ? "Elinde ona karşı kanıt yok" : sc.agabey > sc.nazli ? "Nazlı sana güvenmiyor" : undefined;
-  const runLock = c.cep < ESCAPE_COST ? `Cebinde ₺${ESCAPE_COST.toLocaleString("tr-TR")} yok` : undefined;
+  const goodLock = !sc.evidence ? "Elinde ona karşı kanıt yok" : sc.agabey > sc.nazli ? "{nazli} sana güvenmiyor" : undefined;
   const hidden = f.defne_plan === "sakla";
   return {
     id: "final",
@@ -769,8 +817,8 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
       { who: "profesor", text: "Bana Doktor derler. Hiç doktor olmadım. Ama insanların neresinin ağrıdığını bilirim." },
       { who: "profesor", text: "Baban da benim için çalışırdı. Süleyman da. Sen de çalışıyorsun, farkında değilsin sadece." },
       ...(senet
-        ? ([{ who: "profesor", text: "Senedi geri almışsın. Akıllıca. Elimde annenin evi kalmadı." }] as Beat[])
-        : ([{ who: "profesor", text: "Babanın senedi kasamda. Annenin evi. Unutma." }] as Beat[])),
+        ? ([{ who: "profesor", text: "Taksitleri ödemişsin. Akıllıca. Senet kasada uyuyor, elimde annenin evi kalmadı." }] as Beat[])
+        : ([{ who: "profesor", text: "Babanın senedi kasamda. Taksitler gecikti. Bir imzamla annenin evi icraya gider." }] as Beat[])),
       { who: "profesor", text: "Defne'nin elindeki kayıt bana gelsin. Sen de bu kapıda kal. Herkes kazanır." },
       ...(c.gear.includes("kayit") ? ([{ who: "anlati", text: "Cebindeki kayıt cihazı dün geceki konuşmayı saklıyordu. Bu geceyi de kaydediyordu." }] as Beat[]) : []),
       {
@@ -781,23 +829,23 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
           options: [
             {
               key: "iyi",
-              label: "Kaydı Nazlı'ya ver",
+              label: "Kaydı {nazliya} ver",
               locked: goodLock,
               beats: [
                 { who: "sen", text: "Kayıt sana gelmeyecek Ağabey. Bu gece kimse kapıdan çıkmıyor." },
-                { who: "anlati", text: "Merdivenlerde ayak sesleri. Nazlı ve ekibi kapıdaydı. Ağabey kalemini kapattı, cebine koydu." },
+                { who: "anlati", text: "Merdivenlerde ayak sesleri. {nazli} ve ekibi kapıdaydı. Ağabey kalemini kapattı, cebine koydu." },
                 { who: "profesor", text: "Baban da inatçıydı kardeşim." },
                 { who: "nazli", text: "Öner Tüter. Doktor. Yılın ilk gözaltısı." },
                 { place: "Moda, ev, 1 Ocak", who: "defne", text: "{Abi}. Bitti mi?" },
                 senet
                   ? { who: "anne", text: "İkiniz birden kapıdan girdiniz. Başka bir şey istemiyorum." }
-                  : { who: "anne", text: "Ev senetten çıktı, mahkemeye kaldı dediler. Olsun. İkiniz de buradasınız." },
+                  : { who: "anne", text: "Ev icraya düştü, mahkemeye kaldı dediler. Olsun. İkiniz de buradasınız." },
               ],
             },
             {
               key: "notr",
               label: "Defne'yi şehirden çıkar",
-              locked: runLock,
+              needCep: ESCAPE_COST,
               cep: -ESCAPE_COST,
               beats: [
                 { who: "sen", text: "Düşüneyim Ağabey. Yeni yıl, yeni teklifler." },
@@ -858,13 +906,32 @@ export const NAMES: Record<string, string> = {
   haluk: "Haluk Bey",
   orhan: "Orhan",
   melis: "Melis",
-  nazli: "Komiser Nazlı",
+  nazli: "Komiser {nazli}",
   nur: "Nur Hanım",
   duru: "Duru",
   arda: "Arda",
   ozan: "Ozan",
-  bora: "Bora",
+  bora: "Kaan",
   can: "Can",
   kerem: "Kerem Bey",
   leyla: "Leyla Hanım",
 };
+
+// Görseli olmayan anlatı ekranında üst kısım boş kalmasın: yere ve metne göre uygun görsel
+export function sceneVisualFor(place: string, text: string): Visual {
+  const p = place.toLocaleLowerCase("tr-TR");
+  const t = text.toLocaleLowerCase("tr-TR");
+  if (p.startsWith("telefon") || /telefon(un|a)? (çaldı|titredi)|mesaj|gizli numara|aradı/.test(t)) return "arama";
+  if (p.includes("otopark")) return "otopark";
+  if (p.includes("taksi") || p.includes("yolu")) return p.includes("sahil") ? "sahil" : "taksi";
+  if (p.includes("sahil")) return "sahil";
+  if (p.includes("arka sokak") || p.includes("sokak")) return "sokak";
+  if (p.includes("ofis") || p.includes("üst kat")) return "ofis";
+  if (p.includes("ev")) return "ev";
+  if (p.includes("gün sonra")) return "takvim";
+  if (p.includes("arka soda")) return "arkasoda";
+  if (p.includes("loca") || p.includes("bebek")) return "locadis";
+  if (p.includes("bortie") || p.includes("maslak")) return "bortiedis";
+  if (p.includes("klinik") || p.includes("nişantaşı")) return "klinikdis";
+  return "sokak";
+}

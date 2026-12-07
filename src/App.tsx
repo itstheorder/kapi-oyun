@@ -1,3 +1,4 @@
+import { m } from "./game/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Night from "./components/Night";
 import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, type BillLine, type Lender } from "./components/Screens";
@@ -34,14 +35,14 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 // Haftalık zorunlu giderler: her mekanın 3. ve 6. gecesinden sonra
 const BILLS: Record<string, { title: string; lines: BillLine[] }> = {
-  "arkasoda-3": { title: "Ev hesabı, 1. hafta", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }] },
-  "arkasoda-6": { title: "Ev hesabı, 2. hafta", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }, { label: "Defne'nin telefon faturası", amount: 500 }] },
-  "loca-3": { title: "Ev hesabı, 3. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }] },
-  "loca-6": { title: "Ev hesabı, 4. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }, { label: "Kombi tamiri", amount: 3500 }] },
-  "bortie-3": { title: "Ev hesabı, 5. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1600 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Annenin ilaçları", amount: 1800 }] },
-  "bortie-6": { title: "Ev hesabı, 6. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Yılbaşı, anneye hediye", amount: 2000 }] },
-  "klinik-3": { title: "Ev hesabı, 7. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1400 }, { label: "Nişantaşı'na taksi", amount: 3200 }, { label: "Annenin ilaçları", amount: 1800 }] },
-  "klinik-6": { title: "Ev hesabı, 8. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1400 }, { label: "Nişantaşı'na taksi", amount: 3200 }, { label: "Yılbaşı sofrası", amount: 1500 }] },
+  "arkasoda-3": { title: "Ev hesabı, 1. hafta", lines: [{ label: "Kira payı", amount: m(3000) }, { label: "Faturalar", amount: m(1000) }, { label: "Mutfak", amount: m(900) }, { label: "Yol", amount: m(600) }] },
+  "arkasoda-6": { title: "Ev hesabı, 2. hafta", lines: [{ label: "Kira payı", amount: m(3000) }, { label: "Faturalar", amount: m(1000) }, { label: "Mutfak", amount: m(900) }, { label: "Yol", amount: m(600) }, { label: "Defne'nin telefon faturası", amount: m(500) }] },
+  "loca-3": { title: "Ev hesabı, 3. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar", amount: m(1400) }, { label: "Mutfak", amount: m(1100) }, { label: "Bebek'e taksi", amount: m(3000) }, { label: "Telefon faturası", amount: m(600) }] },
+  "loca-6": { title: "Ev hesabı, 4. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar", amount: m(1400) }, { label: "Mutfak", amount: m(1100) }, { label: "Bebek'e taksi", amount: m(3000) }, { label: "Telefon faturası", amount: m(600) }, { label: "Kombi tamiri", amount: m(3500) }] },
+  "bortie-3": { title: "Ev hesabı, 5. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar", amount: m(1600) }, { label: "Mutfak", amount: m(1300) }, { label: "Maslak'a yol", amount: m(2400) }, { label: "Annenin ilaçları", amount: m(1800) }] },
+  "bortie-6": { title: "Ev hesabı, 6. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar (kış)", amount: m(2400) }, { label: "Mutfak", amount: m(1300) }, { label: "Maslak'a yol", amount: m(2400) }, { label: "Yılbaşı, anneye hediye", amount: m(2000) }] },
+  "klinik-3": { title: "Ev hesabı, 7. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar (kış)", amount: m(2400) }, { label: "Mutfak", amount: m(1400) }, { label: "Nişantaşı'na taksi", amount: m(3200) }, { label: "Annenin ilaçları", amount: m(1800) }] },
+  "klinik-6": { title: "Ev hesabı, 8. hafta", lines: [{ label: "Kira payı (zamlı)", amount: m(4500) }, { label: "Faturalar (kış)", amount: m(2400) }, { label: "Mutfak", amount: m(1400) }, { label: "Nişantaşı'na taksi", amount: m(3200) }, { label: "Yılbaşı sofrası", amount: m(1500) }] },
 };
 const LEYLA: Lender = { key: "leyla", name: "Leyla Hanım", line: "Avans veririm. Faizi yok, ama unutmam." };
 const KEREM: Lender = { key: "kerem", name: "Kerem Bey", line: "Süleyman yok artık, biliyorum. Avans olsun, maaşından keseriz." };
@@ -85,7 +86,7 @@ function phaseAfter(c: Run, venue: VenueKey, n: number, extra: number): Phase {
   const core = coreAfter(c, venue, n, extra);
   const id = extra ? `${venue}-x${extra}` : `${venue}-${n}`;
   // her gecenin sonunda, alınacak bir şey kaldıysa ekipman dükkanı (ev hesabı varsa ondan sonra)
-  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear, venue).length && !(venue === "klinik" && n === 6) ? { k: "shop", id, next: core } : core;
+  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear, venue, c.flags).length && !(venue === "klinik" && n === 6) ? { k: "shop", id, next: core } : core;
   if (extra || !BILLS[id]) return shop;
   if (!c.paid.includes(id)) return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: id === "bortie-6" ? KEREM : venue === "klinik" ? LEYLA : undefined };
   return shop;
@@ -256,6 +257,7 @@ export default function App() {
   function choose(id: string, opt: ChoiceOption) {
     setFlags((f) => ({ ...f, [id]: opt.key }));
     if (opt.cep) setCep((c) => c + opt.cep!);
+    if (opt.gear) setGear((g) => (g.includes(opt.gear!) ? g : [...g, opt.gear!]));
     addClues(choiceClues(id, opt.key));
   }
 
@@ -373,10 +375,10 @@ export default function App() {
             />
           )}
           {phase.k === "final" && finalDef && (
-            <Scene key="final" def={finalDef} name={name} player={player} onChoice={choose} onDone={() => sceneDone(finalDef, { k: "end" })} />
+            <Scene key="final" def={finalDef} name={name} player={player} cep={cep} onChoice={choose} onDone={() => sceneDone(finalDef, { k: "end" })} />
           )}
           {phase.k === "scene" && (
-            <Scene key={phase.def.id} def={phase.def} name={name} player={player} onChoice={choose} onDone={() => sceneDone(phase.def, phase.next)} />
+            <Scene key={phase.def.id} def={phase.def} name={name} player={player} cep={cep} onChoice={choose} onDone={() => sceneDone(phase.def, phase.next)} />
           )}
           {phase.k === "night" && nightCfg && (
             <Night
@@ -413,6 +415,7 @@ export default function App() {
               cep={cep}
               owned={gear}
               venue={phase.id.split("-")[0] as VenueKey}
+              flags={flags}
               onBuy={(id, price) => {
                 setCep((c) => c - price);
                 setGear((g) => [...g, id]);

@@ -45,7 +45,7 @@ export const ENTRIES: Entry[] = [
       { id: "agabey_iyilik", text: "Bortie'de kimliksiz bir arkadaşını getirdi. \"Ben kefilim.\"" },
       { id: "agabey_kurucu", text: "Klinik'in kurucu üyesi. Kartının numarası K-0001." },
       { id: "agabey_k4", text: "Klinik'e kartsız bir misafir getirdi. Misafir yukarıdan Kerem'in dosyalarıyla indi." },
-      { id: "agabey_teklif", text: "Klinik'in kapısını sana teklif etti. Ayda on beş bin." },
+      { id: "agabey_teklif", text: "Klinik'in kapısının başını sana teklif etti. Maaşın üstüne haftada altmış bin." },
     ],
   },
   { id: "kisi_kenan", kind: "kisi", title: "Kenan", look: "kenan", text: () => "Arka Soda'nın kara listesinde. Kavga, personele tehdit." },
@@ -55,7 +55,7 @@ export const ENTRIES: Entry[] = [
     extras: [
       { id: "orhan_haluk", text: "Adı Orhan. Haluk'un adamı." },
       { id: "ip_emanet", text: "Silahlı. Kimse ona üst araması yapmıyor." },
-      { id: "ip_zarf_soyle", text: "Melis'in anlattıklarını ona söyledin. Karşılığında on bin lira aldın." },
+      { id: "ip_zarf_soyle", text: "Melis'in anlattıklarını ona söyledin. Karşılığında kırk bin lira aldın." },
       { id: "ip_zarf_sus", text: "Zarfını geri çevirdin. \"Ben her şeyi bir kere sorarım.\"" },
     ],
   },
@@ -68,7 +68,7 @@ export const ENTRIES: Entry[] = [
     extras: [{ id: "melis_birakti", text: "Orhan'la konuşmandan sonra işi bıraktı. Biri onu korkutmuş." }],
   },
   {
-    id: "kisi_nazli", kind: "kisi", title: "Komiser Nazlı", look: "nazli", text: () => "Defne'yi tanıyor. Seni muhbiri yaptı. \"Bana göz ol.\"",
+    id: "kisi_nazli", kind: "kisi", title: "Komiser {nazli}", look: "nazli", text: () => "Defne'yi tanıyor. Seni muhbiri yaptı. \"Bana göz ol.\"",
     extras: [
       { id: "nazli_anlat", text: "Ona Süleyman'ın çantalı misafirini anlattın." },
       { id: "nazli_sakla", text: "Süleyman'ın çantalı misafirini ondan sakladın." },
@@ -112,8 +112,8 @@ export const ENTRIES: Entry[] = [
   { id: "ip_klinik", kind: "ipucu", title: "Klinik", text: () => "Nişantaşı'nda üyelikle girilen bir kulüp. Doktor'un parasının izi oraya çıkıyor." },
   { id: "ip_sule_tel", kind: "ipucu", title: "Süleyman aradı", text: () => "Gizli numaradan aradı: \"Klinik'te kimseye güvenme. Kurucu üyelere hiç.\"" },
   { id: "ip_senet", kind: "ipucu", title: "Babanın senedi", text: () => "Klinik'in kasasında babanın adına bir senet var, karşılığı annenin evi. Süleyman yıllarca taksidini ödemiş. Sahibini Leyla söylemiyor." },
-  { id: "ip_defne_k3", kind: "ipucu", title: "Defne'yle buluşma", text: () => "Doktor, Klinik'in kurucu üyelerinden biri. Nazlı'nın ekibinde sızıntı var." },
-  { id: "ip_kurucular", kind: "ipucu", title: "Kurucu üyeler", text: () => "Selim Gür, Haluk Bayrak, yurt dışında iki ortak ve Öner Tüter. Nazlı Haluk'tan şüpheleniyor." },
+  { id: "ip_defne_k3", kind: "ipucu", title: "Defne'yle buluşma", text: () => "Doktor, Klinik'in kurucu üyelerinden biri. {nazlinin} ekibinde sızıntı var." },
+  { id: "ip_kurucular", kind: "ipucu", title: "Kurucu üyeler", text: () => "Selim Gür, Haluk Bayrak, yurt dışında iki ortak ve Öner Tüter. {nazli} Haluk'tan şüpheleniyor." },
   { id: "ip_anahtar", kind: "ipucu", title: "Üst kat", text: () => "Ağabey: \"Bu şehirde her kapının bir anahtarı vardır. Ben anahtarları toplarım.\"" },
   { id: "ip_doktor", kind: "ipucu", title: "Doktor", text: () => "Kulüpler üzerinden kara parayı yöneten adam. Herkes ona Doktor diyor. Yüzünü gören yok." },
 ];

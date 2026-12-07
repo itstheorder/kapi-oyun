@@ -755,3 +755,76 @@ body { line-height: 1.35; }
 .end.kotu .title-neon { color: #ffe6e6; text-shadow: 0 0 8px #fff, 0 0 22px #ff4a4a, 0 0 44px #a01818; }
 .scene-box.narr .choice-btn.locked, .choice-btn.locked { background: #2a2631; color: #8f879b; }
 .scene-box.narr .choice-btn.locked small { color: #e09a88; }
+
+/* yumuşak açılıp kapanan pencereler */
+.snd-menu { opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top right; pointer-events: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1); }
+.snd-menu.open { opacity: 1; transform: none; pointer-events: auto; }
+.nb-wrap { animation: nbFade .24s ease both; }
+.nb { animation: nbUp .32s cubic-bezier(.2,.8,.2,1) both; }
+.nb-wrap.closing { animation: nbFadeOut .22s ease both; }
+.nb-wrap.closing .nb { animation: nbDown .22s ease-in both; }
+@keyframes nbFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nbFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nbUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes nbDown { from { transform: none; opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+
+/* üst bar: risk yok, itibar barı geniş */
+.hud .stat.rep { flex: 1; max-width: none; min-width: 120px; }
+.hud .stat.rep .bar { height: 9px; }
+
+/* kaydırma etiketleri: içeri sağda, ret solda, balonun üstünde */
+.swipe-stamp { position: absolute; z-index: 8; pointer-events: none; font-family: var(--head); font-size: 30px; padding: 2px 12px; border: 4px solid; border-radius: 10px; background: rgba(15,13,19,.55); }
+.swipe-stamp.in { right: 18px; color: var(--green); border-color: var(--green); transform: rotate(8deg); }
+.swipe-stamp.out { left: 18px; color: var(--red); border-color: var(--red); transform: rotate(-8deg); }
+
+/* geçiş ekranları için ortam görselleri */
+.v-scene { position: relative; width: 270px; height: 200px; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 30px rgba(0,0,0,.5); border: 1px solid #2a2533; }
+.v-call { width: 210px; padding: 26px 0 22px; border-radius: 28px; background: linear-gradient(#1d1a26, #0f0d14); border: 6px solid #0a090d; box-shadow: 0 20px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; gap: 4px; color: #f4eee6; position: relative; }
+.v-call-face { width: 64px; height: 64px; border-radius: 50%; background: #3a3444; display: grid; place-items: center; font-family: var(--head); font-size: 30px; color: #a79fb2; margin-bottom: 8px; z-index: 1; }
+.v-call-ring { position: absolute; top: 26px; left: 50%; width: 64px; height: 64px; transform: translateX(-50%); }
+.v-call-ring span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(126,226,162,.6); animation: ring 2.2s ease-out infinite; }
+.v-call-ring span:nth-child(2) { animation-delay: .7s; }
+.v-call-ring span:nth-child(3) { animation-delay: 1.4s; }
+@keyframes ring { from { transform: scale(1); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+.v-call b { font-size: 17px; }
+.v-call em { font-style: normal; font-size: 13px; color: #a79fb2; }
+.v-call-btns { display: flex; gap: 56px; margin-top: 18px; }
+.v-call-btns i { width: 44px; height: 44px; border-radius: 50%; }
+.v-call-btns .no { background: #d2443c; }
+.v-call-btns .yes { background: #3fb36b; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+
+.v-street { background: linear-gradient(#0b0a10, #15121b); }
+.v-street-wall { position: absolute; left: 0; right: 0; top: 0; bottom: 40px; background: repeating-linear-gradient(0deg, #1a1620 0 18px, #16121c 18px 20px); }
+.v-street-door { position: absolute; left: 30px; bottom: 40px; width: 52px; height: 90px; background: #08070b; border: 2px solid #2c2734; border-bottom: 0; }
+.v-street-lamp { position: absolute; right: 60px; top: 18px; width: 4px; height: 142px; background: #2c2734; z-index: 2; }
+.v-street-lamp i { position: absolute; top: -4px; left: -14px; width: 32px; height: 10px; border-radius: 6px; background: #ffd98a; box-shadow: 0 0 24px 8px rgba(255,190,90,.55); }
+.v-street-glow { position: absolute; right: -10px; top: 20px; width: 150px; height: 180px; background: radial-gradient(ellipse at 50% 0%, rgba(255,190,90,.28), transparent 70%); z-index: 1; }
+.v-street-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: #0e0c12; border-top: 2px solid #26212e; }
+
+.v-shore { background: linear-gradient(#0a0d1a, #121a2c 60%, #0b1020); }
+.v-shore-moon { position: absolute; right: 40px; top: 22px; width: 30px; height: 30px; border-radius: 50%; background: #f2ead8; box-shadow: 0 0 20px rgba(242,234,216,.5); }
+.v-shore-lights { position: absolute; left: 0; right: 0; top: 98px; height: 6px; background: repeating-linear-gradient(90deg, #ffcf7a 0 3px, transparent 3px 17px); opacity: .7; }
+.v-shore-sea { position: absolute; left: 0; right: 0; top: 106px; bottom: 0; background: repeating-linear-gradient(180deg, #0f1830 0 6px, #13203d 6px 9px); }
+.v-shore-rail { position: absolute; left: 0; right: 0; bottom: 30px; height: 3px; background: #3a3444; box-shadow: 0 -18px 0 -1px #3a3444; }
+
+.v-cab { background: #0c0b10; }
+.v-cab-window { position: absolute; left: 20px; right: 20px; top: 22px; height: 110px; border-radius: 22px 22px 8px 8px; background: linear-gradient(#141a2a, #0c0f18); border: 3px solid #26222e; }
+.v-cab-lights { position: absolute; left: 30px; right: 30px; top: 50px; height: 60px; background: radial-gradient(circle at 20% 40%, rgba(255,90,90,.45) 0 6px, transparent 14px), radial-gradient(circle at 60% 60%, rgba(255,200,90,.45) 0 5px, transparent 12px), radial-gradient(circle at 85% 30%, rgba(120,170,255,.4) 0 5px, transparent 12px); z-index: 1; filter: blur(1.5px); animation: drift 3s linear infinite; }
+@keyframes drift { from { transform: translateX(10px); } to { transform: translateX(-10px); } }
+.v-cab-sign { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-family: var(--head); font-size: 12px; color: #1a1408; background: #f2c23a; padding: 0 8px; border-radius: 4px; }
+.v-cab-seat { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #19161e; border-top: 3px solid #2c2734; }
+
+.v-home { background: #120f16; }
+.v-home-window { position: absolute; left: 30px; top: 24px; width: 110px; height: 110px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #2a2433; border-radius: 4px; }
+.v-home-window i { background: linear-gradient(#0e1424, #17213a); }
+.v-home-lamp { position: absolute; right: 50px; top: 40px; width: 40px; height: 28px; border-radius: 20px 20px 4px 4px; background: #f2c88a; box-shadow: 0 10px 50px 20px rgba(242,180,100,.25); }
+.v-home-sofa { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: #2b2230; border-top: 4px solid #3a2e40; border-radius: 10px 10px 0 0; }
+
+.v-office { background: #0e0d12; }
+.v-office-window { position: absolute; left: 20px; right: 20px; top: 16px; height: 100px; background: repeating-linear-gradient(90deg, #121726 0 40px, #0b0d16 40px 44px); border: 3px solid #23202b; }
+.v-office-lamp { position: absolute; right: 54px; top: 92px; width: 34px; height: 18px; border-radius: 18px 18px 2px 2px; background: #c9a46a; box-shadow: 0 30px 60px 26px rgba(201,164,106,.25); z-index: 2; }
+.v-office-desk { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; background: #2a1d16; border-top: 4px solid #3a281d; }
+.v-office-desk i { position: absolute; left: 60px; top: 14px; width: 60px; height: 6px; background: #1a1a1a; border-radius: 3px; transform: rotate(-8deg); }
+.v-bar.klinik { background: #0d0d10; }
+.v-bar.klinik .v-bar-door { border-color: #c9a46a; }

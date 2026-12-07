@@ -18,8 +18,8 @@ type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez" | "bilet" | "uye";
 type Msg =
   | { kind: "slip"; lines: string[] }
   | { kind: "reward"; lines: string[] }
-  | { kind: "say"; look: Look; name: string; text: string; accent?: boolean }
-  | { kind: "note"; text: string };
+  | { kind: "say"; look: Look; name: string; text: string; accent?: boolean; hold?: boolean }
+  | { kind: "note"; text: string; hold?: boolean };
 
 interface Props {
   cfg: NightConfig;
@@ -67,7 +67,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const [items, setItems] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [intro, setIntro] = useState(true);
-  const [tutorial, setTutorial] = useState(cfg.n === 1);
+  // kaydırma öğretimi oyunda bir kez gösterilir
+  const [tutorial, setTutorial] = useState(cfg.n === 1 && !warned.includes("swipe"));
   const [shake, setShake] = useState(0);
   const warnedRef = useRef(new Set(warned));
   const [hintShow, setHintShow] = useState(false);
@@ -141,6 +142,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   useEffect(() => {
     if (!queue.length) return;
     const m = queue[0];
+    // hikayeyi etkileyen notlar dokunulmadan geçmez
+    if ((m.kind === "say" || m.kind === "note") && m.hold) return;
     const ms = m.kind === "say" ? 4200 : 3400;
     const t = setTimeout(() => setQueue((q) => q.slice(1)), ms);
     return () => clearTimeout(t);
@@ -286,15 +289,17 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           ? { kind: "note", text: "Ağabey'in misafiri doğruca yukarı kata çıktı. Leyla Hanım görmezden geldi." }
           : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Peki kardeşim. Kural kuraldır. Ama burada kuralı kimin koyduğunu bir gün öğreneceksin." },
       );
+    } else if (s === "orhan_k3") {
+      msgs.push({ kind: "note", text: "Orhan sigarasını yaktı, sokağın iki ucuna baktı. Defne'nin girdiği kapıya bir kez bile bakmadı. Henüz." });
     } else if (s === "haluk_k2" && admitted.length) {
       msgs.push({ kind: "note", text: "Haluk bütün gece kapıya yakın bir masada oturdu. Her açılışta kapıya baktı." });
     } else if (s === "nazli_k6") {
-      msgs.push({ kind: "note", text: "Nazlı yanından geçerken kulağına eğildi: \"Kapanışta yukarı çıkma. Biz geleceğiz.\"" });
+      msgs.push({ kind: "note", text: "{nazli} yanından geçerken kulağına eğildi: \"Kapanışta yukarı çıkma. Biz geleceğiz.\"" });
     } else if (s === "nazli_kapi") {
       msgs.push(
         admitted.length
-          ? { kind: "note", text: "Nazlı içeri girerken dönüp sana göz kırptı. Bütün gece barın ucunda, tek kadehle oturdu." }
-          : { kind: "say", look: CAST.nazli, name: "Nazlı", text: "Peki. Çıkışta yine de bekleyeceğim." },
+          ? { kind: "note", text: "{nazli} içeri girerken dönüp sana göz kırptı. Bütün gece barın ucunda, tek kadehle oturdu." }
+          : { kind: "say", look: g === "k" ? CAST.mesut : CAST.nazli, name: gtext("{nazli}", g), text: "Peki. Çıkışta yine de bekleyeceğim." },
       );
     } else if (s === "kenan2" && rejected.length) {
       msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Şapka da işe yaramadı demek. Görüşürüz." });
@@ -354,11 +359,15 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     sound.sfx(admitted.length ? "stamp" : "reject");
     setAnim(admitted.length ? "in" : "out");
     setCoach(null);
-    setTutorial(false);
+    if (tutorial) {
+      setTutorial(false);
+      onWarned("swipe");
+    }
     setTimeout(() => {
       if (leave) setMentorHere(false);
       setAnim(null);
-      setQueue((q) => [...q, ...msgs]);
+      const storyParty = !!(party.story || party.mustRead);
+      setQueue((q) => [...q, ...msgs.map((x) => (storyParty && (x.kind === "say" || x.kind === "note") ? { ...x, hold: true } : x))]);
       setWaiting(true);
     }, 650);
   }
@@ -430,7 +439,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const size = Math.min(base, (stage.h * 0.7) / 1.2, (stage.w - 12) / count);
   const bubbleBottom = size * 1.2 + 10;
   // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
-  const spk = Math.max(0, members.findIndex((m) => m.key === party?.speaker));
+  const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
+  const spk = Math.max(0, members.findIndex((m) => m.key === lineWho));
   const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size : 0;
   const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
@@ -460,7 +470,6 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
             <b>{a.inside}<small>/{cfg.capacity}</small></b>
           </div>
           <div className="stat mix"><span>{a.women} kadın</span><span>{a.men} erkek</span></div>
-          {a.risk > 0 && <div className="stat risk"><b>{a.risk}</b><span>riskli</span></div>}
         </div>
       </header>
 
@@ -514,7 +523,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               <div
                 className={`bubble ${party.mustRead && line < party.lines.length - 1 ? "must" : ""} ${shake ? "shake" : ""}`}
                 key={`b${shake}`}
-                style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
+                style={{ bottom: bubbleBottom, opacity: anim ? undefined : Math.max(0, 1 - Math.abs(dx) / 50), left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />
@@ -537,9 +546,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                     </div>
                   ))}
                 </div>
-                <div className="stamp-label in" style={{ opacity: Math.max(0, Math.min(1, dx / 90)) }}>İÇERİ</div>
-                <div className="stamp-label out" style={{ opacity: Math.max(0, Math.min(1, -dx / 90)) }}>RET</div>
               </div>
+              {!anim && dx !== 0 && (
+                <>
+                  <div className="swipe-stamp in" style={{ bottom: bubbleBottom, opacity: Math.max(0, Math.min(1, dx / 70)) }}>İÇERİ</div>
+                  <div className="swipe-stamp out" style={{ bottom: bubbleBottom, opacity: Math.max(0, Math.min(1, -dx / 70)) }}>RET</div>
+                </>
+              )}
               <div className="rope" />
               {hintShow && <div className="group-hint">Kişilere dokunarak seç</div>}
               {party.vip && <div className="vip-pill">VIP</div>}

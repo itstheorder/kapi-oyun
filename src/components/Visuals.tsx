@@ -138,7 +138,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
       return (
         <div className="v-zarf">
           <div className="v-zarf-flap" />
-          <div className="v-zarf-cash">₺10.000</div>
+          <div className="v-zarf-cash">₺40.000</div>
         </div>
       );
     case "bortiedis":
@@ -190,6 +190,72 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
       return (
         <div className="v-match">
           <div className="v-match-box"><b>KLİNİK</b><span>Nişantaşı, yalnızca üyeler</span></div>
+        </div>
+      );
+    case "arama":
+      return (
+        <div className="v-call">
+          <div className="v-call-ring"><span /><span /><span /></div>
+          <div className="v-call-face">?</div>
+          <b>Gizli numara</b>
+          <em>arıyor...</em>
+          <div className="v-call-btns"><i className="no" /><i className="yes" /></div>
+        </div>
+      );
+    case "sokak":
+      return (
+        <div className="v-scene v-street">
+          <div className="v-street-lamp"><i /></div>
+          <div className="v-street-glow" />
+          <div className="v-street-wall" />
+          <div className="v-street-door" />
+          <div className="v-street-ground" />
+        </div>
+      );
+    case "sahil":
+      return (
+        <div className="v-scene v-shore">
+          <div className="v-shore-moon" />
+          <div className="v-shore-lights" />
+          <div className="v-shore-sea" />
+          <div className="v-shore-rail" />
+        </div>
+      );
+    case "taksi":
+      return (
+        <div className="v-scene v-cab">
+          <div className="v-cab-lights" />
+          <div className="v-cab-window" />
+          <div className="v-cab-sign">TAKSİ</div>
+          <div className="v-cab-seat" />
+        </div>
+      );
+    case "ev":
+      return (
+        <div className="v-scene v-home">
+          <div className="v-home-window"><i /><i /><i /><i /></div>
+          <div className="v-home-lamp" />
+          <div className="v-home-sofa" />
+        </div>
+      );
+    case "ofis":
+      return (
+        <div className="v-scene v-office">
+          <div className="v-office-window" />
+          <div className="v-office-lamp" />
+          <div className="v-office-desk"><i /></div>
+        </div>
+      );
+    case "klinikdis":
+      return (
+        <div className="v-bar-wrap">
+          <div className="v-bar klinik">
+            <div className="v-bar-neon gold">KLİNİK</div>
+            <div className="v-bar-door" />
+            <div className="v-bar-lamp" />
+            <div className="v-car c1" />
+          </div>
+          <div className="v-bar-sign">Nişantaşı, üyelere özel</div>
         </div>
       );
     case "kartvizit":

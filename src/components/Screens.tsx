@@ -5,7 +5,7 @@ import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, FINAL_MESSAGES, ENDINGS, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
@@ -97,7 +97,9 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
   );
 }
 
-export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void }) {
+export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void; cep?: number }) {
+  // para şartı seçim anındaki cebe göre
+  const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? `Cebinde ₺${o.needCep.toLocaleString("tr-TR")} yok` : undefined);
   const [i, setI] = useState(0);
   const [beats, setBeats] = useState<Beat[]>(def.beats);
   const [picked, setPicked] = useState<Record<number, boolean>>({});
@@ -105,14 +107,17 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
   let place = "";
   for (let k = 0; k <= i; k++) if (beats[k].place) place = beats[k].place!;
   const look: Look | null =
-    b.who === "anlati" ? null : b.who === "sen" ? player : b.who === "defne" || b.who === "anne" ? familyLook(b.who, player) : CAST[b.who];
+    b.who === "anlati" ? null : b.who === "sen" ? player : b.who === "defne" || b.who === "anne" ? familyLook(b.who, player) : b.who === "nazli" && player.gender === "k" ? CAST.mesut : CAST[b.who];
   const waiting = !!b.choice && !picked[i];
   // seçim anında sahne boş kalmasın: son konuşan kişi ya da son görsel ekranda kalır
   let stageBeat: Beat = b;
   if (b.choice && b.who === "anlati" && !b.visual)
     for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; break; }
+  // anlatı ekranında görsel yoksa yere göre ortam görseli
+  if (stageBeat === b && b.who === "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: sceneVisualFor(place, b.text) };
+  else if (stageBeat.who === "anlati" && !stageBeat.visual) stageBeat = { ...stageBeat, visual: sceneVisualFor(place, stageBeat.text) };
   const stageLook: Look | null =
-    stageBeat === b ? look : stageBeat.who === "anlati" ? null : stageBeat.who === "sen" ? player : stageBeat.who === "defne" || stageBeat.who === "anne" ? familyLook(stageBeat.who, player) : CAST[stageBeat.who];
+    stageBeat.who === b.who && stageBeat.text === b.text ? look : stageBeat.who === "anlati" ? null : stageBeat.who === "sen" ? player : stageBeat.who === "defne" || stageBeat.who === "anne" ? familyLook(stageBeat.who, player) : stageBeat.who === "nazli" && player.gender === "k" ? CAST.mesut : CAST[stageBeat.who];
   const next = () => {
     if (waiting) return;
     sound.sfx("page");
@@ -127,7 +132,7 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
     onChoice?.(b.choice.id, opt);
     setI(i + 1);
   };
-  const who = b.who === "sen" ? name : b.who === "anlati" ? "" : b.name ?? NAMES[b.who];
+  const who = b.who === "sen" ? name : b.who === "anlati" ? "" : gtext(b.name ?? NAMES[b.who], player.gender);
   return (
     <div className="screen scene" onClick={next}>
       <SoundButton className="corner" />
@@ -162,9 +167,9 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
         {waiting && (
           <div className="choices" onClick={(e) => e.stopPropagation()}>
             {b.choice!.options.map((o) => (
-              <button key={o.key} className={`choice-btn ${o.locked ? "locked" : ""}`} disabled={!!o.locked} onClick={() => !o.locked && choose(o)}>
-                <span>{o.label}</span>
-                {o.locked && <small>{o.locked}</small>}
+              <button key={o.key} className={`choice-btn ${lockOf(o) ? "locked" : ""}`} disabled={!!lockOf(o)} onClick={() => !lockOf(o) && choose(o)}>
+                <span>{gtext(o.label, player.gender)}</span>
+                {lockOf(o) && <small>{gtext(lockOf(o)!, player.gender)}</small>}
               </button>
             ))}
           </div>
@@ -233,12 +238,8 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
 
 export function Gate({ kasa, rep, goal }: { kasa: number; rep: number; goal: Goal }) {
   // son bölümde hedef yok, sadece sırada ne olduğu yazar
-  if (!goal.goalKasa)
-    return (
-      <div className="gate">
-        <div className="gate-head">Sırada: <b>{goal.next}</b> <span>{goal.nextDesc}</span></div>
-      </div>
-    );
+  // son bölümde hedef ve "sırada" bilgisi yok
+  if (!goal.goalKasa) return null;
   const k = Math.max(0, Math.min(100, (kasa / goal.goalKasa) * 100));
   const rr = Math.max(0, Math.min(100, (rep / goal.goalRep) * 100));
   return (
@@ -335,7 +336,6 @@ export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep
           <T text={e ? e.text : "Yılbaşı gecesi geçti. Klinik'in kapısı hâlâ açık."} />
         </p>
       </div>
-      <div className="end-next">Sırada: <b>Serbest mod</b>, yakında</div>
       <button className="big-btn" onClick={onRestart}>Baştan oyna</button>
     </div>
   );
@@ -388,7 +388,7 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
   );
 }
 
-export function Shop({ cep, owned, venue, onBuy, onDone }: { cep: number; owned: string[]; venue: VenueKey; onBuy: (id: string, price: number) => void; onDone: () => void }) {
+export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number; owned: string[]; venue: VenueKey; flags: Record<string, string>; onBuy: (id: string, price: number) => void; onDone: () => void }) {
   return (
     <div className="screen bills shop-screen">
       <div className="paper report">
@@ -396,7 +396,7 @@ export function Shop({ cep, owned, venue, onBuy, onDone }: { cep: number; owned:
         <p className="end-note">Cebinde ₺{cep.toLocaleString("tr-TR")} var. Bir şey almak zorunda değilsin.</p>
       </div>
       <div className="shop">
-        {gearFor(venue).map((g) => {
+        {gearFor(venue, flags).map((g) => {
           const has = owned.includes(g.id);
           return (
             <div key={g.id} className={`shop-item ${has ? "owned" : ""}`}>

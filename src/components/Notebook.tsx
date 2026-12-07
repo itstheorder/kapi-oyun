@@ -2,17 +2,26 @@ import { useState } from "react";
 import Avatar from "./Avatar";
 import { CAST, familyLook } from "../game/cast";
 import { visibleEntries } from "../game/notebook";
+import { gtext } from "../game/gender";
 import type { Look } from "../game/types";
 
 export default function Notebook({ clues, flags, debt, player, onClose }: { clues: string[]; flags: Record<string, string>; debt: number; player: Look; onClose: () => void }) {
   const [tab, setTab] = useState<"kisi" | "ipucu">("kisi");
+  const [closing, setClosing] = useState(false);
+  const g = player.gender;
   const list = visibleEntries(clues).filter((e) => e.kind === tab);
+  // kapanırken de yumuşak bir geçiş
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(onClose, 220);
+  };
   return (
-    <div className="nb-wrap" onClick={onClose}>
+    <div className={`nb-wrap ${closing ? "closing" : ""}`} onClick={close}>
       <div className="nb" onClick={(e) => e.stopPropagation()}>
         <div className="nb-head">
           <b>Defter</b>
-          <button className="nb-x" onClick={onClose} aria-label="Kapat">×</button>
+          <button className="nb-x" onClick={close} aria-label="Kapat">×</button>
         </div>
         <div className="nb-tabs">
           <button className={tab === "kisi" ? "on" : ""} onClick={() => setTab("kisi")}>Kişiler</button>
@@ -24,14 +33,14 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
             <div key={e.id} className="nb-item">
               {e.look && (
                 <span className="nb-face">
-                  <Avatar look={e.look === "defne" ? familyLook("defne", player) : CAST[e.look]} face />
+                  <Avatar look={e.look === "defne" ? familyLook("defne", player) : e.look === "nazli" && g === "k" ? CAST.mesut : CAST[e.look]} face />
                 </span>
               )}
               <div className="nb-text">
-                <b>{e.title}</b>
-                <p>{e.text(flags)}</p>
+                <b>{gtext(e.title, g)}</b>
+                <p>{gtext(e.text(flags), g)}</p>
                 {e.extrasOn.map((x) => (
-                  <p key={x.id} className="nb-extra">{x.text}</p>
+                  <p key={x.id} className="nb-extra">{gtext(x.text, g)}</p>
                 ))}
                 {e.id === "kisi_suleyman" && debt > 0 && <p className="nb-extra debt">Ona ₺{debt.toLocaleString("tr-TR")} borcun var.</p>}
               </div>

@@ -86,6 +86,7 @@ export interface Party {
   claim?: boolean; // listede olduğunu iddia ediyor
   bribe?: { key: string; amount: number }; // rüşvet teklif eden kişi ve miktar
   speaker?: string; // konuşan kişi; kalabalık grupta ortada durur, balon onun üstünde
+  lineBy?: (string | undefined)[]; // satır satır konuşan kişi (yoksa speaker)
 }
 
 export interface BlackEntry {

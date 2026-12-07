@@ -1,4 +1,5 @@
 import type { VenueKey } from "./types";
+import { m } from "./money";
 
 // Kayıt noktası: oyun her zaman bir gecenin ya da sahnenin başından devam eder.
 export type Checkpoint =
@@ -35,7 +36,7 @@ export interface SaveData {
 }
 
 const KEY = "kapi-save";
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.
 function migrate(raw: Record<string, unknown>): SaveData | null {
@@ -79,6 +80,20 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     out.rep = 50;
     out.ext = 0;
     out.cp = { at: "klinikIntro" };
+  }
+  // v5: oyundaki para 2026 fiyatlarına göre büyüdü; eski kayıttaki paralar aynı oranda büyütülür
+  if (s.v < 5) {
+    out.kasa = m(out.kasa);
+    out.cep = m(out.cep);
+    out.debt = m(out.debt);
+    out.bribeTotal = m(out.bribeTotal);
+    out.history = out.history.map((h) => ({ ...h, kasa: m(h.kasa) }));
+    // Klinik'te senedi zaten öğrenmiş oyuncu taksitleri dükkandan ödeyebilsin
+    const cp = out.cp;
+    const kn = (cp.at === "night" || cp.at === "after") && cp.venue === "klinik" ? cp.n : 0;
+    if ((kn >= 3 || cp.at === "final") && !out.flags.senet_k2) out.flags = { ...out.flags, senet_k2: "sonra" };
+    // kaydırmayı zaten görmüş oyuncuya bir daha gösterme
+    if (out.cp.at !== "intro" && !out.warned.includes("swipe")) out.warned = [...out.warned, "swipe"];
   }
   return out;
 }

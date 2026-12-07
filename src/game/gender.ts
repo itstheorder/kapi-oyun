@@ -12,6 +12,11 @@ const WORDS: Record<string, [string, string]> = {
   adam: ["adam", "kadın"],
   yakisiklimissin: ["Yakışıklıymışsın", "Güzelmişsin"],
   kapidaki: ["Kapıdaki yakışıklı", "Kapıdaki havalı kız"],
+  // oyuncu kadınsa komiser Nazlı yerine Mesut olur
+  nazli: ["Nazlı", "Mesut"],
+  nazlinin: ["Nazlı'nın", "Mesut'un"],
+  nazliya: ["Nazlı'ya", "Mesut'a"],
+  karsi: ["kadın", "adam"],
 };
 
 export function gtext(s: string, g: Gender): string {

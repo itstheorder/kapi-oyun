@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sound, useSoundSettings } from "../audio";
 
 export default function SoundButton({ className }: { className?: string }) {
   const s = useSoundSettings();
   const [open, setOpen] = useState(false);
   const off = !s.music && !s.sfx;
+  // dışarı dokununca kapanır
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [open]);
   return (
     <div className={`snd ${className ?? ""}`} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button className="snd-btn" onClick={() => { sound.unlock(); setOpen((o) => !o); }} aria-label="Ses ayarları">
@@ -17,8 +24,9 @@ export default function SoundButton({ className }: { className?: string }) {
           )}
         </svg>
       </button>
-      {open && (
-        <div className="snd-menu">
+      {/* menü hep yerinde; açılıp kapanırken yumuşak geçiş */}
+      {(
+        <div className={`snd-menu ${open ? "open" : ""}`} aria-hidden={!open}>
           <button className={s.music ? "on" : ""} onClick={() => sound.toggle("music")}>
             <span>Müzik</span><i />
           </button>

@@ -1,3 +1,4 @@
+import { m } from "./money";
 import type { NightConfig, Person, Reward, Violation } from "./types";
 
 export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet" | "uye";
@@ -153,10 +154,12 @@ export function evaluate(
     const o = ODDS[code];
     const x = rnd();
     if (x < o.olay) {
-      violations.push(OLAY[code](p));
+      const v = OLAY[code](p);
+      violations.push({ ...v, money: m(v.money) });
       events.push({ code, outcome: "olay", person: p });
     } else if (x < o.olay + o.odul && ODUL[code]) {
-      const r = ODUL[code]!(p);
+      const r0 = ODUL[code]!(p);
+      const r = { ...r0, money: m(r0.money), tip: m(r0.tip) };
       rewards.push(r);
       revenue += r.money;
       tips += r.tip;
@@ -222,6 +225,7 @@ export function evaluate(
 
   // Bortie'de patron Kerem Bey
   if (cfg.venue === "bortie") [...violations, ...notes].forEach((v) => (v.text = v.text.replace("Selim Bey", "Kerem Bey")));
+  if (cfg.venue === "klinik") [...violations, ...notes].forEach((v) => (v.text = v.text.replace("Selim Bey", "Leyla Hanım")));
   return { violations, rewards, events, revenue, tips, repGain, wrongRejects, missedRevenue, rejectedProfesor, repPenaltyNotes: notes, risky };
 }
 
