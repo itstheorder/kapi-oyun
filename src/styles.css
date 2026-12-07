@@ -10,9 +10,9 @@
   --red: #e04f3c;
   --green: #3fae6a;
   --muted: #9c93a8;
-  --display: "Barlow", system-ui, sans-serif;
-  --head: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-  --mono: "Barlow", system-ui, sans-serif;
+  --display: "Baloo 2", system-ui, sans-serif;
+  --head: "Lilita One", "Baloo 2", system-ui, sans-serif;
+  --mono: "Baloo 2", system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; height: 100%; background: #0b0a0e; color: #f4eee6; font-family: var(--display); font-weight: 500; }
@@ -653,3 +653,77 @@ b, strong, .big-btn, .choice-btn { font-weight: 700; }
 .shop-item .tx b { font-size: 16px; }
 .shop-item .tx span { font-size: 13.5px; }
 .end { justify-content: center; padding-top: 24px; }
+
+/* ---- v11: karakterli yazı, ferah kapı ekranı ---- */
+body { line-height: 1.35; }
+.title-neon, .neon, .v-bar-neon, .night-intro b, .neon-mini, .stamp-label, .vip-pill, .v-step b, .v-match-box b, .card-front, .end-next b, .gate-head b,
+.hud-clock, .stat b, .paper-head, .nb-head b, .citation-head, .big-btn { font-family: var(--head); font-weight: 400; }
+.big-btn { font-size: 22px; letter-spacing: .01em; padding: 12px 34px 10px; }
+.title-neon { font-size: 104px; letter-spacing: .02em; }
+.neon, .v-bar-neon { letter-spacing: .04em; }
+.door.loca .neon, .v-bar-neon.gold { letter-spacing: .12em; }
+.door.bortie .neon, .v-bar-neon.violet { letter-spacing: .1em; }
+.paper-head { font-size: 20px; }
+.choice-btn { font-weight: 600; font-size: 16px; }
+
+/* üst bar: kutusuz, sakin */
+.hud { background: #121017; border-bottom: 1px solid #241f2c; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+.neon-mini { font-size: 22px; }
+.hud-date { font-size: 13.5px; color: #a79fb2; margin-top: 1px; }
+.hud-right { gap: 8px; }
+.nb-btn, .snd-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid #332d3d; background: #1b1822; }
+.hud-clock { font-size: 24px; background: #1b1822; border: 1px solid #332d3d; border-radius: 12px; padding: 4px 12px 2px; line-height: 1.25; }
+.hud-stats { display: flex; align-items: flex-end; gap: 22px; margin-top: 12px; }
+.hud .stat { background: none; padding: 0; gap: 0; border-radius: 0; }
+.hud .stat span { font-size: 12.5px; color: #8f879b; line-height: 1.2; }
+.hud .stat b { font-size: 20px; line-height: 1.1; color: #f4eee6; }
+.hud .stat b small { font-family: var(--display); font-size: 13px; color: #8f879b; margin-left: 1px; }
+.hud .stat.rep { flex: 1; max-width: 120px; }
+.hud .stat.rep .bar { margin-top: 7px; height: 8px; border: 0; background: #2a2533; }
+.hud .stat.mix { margin-left: auto; text-align: right; }
+.hud .stat.mix span { font-size: 12.5px; color: #a79fb2; }
+.hud .stat.risk { flex-direction: row; align-items: baseline; gap: 4px; background: #3a1a1e; border-radius: 10px; padding: 3px 9px; }
+.hud .stat.risk b { font-size: 16px; color: #ff9a8a; }
+.hud .stat.risk span { color: #ff9a8a; }
+.hud .stat.warn b { color: #ff8a7a; }
+
+/* Süleyman'ın notları: hafif kutu, sağ altta devam oku */
+.coach, .door-top .coach { background: rgba(18, 15, 24, .94); border: 1.5px solid rgba(242, 162, 58, .65); border-radius: 16px; padding: 12px 38px 12px 12px; gap: 12px; position: relative; }
+.coach.reaction { border-color: rgba(255, 79, 139, .6); }
+.coach.note { border-color: #4a4258; padding-left: 16px; }
+.coach-face { width: 44px; height: 44px; border: 0; }
+.coach-text { font-size: 15px; line-height: 1.4; }
+.coach-text b { font-size: 13.5px; margin-bottom: 2px; }
+.citation { padding-right: 38px; }
+.tap-next { position: absolute; right: 10px; bottom: 9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #1a1408; background: var(--sodium); animation: nudge 1.4s ease-in-out infinite; }
+.coach.reaction .tap-next { background: var(--neon); color: #fff; }
+.coach.note .tap-next { background: #6b6278; color: #fff; }
+.citation .tap-next { background: #c23b4f; color: #fff; }
+.citation.good .tap-next { background: #2f8a55; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+.door-top { padding: 10px 14px; }
+
+/* belge paneli: sekmeler düz, kağıt ferah */
+.docs { background: #121017; border-top: 1px solid #241f2c; padding: 6px 12px 0; }
+.doc-tabs { gap: 2px; margin-bottom: 8px; }
+.doc-tabs button, .doc-tabs.t5 button, .doc-tabs.t6 button { background: none; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; color: #8f879b; font-weight: 600; font-size: 14.5px; padding: 8px 0 5px; }
+.doc-tabs.t5 button { font-size: 13.5px; }
+.doc-tabs.t6 button { font-size: 12.5px; }
+.doc-tabs button.on { background: none; color: #f4eee6; border-bottom-color: var(--sodium); }
+.doc-body { border-radius: 16px; padding: 12px; }
+.doc-body .paper { padding: 2px 4px; }
+.id-wrap { gap: 10px; }
+.who-tabs button { border-width: 2px; border-color: transparent; background: #e6d8b6; }
+.who-tabs button.on { border-color: var(--ink); }
+.idcard { padding: 10px 12px; border-width: 1.5px; border-radius: 14px; }
+.idcard-top { font-size: 11px; }
+.idcard dl { font-size: 13px; }
+.idcard dt { font-size: 10px; }
+.idcard dd { margin-bottom: 3px; }
+.idcard dd.big { font-family: var(--head); font-weight: 400; font-size: 20px; }
+.rules-list, .paper ol { line-height: 1.5; }
+.bubble { font-size: 16px; font-weight: 500; padding: 9px 14px; }
+.scene-text { font-size: 19px; line-height: 1.4; }
+/* not uzunsa kapı sahnesinin üstüne taşsın, kesilmesin */
+.door-top { overflow: visible; }
+.hud .stat.rep .bar { flex: none; width: 100%; min-width: 0; }

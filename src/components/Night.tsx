@@ -53,6 +53,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const [coach, setCoach] = useState<string | null>(null);
   const [mentorHere, setMentorHere] = useState(!cfg.noMentor);
   const [uv, setUv] = useState(false);
+  const docRef = useRef<HTMLDivElement>(null);
+  // sekme ya da misafir değişince belge en üstten başlar
+  useEffect(() => {
+    if (docRef.current) docRef.current.scrollTop = 0;
+  }, [tab, idTab, idx]);
   const [scanned, setScanned] = useState(false);
   const [queue, setQueue] = useState<Msg[]>([]);
   const [waiting, setWaiting] = useState(false);
@@ -414,10 +419,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         </div>
         <div className="hud-stats">
           <div className="stat"><span>Kasa</span><b>₺{(a.revenue - fines).toLocaleString("tr-TR")}</b></div>
-          <div className="stat"><span>İtibar</span><div className="bar"><i style={{ width: `${liveRep}%` }} /></div></div>
-          <div className={`stat ${a.risk > 0 ? "warn" : ""}`}><span>Risk</span><b>{a.risk}</b></div>
-          <div className={`stat ${a.inside > cfg.capacity ? "warn" : ""}`}><span>İçeride</span><b>{a.inside}/{cfg.capacity}</b></div>
-          <div className="stat"><span>K / E</span><b>{a.women} / {a.men}</b></div>
+          <div className="stat rep"><span>İtibar</span><div className="bar"><i style={{ width: `${liveRep}%` }} /></div></div>
+          <div className={`stat ${a.inside > cfg.capacity ? "warn" : ""}`}>
+            <span>İçeride</span>
+            <b>{a.inside}<small>/{cfg.capacity}</small></b>
+          </div>
+          <div className="stat mix"><span>{a.women} kadın</span><span>{a.men} erkek</span></div>
+          {a.risk > 0 && <div className="stat risk"><b>{a.risk}</b><span>riskli</span></div>}
         </div>
       </header>
 
@@ -428,19 +436,22 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {msg ? (
             msg.kind === "slip" || msg.kind === "reward" ? (
               <div className={`citation ${msg.kind === "reward" ? "good" : ""}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
-                <div className="citation-head">{msg.kind === "reward" ? "ŞANS" : "OLAY"}</div>
+                <div className="citation-head">{msg.kind === "reward" ? "Şans" : "Olay"}</div>
                 {msg.lines.map((l, i) => (
                   <div key={i} className="citation-line"><T text={l} /></div>
                 ))}
+                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </div>
             ) : msg.kind === "note" ? (
               <div className="coach note" onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
                 <div className="coach-text"><T text={gtext(msg.text, g)} /></div>
+                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </div>
             ) : (
               <div className={`coach ${msg.accent ? "" : "reaction"}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
                 <div className="coach-face"><Avatar look={msg.look} face /></div>
                 <div className="coach-text"><b>{msg.name}</b><T text={gtext(msg.text, g)} /></div>
+                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </div>
             )
           ) : (
@@ -448,6 +459,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               <div className="coach" onClick={() => setCoach(null)}>
                 <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
                 <div className="coach-text"><b>{NAMES.suleyman}</b><T text={coach} /></div>
+                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </div>
             )
           )}
@@ -536,7 +548,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>Bilet</button>}
           {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>Üst ara</button>}
         </div>
-        <div className="doc-body">
+        <div className="doc-body" ref={docRef}>
           {party && tab === "kimlik" && person && (
             <div className="id-wrap">
               {members.length > 1 && (
