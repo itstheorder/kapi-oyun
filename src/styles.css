@@ -987,3 +987,7 @@ body { line-height: 1.35; }
 .v-lock-note > b { font-size: 14px; }
 .v-lock-note p { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
 @keyframes lockIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+/* v15.1: isim etiketi balonun dışında, sol iç kenarla hizalı, daha küçük */
+.bubble-name { top: -14px; left: 14px; transform: none; font-size: 13px; letter-spacing: .03em;
+  text-shadow: 2px 0 0 var(--ink), 1.85px .77px 0 var(--ink), 1.41px 1.41px 0 var(--ink), .77px 1.85px 0 var(--ink), 0 2px 0 var(--ink), -.77px 1.85px 0 var(--ink), -1.41px 1.41px 0 var(--ink), -1.85px .77px 0 var(--ink), -2px 0 0 var(--ink), -1.85px -.77px 0 var(--ink), -1.41px -1.41px 0 var(--ink), -.77px -1.85px 0 var(--ink), 0 -2px 0 var(--ink), .77px -1.85px 0 var(--ink), 1.41px -1.41px 0 var(--ink), 1.85px -.77px 0 var(--ink), 1px 0 0 var(--ink), 0 1px 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
+.bubble:has(.bubble-name) { padding-top: 9px; }

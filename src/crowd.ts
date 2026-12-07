@@ -1,6 +1,6 @@
-// Kalabalık uğultusu: çok sayıda uzaktan konuşan insan sesi.
-// Her konuşan, cümle boyunca kesintisiz titreşen bir ses teli (testere dalga) ve
-// ünlüden ünlüye kayan formant süzgeçleriyle üretilir; hepsi oda yankısında birbirine karışır.
+// Kalabalık uğultusu: kapının ardından duyulan, uzak ve yumuşak konuşmalar.
+// Vızıltı yapmasın diye ses teli testere dalga değil üçgen dalga + nefes (gürültü);
+// formantlar geniş, heceler yumuşak geçişli, hepsi boğuk bir salon yankısında karışır.
 
 const VOWELS: [number, number, number][] = [
   [750, 1250, 2600], // a
@@ -17,6 +17,9 @@ interface Talker {
   pan: number;
   next: number;
 }
+
+export const DOOR_CLOSED = 700;
+export const DOOR_OPEN = 2800;
 
 export interface Crowd {
   schedule: (from: number, to: number) => void;
@@ -36,7 +39,7 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
   bedLp.type = "lowpass";
   bedLp.frequency.value = 280;
   const bedG = c.createGain();
-  bedG.gain.value = 0.03;
+  bedG.gain.value = 0.02;
   bed.connect(bedLp).connect(bedG).connect(dest);
   bed.start();
   nodes.push(bed);
@@ -44,9 +47,10 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
   // sesler: tizleri alınmış, yankılı bir salon
   const bus = c.createBiquadFilter();
   bus.type = "lowpass";
-  bus.frequency.value = 1900;
+  bus.frequency.value = 1300;
+  bus.Q.value = 0.5;
   const dry = c.createGain();
-  dry.gain.value = 0.55;
+  dry.gain.value = 0.35;
   const verb = c.createConvolver();
   const ir = c.createBuffer(2, Math.floor(c.sampleRate * 1.8), c.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -55,17 +59,17 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
   }
   verb.buffer = ir;
   const wet = c.createGain();
-  wet.gain.value = 0.7;
+  wet.gain.value = 0.8;
   bus.connect(dry).connect(dest);
   bus.connect(verb).connect(wet).connect(dest);
 
-  // 18 konuşan: erkek ve kadın sesleri, yakın ve uzak
+  // 12 konuşan: erkek ve kadın sesleri, hepsi biraz uzakta
   const talkers: Talker[] = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 12; i++) {
     const woman = i % 2 === 1;
     talkers.push({
-      f0: woman ? rnd(175, 245) : rnd(92, 140),
-      gain: i < 4 ? rnd(0.5, 0.7) : rnd(0.2, 0.42),
+      f0: woman ? rnd(175, 230) : rnd(95, 135),
+      gain: i < 3 ? rnd(0.4, 0.55) : rnd(0.18, 0.34),
       pan: rnd(-0.8, 0.8),
       next: c.currentTime + rnd(0, 3),
     });
@@ -79,7 +83,13 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
     const end = start + total;
 
     const src = c.createOscillator();
-    src.type = "sawtooth";
+    src.type = "triangle";
+    // nefes: aynı formantlardan geçen hafif gürültü, sesi yumuşatır
+    const br = c.createBufferSource();
+    br.buffer = noise;
+    br.loop = true;
+    const brG = c.createGain();
+    brG.gain.value = 0.35;
     const f0 = laugh ? t.f0 * 1.35 : t.f0;
     src.frequency.setValueAtTime(f0 * rnd(1.02, 1.1), start);
     // konuşma ezgisi: cümle boyunca hafifçe düşer
@@ -98,7 +108,7 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
     const f3 = c.createBiquadFilter();
     [f1, f2, f3].forEach((f, k) => {
       f.type = "bandpass";
-      f.Q.value = [6, 9, 11][k];
+      f.Q.value = [3.5, 5, 6][k];
     });
     const g2 = c.createGain();
     g2.gain.value = 0.55;
@@ -106,30 +116,35 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
     g3.gain.value = 0.25;
 
     let tt = start;
-    const peak = 0.9 * t.gain; // dar formant süzgeçleri sesi çok kısar, bu yüzden yüksek
+    const peak = 1.1 * t.gain; // üçgen dalga ve süzgeçler sesi kısar, bu yüzden yüksek
     durs.forEach((d) => {
       const [a, b, cc] = laugh ? VOWELS[0] : VOWELS[Math.floor(Math.random() * VOWELS.length)];
       const j = rnd(0.9, 1.1);
-      f1.frequency.setTargetAtTime(a * j, tt, 0.025);
-      f2.frequency.setTargetAtTime(b * j, tt, 0.025);
-      f3.frequency.setTargetAtTime(cc, tt, 0.03);
-      // hece: yükselir, ünsüzde biraz kısılır ama ses kesilmez
-      env.gain.linearRampToValueAtTime(peak * rnd(0.7, 1), tt + d * 0.35);
-      env.gain.linearRampToValueAtTime(peak * (laugh ? 0.05 : rnd(0.15, 0.35)), tt + d);
+      f1.frequency.setTargetAtTime(a * j, tt, 0.04);
+      f2.frequency.setTargetAtTime(b * j, tt, 0.04);
+      f3.frequency.setTargetAtTime(cc, tt, 0.05);
+      // hece: yumuşak yükselir, ünsüzde hafifçe iner, sert kesilme yok
+      env.gain.linearRampToValueAtTime(peak * rnd(0.75, 1), tt + d * 0.45);
+      env.gain.linearRampToValueAtTime(peak * (laugh ? 0.2 : rnd(0.45, 0.65)), tt + d);
       tt += d;
     });
     env.gain.linearRampToValueAtTime(0.0001, end + 0.06);
 
     const pan = c.createStereoPanner();
     pan.pan.value = t.pan;
-    src.connect(f1).connect(env);
-    src.connect(f2).connect(g2).connect(env);
-    src.connect(f3).connect(g3).connect(env);
+    const mix = c.createGain();
+    src.connect(mix);
+    br.connect(brG).connect(mix);
+    mix.connect(f1).connect(env);
+    mix.connect(f2).connect(g2).connect(env);
+    mix.connect(f3).connect(g3).connect(env);
     env.connect(pan).connect(bus);
     src.start(start);
     vib.start(start);
+    br.start(start, Math.random() * 1.5);
     src.stop(end + 0.1);
     vib.stop(end + 0.1);
+    br.stop(end + 0.1);
     return end;
   }
 
@@ -137,10 +152,10 @@ export function makeCrowd(c: BaseAudioContext, dest: AudioNode, noise: AudioBuff
     talkers.forEach((t) => {
       if (t.next < from) t.next = from + rnd(0, 0.5);
       while (t.next < to) {
-        const laugh = Math.random() < 0.04;
+        const laugh = Math.random() < 0.02;
         const end = phrase(t, t.next, laugh);
         // cümleler arası kısa susma; bazen karşısındakini dinler
-        t.next = end + (Math.random() < 0.3 ? rnd(1.2, 3.5) : rnd(0.25, 0.9));
+        t.next = end + (Math.random() < 0.45 ? rnd(1.5, 4) : rnd(0.4, 1.1));
       }
     });
   }
@@ -165,9 +180,12 @@ export async function renderCrowdWav(sec: number): Promise<string> {
     d[i] = last * 3.2 * 0.6 + w * 0.4 * 0.25;
   }
   const g = c.createGain();
-  g.gain.value = 0.55;
-  g.connect(c.destination);
-  makeCrowd(c, g, noise).schedule(0, sec);
+  g.gain.value = 0.32;
+  const door = c.createBiquadFilter();
+  door.type = "lowpass";
+  door.frequency.value = DOOR_CLOSED;
+  door.connect(g).connect(c.destination);
+  makeCrowd(c, door, noise).schedule(0, sec);
   const buf = await c.startRendering();
   const n = buf.length;
   const out = new DataView(new ArrayBuffer(44 + n * 4));

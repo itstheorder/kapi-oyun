@@ -1,20 +1,20 @@
-import { makeCrowd, type Crowd } from "./crowd";
+import { makeCrowd, DOOR_CLOSED, DOOR_OPEN, type Crowd } from "./crowd";
 // Ses motoru: bütün sesler kodla üretilir, dosya yok.
 // Müzik: kulübün içinden, duvar arkasından gelir gibi boğuk. Ambiyans: kapıdaki kalabalık uğultusu.
 import { useEffect, useState } from "react";
 
 export type SoundVenue = "arkasoda" | "loca" | "bortie" | "klinik" | "title" | null;
 export type Sfx = "stamp" | "reject" | "tap" | "msg" | "cash" | "bad" | "page";
-interface Settings { music: boolean; sfx: boolean }
+interface Settings { music: boolean; sfx: boolean; crowd: boolean }
 
 const KEY = "kapi-settings";
 
 function loadSettings(): Settings {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return { music: s.music !== false, sfx: s.sfx !== false };
+    return { music: s.music !== false, sfx: s.sfx !== false, crowd: s.crowd !== false };
   } catch {
-    return { music: true, sfx: true };
+    return { music: true, sfx: true, crowd: true };
   }
 }
 
@@ -27,6 +27,8 @@ const STYLE = {
 };
 type Style = (typeof STYLE)["loca"];
 
+const AMB = 0.32;
+
 class Engine {
   ctx: AudioContext | null = null;
   settings: Settings = loadSettings();
@@ -36,6 +38,7 @@ class Engine {
   private wall!: BiquadFilterNode;
   private room!: ConvolverNode;
   private amb!: GainNode;
+  private doorLp!: BiquadFilterNode;
   private fx!: GainNode;
   private noise!: AudioBuffer;
   private crowd: AudioNode[] = [];
@@ -76,6 +79,12 @@ class Engine {
         this.amb = c.createGain();
         this.amb.gain.value = 0;
         this.amb.connect(this.master);
+        // kalabalık kapının ardında: kapı kapalıyken boğuk, misafir girerken bir an açılır
+        this.doorLp = c.createBiquadFilter();
+        this.doorLp.type = "lowpass";
+        this.doorLp.frequency.value = DOOR_CLOSED;
+        this.doorLp.Q.value = 0.6;
+        this.doorLp.connect(this.amb);
         this.fx = c.createGain();
         this.fx.gain.value = 0.55;
         this.fx.connect(this.master);
@@ -129,12 +138,12 @@ class Engine {
     const t = c.currentTime;
     const venue = this.venue === "title" ? "loca" : this.venue;
     const musicOn = this.settings.music && !!venue;
-    const ambOn = this.settings.sfx && !!this.venue && this.venue !== "title";
+    const ambOn = this.settings.crowd && !!this.venue && this.venue !== "title";
     if (venue) this.wall.frequency.setTargetAtTime(STYLE[venue].wall, t, 0.3);
     this.music.gain.cancelScheduledValues(t);
     this.music.gain.setTargetAtTime(musicOn ? (this.venue === "title" ? 0.5 : 0.9) : 0, t, 0.4);
     this.amb.gain.cancelScheduledValues(t);
-    this.amb.gain.setTargetAtTime(ambOn ? 0.55 : 0, t, 0.5);
+    this.amb.gain.setTargetAtTime(ambOn ? AMB : 0, t, 0.5);
     if (musicOn && this.timer === null) {
       this.next = t + 0.05;
       this.step = 0;
@@ -232,7 +241,7 @@ class Engine {
   private crowdTimer: number | null = null;
   private startCrowd() {
     const c = this.ctx!;
-    this.crowdObj = makeCrowd(c, this.amb, this.noise);
+    this.crowdObj = makeCrowd(c, this.doorLp, this.noise);
     this.crowd.push(c.createGain());
     // birkaç saniye ilerisini sürekli planla
     this.crowdTimer = window.setInterval(() => {
@@ -242,6 +251,26 @@ class Engine {
     this.crowdObj.schedule(c.currentTime, c.currentTime + 1.5);
   }
 
+
+  // misafir içeri girerken kapı açılır: müzik ve kalabalık bir an netleşir, sonra yine boğuklaşır
+  door() {
+    const c = this.ctx;
+    if (!c || !this.venue || this.venue === "title") return;
+    const t = c.currentTime;
+    const st = STYLE[this.venue];
+    const hold = 1.1;
+    this.wall.frequency.cancelScheduledValues(t);
+    this.wall.frequency.setTargetAtTime(st.wall * 5, t, 0.06);
+    this.wall.frequency.setTargetAtTime(st.wall, t + hold, 0.35);
+    this.doorLp.frequency.cancelScheduledValues(t);
+    this.doorLp.frequency.setTargetAtTime(DOOR_OPEN, t, 0.06);
+    this.doorLp.frequency.setTargetAtTime(DOOR_CLOSED, t + hold, 0.35);
+    if (this.settings.crowd) {
+      this.amb.gain.cancelScheduledValues(t);
+      this.amb.gain.setTargetAtTime(AMB * 1.6, t, 0.08);
+      this.amb.gain.setTargetAtTime(AMB, t + hold, 0.4);
+    }
+  }
 
   sfx(name: Sfx) {
     if (!this.settings.sfx) return;

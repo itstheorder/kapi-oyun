@@ -4,7 +4,7 @@ import { sound, useSoundSettings } from "../audio";
 export default function SoundButton({ className }: { className?: string }) {
   const s = useSoundSettings();
   const [open, setOpen] = useState(false);
-  const off = !s.music && !s.sfx;
+  const off = !s.music && !s.sfx && !s.crowd;
   // dışarı dokununca kapanır
   useEffect(() => {
     if (!open) return;
@@ -31,7 +31,10 @@ export default function SoundButton({ className }: { className?: string }) {
             <span>Müzik</span><i />
           </button>
           <button className={s.sfx ? "on" : ""} onClick={() => sound.toggle("sfx")}>
-            <span>Ses</span><i />
+            <span>Efektler</span><i />
+          </button>
+          <button className={s.crowd ? "on" : ""} onClick={() => sound.toggle("crowd")}>
+            <span>Kalabalık</span><i />
           </button>
         </div>
       )}

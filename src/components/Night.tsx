@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "./Docs";
 import { FRIEND_BOND, ALONE_LINE } from "../game/nights";
@@ -374,6 +374,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(`Bahşiş: ₺${out.tips}`);
 
     sound.sfx(admitted.length ? "stamp" : "reject");
+    if (admitted.length) sound.door();
     setAnim(admitted.length ? "in" : "out");
     setCoach(null);
     if (tutorial) {
@@ -466,6 +467,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
   const spk = Math.max(0, members.findIndex((m) => m.key === lineWho));
   const speaker = members[spk];
+  // isim etiketi balondan taşmasın: balon en az etiket kadar geniş olur
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const b = bubbleRef.current, t = tagRef.current;
+    if (b) b.style.minWidth = t ? `${Math.ceil(t.offsetWidth) + 28}px` : "";
+  });
   const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size : 0;
   const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
@@ -548,10 +556,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               <div
                 className={`bubble ${party.mustRead && line < party.lines.length - 1 ? "must" : ""} ${shake ? "shake" : ""}`}
                 key={`b${shake}`}
+                ref={bubbleRef}
                 style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
-                {speaker && <span className="bubble-name">{speaker.name}</span>}
+                {speaker && <span className="bubble-name" ref={tagRef}>{speaker.name}</span>}
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />
                 {line < party.lines.length - 1 && <span className="more">▸</span>}
               </div>
