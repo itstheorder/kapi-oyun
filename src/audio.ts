@@ -2,7 +2,7 @@
 // Müzik: kulübün içinden, duvar arkasından gelir gibi boğuk. Ambiyans: kapıdaki kalabalık uğultusu.
 import { useEffect, useState } from "react";
 
-export type SoundVenue = "arkasoda" | "loca" | "title" | null;
+export type SoundVenue = "arkasoda" | "loca" | "bortie" | "title" | null;
 export type Sfx = "stamp" | "reject" | "tap" | "msg" | "cash" | "bad" | "page";
 interface Settings { music: boolean; sfx: boolean }
 
@@ -17,10 +17,13 @@ function loadSettings(): Settings {
   }
 }
 
+// Kulüp içinden, duvarın arkasından duyulan müzik: kick ve bas baskın, tizler yok
 const STYLE = {
-  arkasoda: { bpm: 108, wall: 360, roots: [110, 87.31, 130.81, 98], chords: [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 261.63, 329.63], [196, 246.94, 293.66]], house: false },
-  loca: { bpm: 122, wall: 520, roots: [87.31, 69.3, 103.83, 77.78], chords: [[174.61, 207.65, 261.63], [138.59, 174.61, 207.65], [207.65, 261.63, 311.13], [155.56, 196, 233.08]], house: true },
+  arkasoda: { bpm: 116, wall: 210, roots: [55, 43.65, 49, 41.2], four: false },
+  loca: { bpm: 124, wall: 190, roots: [43.65, 51.91, 46.25, 38.89], four: true },
+  bortie: { bpm: 128, wall: 170, roots: [49, 41.2, 46.25, 36.71], four: true },
 };
+type Style = (typeof STYLE)["loca"];
 
 class Engine {
   ctx: AudioContext | null = null;
@@ -29,6 +32,7 @@ class Engine {
   private master!: GainNode;
   private music!: GainNode;
   private wall!: BiquadFilterNode;
+  private room!: ConvolverNode;
   private amb!: GainNode;
   private fx!: GainNode;
   private noise!: AudioBuffer;
@@ -52,9 +56,20 @@ class Engine {
         this.music.gain.value = 0;
         this.wall = c.createBiquadFilter();
         this.wall.type = "lowpass";
-        this.wall.frequency.value = 400;
-        this.wall.Q.value = 0.7;
+        this.wall.frequency.value = 200;
+        this.wall.Q.value = 1.1;
         this.wall.connect(this.music);
+        // duvarın arkasındaki salonun yankısı
+        this.room = c.createConvolver();
+        const ir = c.createBuffer(2, c.sampleRate * 1.4, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const dd = ir.getChannelData(ch);
+          for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 2.5);
+        }
+        this.room.buffer = ir;
+        const wet = c.createGain();
+        wet.gain.value = 0.35;
+        this.wall.connect(this.room).connect(wet).connect(this.music);
         this.music.connect(this.master);
         this.amb = c.createGain();
         this.amb.gain.value = 0;
@@ -110,12 +125,12 @@ class Engine {
     const c = this.ctx;
     if (!c) return;
     const t = c.currentTime;
-    const venue = this.venue === "title" ? "arkasoda" : this.venue;
+    const venue = this.venue === "title" ? "loca" : this.venue;
     const musicOn = this.settings.music && !!venue;
     const ambOn = this.settings.sfx && !!this.venue && this.venue !== "title";
     if (venue) this.wall.frequency.setTargetAtTime(STYLE[venue].wall, t, 0.3);
     this.music.gain.cancelScheduledValues(t);
-    this.music.gain.setTargetAtTime(musicOn ? (this.venue === "title" ? 0.32 : 0.55) : 0, t, 0.4);
+    this.music.gain.setTargetAtTime(musicOn ? (this.venue === "title" ? 0.5 : 0.9) : 0, t, 0.4);
     this.amb.gain.cancelScheduledValues(t);
     this.amb.gain.setTargetAtTime(ambOn ? 0.2 : 0, t, 0.5);
     if (musicOn && this.timer === null) {
@@ -133,7 +148,7 @@ class Engine {
   private schedule() {
     const c = this.ctx;
     if (!c || !this.venue) return;
-    const st = STYLE[this.venue === "title" ? "arkasoda" : this.venue];
+    const st = STYLE[this.venue === "title" ? "loca" : this.venue];
     const dur = 60 / st.bpm / 4;
     while (this.next < c.currentTime + 0.12) {
       this.playStep(this.step, this.next, st, dur);
@@ -142,80 +157,73 @@ class Engine {
     }
   }
 
-  private playStep(step: number, t: number, st: (typeof STYLE)["loca"], dur: number) {
+  private playStep(step: number, t: number, st: Style, dur: number) {
     const s = step % 16;
     const bar = Math.floor(step / 16) % 4;
-    if (st.house) {
+    const root = st.roots[bar];
+    if (st.four) {
       if (s % 4 === 0) this.kick(t, 1);
-      if (s === 4 || s === 12) this.clap(t);
-      if (s % 4 === 2) this.bass(t, st.roots[bar], dur * 1.6);
+      if (s % 4 === 2) this.bass(t, root, dur * 1.7, 0.55);
+      if (s === 4 || s === 12) this.thud(t, 0.35);
+      if (s === 14 && bar === 3) this.bass(t, root * 1.5, dur * 1.2, 0.4);
     } else {
-      if (s === 0 || s === 6 || s === 8) this.kick(t, s === 6 ? 0.7 : 1);
-      if (s === 4 || s === 12) this.clap(t);
-      if (s % 2 === 0) this.bass(t, st.roots[bar] * (s === 10 ? 1.5 : 1), dur * 1.4);
+      if (s === 0 || s === 8 || s === 10) this.kick(t, s === 10 ? 0.7 : 1);
+      if (s === 4 || s === 12) this.thud(t, 0.45);
+      if (s % 4 === 2 || s === 7) this.bass(t, root * (s === 7 ? 1.5 : 1), dur * 1.4, 0.5);
     }
-    if (s === 0) this.pad(t, st.chords[bar], dur * 16);
   }
 
+  // duvardan geçen kick: uzun, derin gövde
   private kick(t: number, v: number) {
     const c = this.ctx!;
     const o = c.createOscillator();
     const g = c.createGain();
-    o.frequency.setValueAtTime(140, t);
-    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    g.gain.setValueAtTime(0.9 * v, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+    g.gain.setValueAtTime(1.3 * v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
     o.connect(g).connect(this.wall);
     o.start(t);
-    o.stop(t + 0.3);
+    o.stop(t + 0.45);
   }
 
-  private clap(t: number) {
+  // snare/clap'ın duvardan geriye kalan boğuk vuruşu
+  private thud(t: number, v: number) {
     const c = this.ctx!;
     const n = c.createBufferSource();
     n.buffer = this.noise;
     const f = c.createBiquadFilter();
-    f.type = "bandpass";
-    f.frequency.value = 900;
+    f.type = "lowpass";
+    f.frequency.value = 400;
     const g = c.createGain();
-    g.gain.setValueAtTime(0.5, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
     n.connect(f).connect(g).connect(this.wall);
     n.start(t, Math.random());
-    n.stop(t + 0.16);
+    n.stop(t + 0.2);
   }
 
-  private bass(t: number, f0: number, d: number) {
+  // sub bas: sinüs + biraz testere, duvar zaten tizleri yutuyor
+  private bass(t: number, f0: number, d: number, v: number) {
     const c = this.ctx!;
-    const o = c.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.value = f0;
-    const f = c.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.value = 280;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.32, t + 0.01);
+    g.gain.linearRampToValueAtTime(v, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(f).connect(g).connect(this.wall);
+    g.connect(this.wall);
+    const o = c.createOscillator();
+    o.frequency.value = f0;
+    o.connect(g);
+    const o2 = c.createOscillator();
+    o2.type = "sawtooth";
+    o2.frequency.value = f0 * 2;
+    const g2 = c.createGain();
+    g2.gain.value = 0.25;
+    o2.connect(g2).connect(g);
     o.start(t);
+    o2.start(t);
     o.stop(t + d + 0.02);
-  }
-
-  private pad(t: number, notes: number[], d: number) {
-    const c = this.ctx!;
-    notes.forEach((fr) => {
-      const o = c.createOscillator();
-      o.type = "triangle";
-      o.frequency.value = fr;
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.06, t + 0.15);
-      g.gain.linearRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(this.wall);
-      o.start(t);
-      o.stop(t + d + 0.05);
-    });
+    o2.stop(t + d + 0.02);
   }
 
   private startCrowd() {

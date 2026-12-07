@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
-import { IdCardView, RulesView, BlacklistView, GuestListView } from "./Docs";
+import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView } from "./Docs";
 import { T } from "./Text";
 import { CAST } from "../game/cast";
 import { NAMES } from "../game/story";
@@ -12,7 +12,7 @@ import SoundButton from "./SoundButton";
 import { NotebookButton } from "./Notebook";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
-type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez";
+type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez" | "bilet";
 
 type Msg =
   | { kind: "slip"; lines: string[] }
@@ -31,6 +31,8 @@ interface Props {
   onClue: (ids: string[]) => void;
   notebookFresh: boolean;
   onNotebook: () => void;
+  gear: string[];
+  onFlag: (id: string, v: string) => void;
 }
 
 function clock(min: number) {
@@ -41,7 +43,7 @@ function clock(min: number) {
 
 const first = (p: Person) => p.name.split(" ")[0];
 
-export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onClue, notebookFresh, onNotebook }: Props) {
+export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onClue, notebookFresh, onNotebook, gear, onFlag }: Props) {
   const [idx, setIdx] = useState(0);
   const [line, setLine] = useState(0);
   const [sel, setSel] = useState<boolean[]>([]);
@@ -49,7 +51,9 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const [tab, setTab] = useState<Tab>("kimlik");
   const [idTab, setIdTab] = useState(0);
   const [coach, setCoach] = useState<string | null>(null);
-  const [mentorHere, setMentorHere] = useState(true);
+  const [mentorHere, setMentorHere] = useState(!cfg.noMentor);
+  const [uv, setUv] = useState(false);
+  const [scanned, setScanned] = useState(false);
   const [queue, setQueue] = useState<Msg[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [anim, setAnim] = useState<null | "in" | "out">(null);
@@ -95,6 +99,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     setLine(0);
     setSel(p.members.map(() => true));
     setSearched(false);
+    setScanned(false);
+    setUv(false);
     setIdTab(0);
     setTab("kimlik");
     setDx(0);
@@ -205,7 +211,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (out.rejectedProfesor) a.profRejected = true;
 
     // rüşvet
-    const caughtChance = cfg.venue === "loca" ? 0.25 : mentorHere ? 0.2 : 0.1;
+    const caughtChance = cfg.bribeCatch ?? (cfg.venue !== "arkasoda" ? 0.25 : mentorHere ? 0.2 : 0.1);
     const br = bribeOutcome(party.bribe, admitted, caughtChance);
     if (br.kept) {
       a.bribes += br.kept;
@@ -285,6 +291,24 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       );
     } else if (s === "orhan_deniz") {
       msgs.push({ kind: "note", text: "Orhan'ın ceketinin altında bir silah kabzası gördün. Kimse ona üst araması yapmıyor." });
+    } else if (s === "canta") {
+      onFlag("canta", admitted.length ? "al" : "ret");
+      msgs.push(
+        admitted.length
+          ? { kind: "note", text: "Çantalı adam içeri girerken Süleyman sana bakmadı bile. Çanta bir saat sonra başka birinin elinde çıktı." }
+          : sule("Tamam. Kural kural. Ama bunu unutmayacaklar, bilesin."),
+      );
+    } else if (s === "agabey_iyilik") {
+      onFlag("iyilik", admitted.some((m) => m.regular !== "profesor") ? "evet" : "hayir");
+      msgs.push(
+        admitted.some((m) => m.regular !== "profesor")
+          ? { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Sağ ol. Ödeştik sayılmaz ama yaklaştık." }
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Peki. Kural kuraldır. Yine de hatırlayacağım." },
+      );
+    } else if (s === "orhan_kerem") {
+      msgs.push({ kind: "note", text: "Orhan içeri girdi, yarım saat sonra Kerem Bey'in odasından çıktı. Kerem Bey'in yüzü bembeyazdı." });
+    } else if (s === "kerem_b5") {
+      msgs.push({ kind: "note", text: "Kerem Bey bu gece kapıya üç kez çıktı. Her seferinde telefonuna baktı." });
     } else if (s === "suleyman_leaves") {
       leave = true;
       msgs.push(sule(`Benim bir işim çıktı, çıkıyorum. Kapı sende ${name}. Kuralları biliyorsun.`));
@@ -504,11 +528,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       </section>
 
       <section className="docs">
-        <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.search].filter(Boolean).length}`}>
+        <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.search].filter(Boolean).length}`}>
           <button className={tab === "kimlik" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kimlik"); }}>Kimlik</button>
           <button className={tab === "kurallar" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kurallar"); }}>Kurallar</button>
           {cfg.features.blacklist && <button className={tab === "liste" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("liste"); }}>Kara liste</button>}
           {cfg.features.list && <button className={tab === "rez" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("rez"); }}>Liste</button>}
+          {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>Bilet</button>}
           {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>Üst ara</button>}
         </div>
         <div className="doc-body">
@@ -523,15 +548,38 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                   ))}
                 </div>
               )}
-              <IdCardView p={person} />
+              <IdCardView p={person} uv={uv} />
+              {gear.includes("uv") && person.card && (
+                <button className={`uv-btn ${uv ? "on" : ""}`} onClick={() => { sound.sfx("tap"); setUv((v) => !v); }}>UV</button>
+              )}
             </div>
           )}
           {!party && tab === "kimlik" && <div className="doc-empty" onClick={() => queue.length && nextMsg()}>Sıradaki misafir bekleniyor...</div>}
-          {tab === "kurallar" && <RulesView rules={cfg.rules} today={`Bugün: ${cfg.venue === "loca" ? "Kasım" : "Ekim"} 2026 · 18 yaş sınırı: 2008 ve öncesi doğumlu`} />}
+          {tab === "kurallar" && (
+            <RulesView
+              rules={cfg.rules}
+              today={`Bugün: ${cfg.venue === "bortie" ? "Aralık" : cfg.venue === "loca" ? "Kasım" : "Ekim"} 2026 · ${(cfg.features.minAge ?? 18) === 21 ? "21 yaş sınırı: 2005 ve öncesi doğumlu" : "18 yaş sınırı: 2008 ve öncesi doğumlu"}`}
+            />
+          )}
+          {party && tab === "bilet" && <TicketView members={members} />}
           {tab === "liste" && <BlacklistView list={cfg.blacklist} />}
           {tab === "rez" && <GuestListView list={cfg.guestList} afterOne={idx * minutesPer >= 120} />}
           {party && tab === "arama" && (
             <div className="paper search">
+              {gear.includes("dedektor") && !searched && (
+                scanned ? (
+                  <div className="scan">
+                    {members.map((m) => (
+                      <div key={m.key} className={`scan-row ${m.weapon ? "bip" : ""}`}>
+                        <span className="search-face"><Avatar look={m.look} face /></span>
+                        <b>{m.weapon ? "BİP BİP" : "Temiz"}</b>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <button className="search-btn det" onClick={() => { sound.sfx("tap"); setScanned(true); }}>Dedektörle tara</button>
+                )
+              )}
               {!searched ? (
                 <button className="search-btn" onClick={() => setSearched(true)}>Üstünü ara</button>
               ) : (

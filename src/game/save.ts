@@ -7,6 +7,7 @@ export type Checkpoint =
   | { at: "after"; venue: VenueKey; n: number; extra: number }
   | { at: "gate"; venue: VenueKey }
   | { at: "locaIntro" }
+  | { at: "bortieIntro" }
   | { at: "end" };
 
 export interface SaveData {
@@ -27,17 +28,18 @@ export interface SaveData {
   clues: string[];
   debt: number;
   paid: string[];
+  gear: string[];
 }
 
 const KEY = "kapi-save";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.
 function migrate(raw: Record<string, unknown>): SaveData | null {
   const s = raw as unknown as SaveData;
   if (typeof s.v !== "number" || !s.cp || typeof s.name !== "string") return null;
   if (s.v > SAVE_VERSION) return null;
-  return {
+  const out: SaveData = {
     ...s,
     v: SAVE_VERSION,
     history: s.history ?? [],
@@ -52,7 +54,19 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     clues: s.clues ?? [],
     debt: s.debt ?? 0,
     paid: s.paid ?? [],
+    // v3: ekipman; Loca'yı bitirmiş eski kayıtlar artık Bortie'den devam eder
+    gear: s.gear ?? [],
   };
+  // v3: Loca'yı bitirip sona gelmiş eski kayıtlar artık Bortie'nin başından devam eder
+  if (s.v < 3 && s.cp.at === "end") {
+    const h = out.history;
+    if (!h.some((x) => x.title === "Loca")) out.history = [...h, { title: "Loca", kasa: out.kasa, rep: out.rep, nights: 6 + out.ext }];
+    out.kasa = 0;
+    out.rep = 50;
+    out.ext = 0;
+    out.cp = { at: "bortieIntro" };
+  }
+  return out;
 }
 
 export function loadSave(): SaveData | null {

@@ -84,6 +84,7 @@ export interface PersonOpts {
   weapon?: string;
   look?: Partial<Look>;
   name?: string;
+  forged?: boolean; // kendi fotoğrafı, sahte doğum tarihi
 }
 
 export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
@@ -93,7 +94,9 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
   const name = o.name ?? randomName(r, gender);
   let card: IdCard | null = null;
   if (!o.noId) {
-    if (o.fakeId) {
+    if (o.forged) {
+      card = makeCard(r, name, o.fakeAge ?? 19, { ...look, drunk: false, mouth: "duz" });
+    } else if (o.fakeId) {
       // kimlik başka birine ait: fotoğraf farklı, yaş büyük
       const other = randomLook(r, gender, o.fakeAge ?? 23, {
         skin: look.skin,
@@ -117,6 +120,7 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
     look,
     card,
     fakeId: !!o.fakeId,
+    forged: !!o.forged,
     drunk: !!o.drunk,
     blacklisted: false,
     items,

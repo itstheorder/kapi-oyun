@@ -1,6 +1,6 @@
 import type { NightConfig, Person, Reward, Violation } from "./types";
 
-export type Issue = "kimliksiz" | "sahte" | "resit" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste";
+export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet";
 
 export interface Ctx {
   afterOne: boolean; // saat 01:00'i geçti mi
@@ -14,13 +14,15 @@ export function issuesOf(p: Person, cfg: NightConfig, ctx: Ctx = NO_CTX): Issue[
   const out: Issue[] = [];
   if (ctx.vip) return out;
   if (!p.card) out.push("kimliksiz");
-  if (p.fakeId) out.push("sahte");
+  if (p.fakeId || p.forged) out.push("sahte");
   if (p.age < 18) out.push("resit");
+  else if (p.age < (cfg.features.minAge ?? 18)) out.push("yas");
   if (p.drunk) out.push("sarhos");
   if (cfg.features.blacklist && p.blacklisted) out.push("karaliste");
   if (p.weapon) out.push("bicak");
   if (cfg.features.dress && (p.look.outfit === "kapusonlu" || p.look.outfit === "tisort")) out.push("kiyafet");
   if (cfg.features.list && ctx.afterOne && !ctx.listed) out.push("liste");
+  if (cfg.features.ticket && (!p.ticket || !p.card || p.ticket.name !== p.card.name)) out.push("bilet");
   return out;
 }
 
@@ -36,11 +38,15 @@ const ODDS: Record<RiskCode, { olay: number; odul: number }> = {
   erkekgrup: { olay: 0.4, odul: 0.1 },
   kiyafet: { olay: 0.35, odul: 0.05 },
   liste: { olay: 0.3, odul: 0.1 },
+  yas: { olay: 0.3, odul: 0 },
+  bilet: { olay: 0.3, odul: 0.05 },
 };
 
 const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
   kimliksiz: (p) => ({ code: "kimliksiz", text: "Denetim geldi, kimliksiz misafir yakalandı", money: 500, rep: 3, risk: 1, who: p?.name }),
-  sahte: (p) => ({ code: "sahte", text: "Başkasının kimliğiyle giren biri yakalandı", money: 500, rep: 4, risk: 1, who: p?.name }),
+  sahte: (p) => p?.forged
+    ? { code: "sahte", text: `Sahte kimlikle giren biri yakalandı, ${p.age} yaşındaymış`, money: 1000, rep: 6, risk: 1, who: p.name }
+    : { code: "sahte", text: "Başkasının kimliğiyle giren biri yakalandı", money: 500, rep: 4, risk: 1, who: p?.name },
   resit: (p) => ({ code: "resit", text: `Denetimde reşit olmayan yakalandı (${p?.age} yaşında). Ceza yazıldı`, money: 1000, rep: 6, risk: 1, who: p?.name }),
   sarhos: (p) => ({ code: "sarhos", text: "Sarhoş misafir kavga çıkardı, bardaklar kırıldı", money: 300, rep: 8, risk: 1, who: p?.name }),
   karaliste: (p) => ({ code: "karaliste", text: "Kara listedeki misafir içeride olay çıkardı", money: 800, rep: 10, risk: 2, who: p?.name }),
@@ -49,6 +55,8 @@ const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
   erkekgrup: () => ({ code: "erkekgrup", text: "Erkek grubu içeride ortamı gerdi, kızlar erken çıktı", money: 0, rep: 5, risk: 0 }),
   kiyafet: (p) => ({ code: "kiyafet", text: "Selim Bey içerideki kıyafeti gördü, kapıya hesap sordu", money: 0, rep: 4, risk: 0, who: p?.name }),
   liste: (p) => ({ code: "liste", text: "Listede olmayan grup masası olmayınca olay çıkardı", money: 600, rep: 4, risk: 1, who: p?.name }),
+  yas: (p) => ({ code: "yas", text: `Konser için yaş sınırı vardı, denetimde ${p?.age} yaşında biri yakalandı`, money: 800, rep: 4, risk: 1, who: p?.name }),
+  bilet: (p) => ({ code: "bilet", text: "Biletsiz giren biri içeride yakalandı, organizatör kapıya hesap sordu", money: 500, rep: 3, risk: 0, who: p?.name }),
 };
 
 const ODUL: Partial<Record<RiskCode, (p?: Person) => Reward>> = {
@@ -57,6 +65,7 @@ const ODUL: Partial<Record<RiskCode, (p?: Person) => Reward>> = {
   erkekgrup: () => ({ code: "erkekgrup", text: "Erkek grubu yüklü bir hesap ödedi", money: 700, tip: 0 }),
   kiyafet: (p) => ({ code: "kiyafet", text: `${p?.name.split(" ")[0] ?? "Misafir"} kıyafetine rağmen masaya şişe açtırdı`, money: 1500, tip: 0 }),
   liste: (p) => ({ code: "liste", text: `Listede olmayan ${p?.name.split(" ")[0] ?? "misafir"} masaya şişe açtı`, money: 2000, tip: 0 }),
+  bilet: (p) => ({ code: "bilet", text: `${p?.name.split(" ")[0] ?? "Misafir"} içeride bara bol para bıraktı`, money: 1200, tip: 0 }),
 };
 
 export const RISK_LABEL: Record<RiskCode, string> = {
@@ -70,6 +79,8 @@ export const RISK_LABEL: Record<RiskCode, string> = {
   erkekgrup: "Kızsız bir erkek grubunu",
   kiyafet: "Kıyafet kuralına uymayan birini",
   liste: "Listede olmayan birini",
+  yas: "Yaş sınırının altında birini",
+  bilet: "Bileti tutmayan birini",
 };
 
 export const RISK_ADVICE: Record<RiskCode, string> = {
@@ -83,6 +94,8 @@ export const RISK_ADVICE: Record<RiskCode, string> = {
   erkekgrup: "Kuralı belli. Kızsız erkek grubu ortamı gerer.",
   kiyafet: "Burası Loca. Kapüşonlu, tişörtlü adam içeride görünürse Selim Bey kapıya gelir.",
   liste: "Saat birden sonra liste dışına kapı kapalı. Masası olmayan içeride sorun çıkarır.",
+  yas: "Bu gece sınır 21. Doğum tarihine iyi bak, 18 yetmez.",
+  bilet: "Biletteki isim kimlikteki isimle aynı olmalı. Başkasının biletiyle gelen çok olur.",
 };
 
 export interface RiskEvent {
@@ -145,7 +158,7 @@ export function evaluate(
     tips += p.tip ?? 0;
     if (iss.length === 0) repGain += p.regular ? 2 : p.vibe >= 2 ? 1 : 0;
     // en ağır sorun belirleyici: reşit değilse sahte kimlik ayrıca sayılmaz
-    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "sarhos", "liste", "kiyafet"];
+    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "yas", "sarhos", "liste", "bilet", "kiyafet"];
     const main = order.find((x) => iss.includes(x));
     if (main) roll(main, p);
     if (insideBefore + i + 1 > cfg.capacity) roll("kapasite", p);
@@ -193,6 +206,8 @@ export function evaluate(
     notes.push({ code: "arama", text: "Müdavimin üstünü aradın, bozuldu", money: 0, rep: 2, risk: 0 });
   }
 
+  // Bortie'de patron Kerem Bey
+  if (cfg.venue === "bortie") [...violations, ...notes].forEach((v) => (v.text = v.text.replace("Selim Bey", "Kerem Bey")));
   return { violations, rewards, events, revenue, tips, repGain, wrongRejects, missedRevenue, rejectedProfesor, repPenaltyNotes: notes, risky };
 }
 

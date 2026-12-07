@@ -1,3 +1,4 @@
+import { GEAR } from "../game/gear";
 import { Fragment, useEffect, useState } from "react";
 import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
@@ -310,14 +311,14 @@ export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number
             </Fragment>
           ))}
           <span>Cebin</span><b>₺{cep.toLocaleString("tr-TR")}</b>
-          {debt > 0 && (<><span>Süleyman'a borcun</span><b className="neg">₺{debt.toLocaleString("tr-TR")}</b></>)}
+          {debt > 0 && (<><span>Borcun</span><b className="neg">₺{debt.toLocaleString("tr-TR")}</b></>)}
           <span>Ağabey'i geri çevirdin</span><b>{profRejected} kez</b>
         </div>
         <p className="end-note">
-          <T text="Selim Bey seni Bortie'ye önerdi. Komiser Nazlı artık senden haber bekliyor. Defne hâlâ saklanıyor." />
+          <T text="Bortie satıldı. Süleyman ortadan kayboldu. Komiser Nazlı seni Klinik'in kapısına gönderiyor. Defne hâlâ saklanıyor." />
         </p>
       </div>
-      <div className="end-next">Devamı: <b>Bortie</b></div>
+      <div className="end-next">Devamı: <b>Klinik</b></div>
       <button className="big-btn" onClick={onRestart}>Baştan oyna</button>
     </div>
   );
@@ -325,7 +326,10 @@ export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number
 
 export interface BillLine { label: string; amount: number }
 
-export function Bills({ title, lines, cep, debt, onPay }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void }) {
+export interface Lender { key: "suleyman" | "kerem"; name: string; line: string }
+const SULEYMAN: Lender = { key: "suleyman", name: "Süleyman Ağabey", line: "Dert etme. Babanın hakkı var üstümde. Sonra ödersin." };
+
+export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void; lender?: Lender }) {
   const total = lines.reduce((x, l) => x + l.amount, 0);
   const paid = Math.min(cep, total);
   const short = total - paid;
@@ -343,25 +347,60 @@ export function Bills({ title, lines, cep, debt, onPay }: { title: string; lines
           <span>Cebindeki</span><b>₺{cep.toLocaleString("tr-TR")}</b>
         </div>
         {short > 0 ? (
-          <p className="end-note"><T text={`Cebin yetmiyor. Eksik kalan ₺${short.toLocaleString("tr-TR")} için Süleyman Ağabey'i aradın.`} /></p>
+          <p className="end-note"><T text={`Cebin yetmiyor. Eksik kalan ₺${short.toLocaleString("tr-TR")} için ${lender.name}'${lender.key === "kerem" ? "den avans istedin" : "i aradın"}.`} /></p>
         ) : (
           <p className="end-note"><T text={`Hesap kapandı. Cebinde ₺${left.toLocaleString("tr-TR")} kaldı.`} /></p>
         )}
-        {debt > 0 && <p className="end-note bill-debt">Süleyman'a borcun: ₺{debt.toLocaleString("tr-TR")}</p>}
+        {debt > 0 && <p className="end-note bill-debt">Borcun: ₺{debt.toLocaleString("tr-TR")}</p>}
       </div>
       {short > 0 && (
         <div className="coach static">
-          <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
-          <div className="coach-text"><b>Süleyman Ağabey</b><T text="Dert etme. Babanın hakkı var üstümde. Sonra ödersin." /></div>
+          <div className="coach-face"><Avatar look={CAST[lender.key]} face /></div>
+          <div className="coach-text"><b>{lender.name}</b><T text={lender.line} /></div>
         </div>
       )}
       <div className="bill-btns">
         <button className="big-btn" onClick={() => onPay(false)}>{short > 0 ? "Borçlanarak öde" : "Öde"}</button>
         {canRepay && (
           <button className="link-btn" onClick={() => onPay(true)}>
-            Süleyman'a da ₺{Math.min(left, debt).toLocaleString("tr-TR")} öde
+            Borcundan ₺{Math.min(left, debt).toLocaleString("tr-TR")} öde
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string[]; onBuy: (id: string, price: number) => void; onDone: () => void }) {
+  return (
+    <div className="screen bills shop-screen">
+      <div className="paper report">
+        <div className="paper-head">KAPI EKİPMANI</div>
+        <p className="end-note">Cebinde ₺{cep.toLocaleString("tr-TR")} var. Bir şey almak zorunda değilsin.</p>
+      </div>
+      <div className="shop">
+        {GEAR.map((g) => {
+          const has = owned.includes(g.id);
+          return (
+            <div key={g.id} className={`shop-item ${has ? "owned" : ""}`}>
+              <div className="ic">{g.icon}</div>
+              <div className="tx">
+                <b>{g.title}</b>
+                <span>{g.desc}</span>
+              </div>
+              {has ? (
+                <em>Sende</em>
+              ) : (
+                <button className="seg-btn" disabled={cep < g.price} onClick={() => { sound.sfx("cash"); onBuy(g.id, g.price); }}>
+                  ₺{g.price.toLocaleString("tr-TR")}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="bill-btns">
+        <button className="big-btn" onClick={onDone}>Devam</button>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import Avatar from "./Avatar";
 import type { BlackEntry, Person } from "../game/types";
 
-export function IdCardView({ p }: { p: Person }) {
+export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
   if (!p.card)
     return (
       <div className="paper nocard">
@@ -11,7 +11,7 @@ export function IdCardView({ p }: { p: Person }) {
     );
   const c = p.card;
   return (
-    <div className="idcard">
+    <div className={`idcard ${uv ? "uv" : ""}`}>
       <div className="idcard-top">
         <span>TÜRKİYE CUMHURİYETİ</span>
         <span className="idcard-sub">KİMLİK KARTI</span>
@@ -29,6 +29,7 @@ export function IdCardView({ p }: { p: Person }) {
           <dd>{c.idNo}</dd>
         </dl>
       </div>
+      {uv && <div className={`uv-mark ${p.forged ? "bad" : ""}`}>{p.forged ? "HOLOGRAM YOK" : "✦ T.C. ✦ T.C. ✦"}</div>}
       <div className="idcard-mrz">&lt;&lt;TUR{c.idNo}&lt;&lt;{c.name.toUpperCase().replace(/ /g, "<")}&lt;&lt;&lt;</div>
     </div>
   );
@@ -103,6 +104,28 @@ export function GuestListView({ list, afterOne }: { list: { name: string; count:
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function TicketView({ members }: { members: Person[] }) {
+  return (
+    <div className="paper tickets">
+      <div className="paper-head">BİLETLER</div>
+      {members.map((m) => (
+        <div key={m.key} className="ticket-row">
+          <span className="search-face"><Avatar look={m.look} face /></span>
+          {m.ticket ? (
+            <div className="ticket">
+              <span className="ticket-ev">BORTIE · CANLI</span>
+              <b>{m.ticket.name}</b>
+              <em>No {m.ticket.no}</em>
+            </div>
+          ) : (
+            <div className="ticket none">Bileti yok</div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

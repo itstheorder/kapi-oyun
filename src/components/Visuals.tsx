@@ -137,6 +137,55 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
           <div className="v-zarf-cash">₺10.000</div>
         </div>
       );
+    case "bortiedis":
+      return (
+        <div className="v-bar bortie">
+          <div className="v-bar-neon violet">BORTIE</div>
+          <div className="v-bar-door" />
+          <div className="v-bar-lamp" />
+          <div className="v-car c1" />
+          <div className="v-car c2" />
+          <div className="v-bar-sign">Maslak · eski fabrika</div>
+        </div>
+      );
+    case "ladder3":
+      return (
+        <div className="v-ladder">
+          <div className="v-step done"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step on"><b>BORTIE</b><span>Maslak · şehrin en büyüğü</span></div>
+          <div className="v-arrow">▼</div>
+          <div className="v-step lock"><b>? ? ?</b><span>kimsenin adını anmadığı yer</span></div>
+        </div>
+      );
+    case "otopark":
+      return (
+        <div className="v-lot">
+          <div className="v-lot-lamp" />
+          <div className="v-car lot1" />
+          <div className="v-car lot2"><i /></div>
+          <div className="v-lot-line" />
+        </div>
+      );
+    case "uyari":
+      return (
+        <div className="v-phone">
+          <div className="v-phone-head">
+            <b>+90 5** *** ** **</b>
+            <span>şimdi</span>
+          </div>
+          <div className="v-phone-body">
+            <div className="v-phone-day">Bugün</div>
+            <div className="v-msg">Süleyman'a güvenme.<i>05:14</i></div>
+          </div>
+        </div>
+      );
+    case "klinik":
+      return (
+        <div className="v-match">
+          <div className="v-match-box"><b>KLİNİK</b><span>Nişantaşı · yalnızca üyeler</span></div>
+        </div>
+      );
     case "kartvizit":
       return (
         <div className="card-item big">
