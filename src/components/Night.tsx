@@ -591,7 +591,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               {hintShow && <div className="group-hint">Kişilere dokunarak seç</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && !anim && (
-                <div className="bribe-note" style={{ bottom: bubbleBottom + 54 }}>
+                <div className="bribe-note" style={{ "--bb": `${bubbleBottom}px` } as React.CSSProperties}>
                   <span>uzatıyor</span>
                   <b>₺{party.bribe.amount.toLocaleString("tr-TR")}</b>
                 </div>

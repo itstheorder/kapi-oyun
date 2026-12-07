@@ -1,0 +1,7 @@
+/* Baloo 2: sadece woff2 (bütün güncel tarayıcılar destekler); latin ve latin-ext birlikte Türkçe harfleri kapsar */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 500; src: url("@fontsource/baloo-2/files/baloo-2-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 500; src: url("@fontsource/baloo-2/files/baloo-2-latin-ext-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 600; src: url("@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 600; src: url("@fontsource/baloo-2/files/baloo-2-latin-ext-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 700; src: url("@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-display: swap; font-weight: 700; src: url("@fontsource/baloo-2/files/baloo-2-latin-ext-700-normal.woff2") format("woff2"); }

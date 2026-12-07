@@ -1,36 +1,19 @@
-# KAPI (çalışma adı) · 3 gecelik prototip
+# Kapı (İngilizce: Guest List)
 
-Dikey (portrait) mobil web oyunu. React + TypeScript + Vite.
+Dikey mobil oyun: bir gece kulübünün kapısında kimin içeri gireceğine sen karar verirsin. React + TypeScript + Vite, PWA.
 
-## Çalıştırma
+Canlı: https://kapi-oyun.vercel.app (karakter galerisi: `#galeri`). `main`'e her gönderim Vercel'de yayınlanır.
+
+Bütün tasarım ve teknik bilgi: [docs/DEVIR-NOTU.md](docs/DEVIR-NOTU.md).
+
+## Komutlar
 ```
 npm install
-npm run dev
+npm run dev        # geliştirme
+npm test           # hızlı testler (vitest)
+npm run check      # tip kontrolü + testler
+npm run build      # Vercel için dist/
+npm run single     # tek dosyalık sürüm dist-single/index.html
 ```
 
-## Vercel'e yükleme
-1. Bu klasörü bir GitHub reposuna gönder.
-2. Vercel'de "Add New Project" ile repoyu seç. Ayarlar `vercel.json` içinde hazır (build: `npm run build`, çıktı: `dist`).
-
-Alternatif: `npx vercel` komutuyla doğrudan bu klasörden yükleme.
-
-## Native uygulama (sonra)
-Aynı kod Capacitor ile iOS ve Android'e sarılır:
-```
-npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
-npx cap init KAPI com.kapi.oyun --web-dir dist
-npm run build && npx cap add ios && npx cap add android
-```
-
-## Dosya yapısı
-- `src/game/` oyun verisi ve kurallar
-  - `nights.ts` 3 gecenin misafirleri, kuralları, hikaye olayları
-  - `rules.ts` ihlal ve ceza hesapları
-  - `story.ts` gündüz sahneleri ve Defne'nin mesajı
-  - `cast.ts` sabit karakterlerin görünüşleri (Cemal, Profesör, Tamer, Kenan, Ece...)
-  - `people.ts` rastgele misafir üretimi
-- `src/components/Avatar.tsx` parçalı karikatür karakter sistemi (SVG). Çizer geldiğinde parçalar buradan değiştirilir.
-- `src/components/Night.tsx` kapı ekranı
-- `src/components/Screens.tsx` başlık, isim, sahne, özet, telefon, son ekranları
-
-`npm run single` tek dosyalık HTML üretir (`dist-single/index.html`).
+Tarayıcıda oynatan testler: `tools/test/README.md`.

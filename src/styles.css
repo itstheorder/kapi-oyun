@@ -518,7 +518,7 @@ button { font-family: inherit; cursor: pointer; }
 .choice-btn:active { transform: translateY(2px); }
 .scene-box.narr .choice-btn { background: var(--sodium); color: var(--ink); }
 
-.bribe-note { position: absolute; right: 8%; z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: center; background: linear-gradient(135deg, #b7d9a8, #7fb56a); color: #13321a; border: 2.5px solid #13321a; border-radius: 6px; padding: 3px 10px; transform: rotate(8deg); box-shadow: 0 6px 12px rgba(0,0,0,.45); animation: noteIn .35s ease-out; }
+.bribe-note { position: absolute; right: 2%; bottom: calc(var(--bb, 0px) + 6px); z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: center; background: linear-gradient(135deg, #b7d9a8, #7fb56a); color: #13321a; border: 2.5px solid #13321a; border-radius: 6px; padding: 3px 10px; transform: rotate(8deg); box-shadow: 0 6px 12px rgba(0,0,0,.45); animation: noteIn .35s ease-out; }
 .bribe-note span { font-size: 10px; font-family: var(--mono); }
 .bribe-note b { font-size: 17px; }
 @keyframes noteIn { from { transform: rotate(8deg) translateY(12px); opacity: 0; } }
@@ -993,3 +993,12 @@ body { line-height: 1.35; }
 .bubble:has(.bubble-name) { padding-top: 9px; }
 /* v15.2: isim etiketi balona yapışık: harf yüksekliğinin ~3/4'ü balonun dışında, ~1/4'ü beyaz alanın üstünde */
 .bubble-name { top: -8.5px; }
+
+/* küçük telefonlar (ör. 360x640, 375x667): Süleyman'ın notu üst bölmeye sığsın, misafirin balonunu ve rüşvet kartını kapatmasın */
+@media (max-height: 700px), (max-width: 370px) {
+  .door-top { padding: 6px 10px; }
+  .coach, .door-top .coach { padding: 7px 32px 7px 9px; gap: 8px; border-radius: 12px; }
+  .coach-face { width: 34px; height: 34px; }
+  .coach-text { font-size: 13px; line-height: 1.28; }
+  .coach-text b { font-size: 12px; margin-bottom: 0; }
+}
