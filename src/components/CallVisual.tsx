@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import Avatar from "./Avatar";
 import type { Look } from "../game/types";
@@ -13,8 +14,8 @@ export default function CallVisual({ talk, look, time = "05:10", callKey = "" }:
   useEffect(() => {
     if (!talk) return;
     setSec(since());
-    const t = setInterval(() => setSec(since()), 1000);
-    return () => clearInterval(t);
+    const iv = setInterval(() => setSec(since()), 1000);
+    return () => clearInterval(iv);
   }, [talk]); // eslint-disable-line react-hooks/exhaustive-deps
   const mm = String(Math.floor(sec / 60)).padStart(2, "0");
   const ss = String(sec % 60).padStart(2, "0");
@@ -31,9 +32,9 @@ export default function CallVisual({ talk, look, time = "05:10", callKey = "" }:
           <span className="cv-bat"><i /></span>
         </div>
         <div className="cv-top">
-          <span className="cv-kind">{talk ? "Görüşme" : "Gelen arama"}</span>
-          <b className="cv-name">Gizli numara</b>
-          <span className="cv-sub">{talk ? `${mm}:${ss}` : <>arıyor<em><i>.</i><i>.</i><i>.</i></em></>}</span>
+          <span className="cv-kind">{talk ? t("ui.CallVisual.CallVisual.1") : t("ui.CallVisual.CallVisual.2")}</span>
+          <b className="cv-name">{t("ui.CallVisual.CallVisual.3")}</b>
+          <span className="cv-sub">{talk ? `${mm}:${ss}` : <>{t("ui.CallVisual.CallVisual.4")}<em><i>{t("ui.CallVisual.CallVisual.5")}</i><i>{t("ui.CallVisual.CallVisual.5")}</i><i>{t("ui.CallVisual.CallVisual.5")}</i></em></>}</span>
         </div>
         <div className="cv-face-wrap">
           {!talk && (
@@ -59,7 +60,7 @@ export default function CallVisual({ talk, look, time = "05:10", callKey = "" }:
         </div>
         {talk ? (
           <div className="cv-grid">
-            {["sessiz", "tuşlar", "hoparlör"].map((l) => (
+            {["sessiz", t("ui.CallVisual.CallVisual.6"), t("ui.CallVisual.CallVisual.7")].map((l) => (
               <div key={l} className="cv-g"><i />{l}</div>
             ))}
             <div className="cv-end"><Handset /></div>
@@ -67,12 +68,12 @@ export default function CallVisual({ talk, look, time = "05:10", callKey = "" }:
         ) : (
           <>
             <div className="cv-mini">
-              <span><i className="clock" />Hatırlat</span>
-              <span><i className="msg" />Mesaj</span>
+              <span><i className="clock" />{t("ui.CallVisual.CallVisual.8")}</span>
+              <span><i className="msg" />{t("ui.CallVisual.CallVisual.9")}</span>
             </div>
             <div className="cv-btns">
-              <div className="cv-btn no"><Handset /><small>Reddet</small></div>
-              <div className="cv-btn yes"><Handset /><small>Yanıtla</small></div>
+              <div className="cv-btn no"><Handset /><small>{t("ui.CallVisual.CallVisual.10")}</small></div>
+              <div className="cv-btn yes"><Handset /><small>{t("ui.CallVisual.CallVisual.11")}</small></div>
             </div>
           </>
         )}

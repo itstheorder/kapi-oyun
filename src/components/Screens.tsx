@@ -1,3 +1,5 @@
+import { t, srcText } from "../i18n";
+import { ITEM } from "../game/save";
 import type { BillLine, Lender } from "../game/flow";
 import { gearFor } from "../game/gear";
 import type { VenueKey } from "../game/types";
@@ -24,10 +26,10 @@ function iosBrowser() {
 }
 
 const TITLE_VENUES: { key: VenueKey; title: string }[] = [
-  { key: "arkasoda", title: "Arka Soda" },
-  { key: "loca", title: "Loca" },
-  { key: "bortie", title: "Bortie" },
-  { key: "klinik", title: "Klinik" },
+  { key: "arkasoda", title: t("ui.Screens.TITLE_VENUES.1") },
+  { key: "loca", title: t("ui.Screens.TITLE_VENUES.2") },
+  { key: "bortie", title: t("ui.Screens.TITLE_VENUES.3") },
+  { key: "klinik", title: t("ui.Screens.TITLE_VENUES.4") },
 ];
 
 // kayıttaki yerin mekan sırası; 4 = hikaye bitti
@@ -42,15 +44,15 @@ function venueStep(cp: SaveData["cp"]): number {
   }
 }
 
-function agoText(t: number): string {
-  const min = Math.floor((Date.now() - t) / 60000);
-  if (!t || min < 0) return "";
-  if (min < 2) return "Az önce oynadın";
-  if (min < 60) return `${min} dakika önce oynadın`;
+function agoText(at: number): string {
+  const min = Math.floor((Date.now() - at) / 60000);
+  if (!at || min < 0) return "";
+  if (min < 2) return t("ui.Screens.agoText.1");
+  if (min < 60) return t("ui.Screens.agoText.2", { min });
   const h = Math.floor(min / 60);
-  if (h < 24) return `${h} saat önce oynadın`;
+  if (h < 24) return t("ui.Screens.agoText.3", { h });
   const d = Math.floor(h / 24);
-  return d === 1 ? "Dün oynadın" : `${d} gün önce oynadın`;
+  return d === 1 ? t("ui.Screens.agoText.4") : t("ui.Screens.agoText.5", { d });
 }
 
 function SaveCard({ data, label }: { data: SaveData; label: string }) {
@@ -72,16 +74,16 @@ function SaveCard({ data, label }: { data: SaveData; label: string }) {
       {done ? (
         <div className={`sc-end ${e?.kind ?? ""}`}>
           {e && <p>{e.text}</p>}
-          <div className="sc-soon">Serbest mod yakında</div>
+          <div className="sc-soon">{t("ui.Screens.SaveCard.1")}</div>
         </div>
       ) : (
         <div className="sc-stats">
           <div className="sc-stat">
-            <span>Cep</span>
-            <b>₺{data.cep.toLocaleString("tr-TR")}</b>
+            <span>{t("ui.Screens.SaveCard.2")}</span>
+            <b>{t("ui.Screens.SaveCard.3")}{data.cep.toLocaleString("tr-TR")}</b>
           </div>
           <div className="sc-stat grow">
-            <span>İtibar</span>
+            <span>{t("ui.Screens.SaveCard.4")}</span>
             <div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, data.rep))}%` }} /></div>
           </div>
         </div>
@@ -90,7 +92,7 @@ function SaveCard({ data, label }: { data: SaveData; label: string }) {
         {TITLE_VENUES.map((v, i) => (
           <div key={v.key} className={`sc-venue ${i < step ? "past" : i === step ? "now" : "next"}`}>
             <i />
-            <span>{i <= step ? v.title : "?"}</span>
+            <span>{i <= step ? v.title : t("ui.Screens.SaveCard.5")}</span>
           </div>
         ))}
       </div>
@@ -143,7 +145,7 @@ export function Title({ save, onContinue, onStart }: { save: { data: SaveData; l
         <div className="title-neon ignite" aria-label="KAPI">
           <span>K</span><span>A</span><span className="weak">P</span><span>I</span>
         </div>
-        <div className="title-tag">Burada herkes birini tanır.</div>
+        <div className="title-tag">{t("ui.Screens.Title.1")}</div>
       </div>
       <div className="title-cast">
         <Avatar look={CAST.suleyman} />
@@ -151,15 +153,15 @@ export function Title({ save, onContinue, onStart }: { save: { data: SaveData; l
       {save ? (
         <>
           <SaveCard data={save.data} label={save.label} />
-          <button className="big-btn" onClick={onContinue}>{done ? "Sonu tekrar gör" : "Devam et"}</button>
+          <button className="big-btn" onClick={onContinue}>{done ? t("ui.Screens.Title.2") : t("ui.Screens.Title.3")}</button>
           <button className={`link-btn ${sure ? "warn" : ""}`} onClick={() => (sure ? onStart() : setSure(true))}>
-            {sure ? "Kayıt yeni oyunda silinecek. Emin misin?" : "Yeni oyun"}
+            {sure ? t("ui.Screens.Title.4") : t("ui.Screens.Title.5")}
           </button>
         </>
       ) : (
-        <button className="big-btn" onClick={onStart}>Başla</button>
+        <button className="big-btn" onClick={onStart}>{t("ui.Screens.Title.6")}</button>
       )}
-      {ios && <div className="ios-hint">İlerlemen güvende kalsın diye: Paylaş → Ana Ekrana Ekle</div>}
+      {ios && <div className="ios-hint">{t("ui.Screens.Title.7")}</div>}
     </div>
   );
 }
@@ -172,17 +174,17 @@ export function NameInput({ onDone }: { onDone: (n: string) => void }) {
   return (
     <div className="screen name">
       <div className="paper name-paper">
-        <label>Adın</label>
+        <label>{t("ui.Screens.NameInput.1")}</label>
         <input
           autoFocus
           maxLength={16}
           value={v}
-          placeholder="Adını yaz"
+          placeholder={t("ui.Screens.NameInput.2")}
           onChange={(e) => setV(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
         />
       </div>
-      <button className="big-btn" disabled={!ok} onClick={submit}>Devam</button>
+      <button className="big-btn" disabled={!ok} onClick={submit}>{t("ui.Screens.NameInput.3")}</button>
     </div>
   );
 }
@@ -194,11 +196,11 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
   return (
     <div className="screen pick">
       <div className="pick-title">
-        <T text={`Hangisi sensin ${name}?`} />
+        <T text={t("ui.Screens.PickLook.1", { name })} />
       </div>
       <div className="seg">
-        <button className={gen === "e" ? "on" : ""} onClick={() => { setGen("e"); setSel(null); }}>Erkek</button>
-        <button className={gen === "k" ? "on" : ""} onClick={() => { setGen("k"); setSel(null); }}>Kadın</button>
+        <button className={gen === "e" ? "on" : ""} onClick={() => { setGen("e"); setSel(null); }}>{t("ui.Screens.PickLook.2")}</button>
+        <button className={gen === "k" ? "on" : ""} onClick={() => { setGen("k"); setSel(null); }}>{t("ui.Screens.PickLook.3")}</button>
       </div>
       <div className="pick-grid">
         {shown.map(({ l, i }) => (
@@ -208,7 +210,8 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
         ))}
       </div>
       <button className="big-btn" disabled={sel === null} onClick={() => sel !== null && onDone(PLAYER_LOOKS[sel])}>
-        Bu benim
+        
+        {t("ui.Screens.PickLook.4")}
       </button>
     </div>
   );
@@ -216,7 +219,7 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
 
 export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void; cep?: number }) {
   // para şartı seçim anındaki cebe göre
-  const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? `Cebinde ₺${o.needCep.toLocaleString("tr-TR")} yok` : undefined);
+  const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? t("ui.Screens.Scene.1", { p0: o.needCep.toLocaleString("tr-TR") }) : undefined);
   const [i, setI] = useState(0);
   const [beats, setBeats] = useState<Beat[]>(def.beats);
   const [picked, setPicked] = useState<Record<number, boolean>>({});
@@ -242,10 +245,10 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     if (mt) clock = mt[0];
   }
   let talkLook: Look | null = null;
-  if (/gizli numara/i.test(place)) {
+  if (/gizli numara/i.test(srcText(place))) {
     for (let k = i; k >= 0; k--) {
       if (beats[k].who !== "sen" && beats[k].who !== "anlati") { talkLook = lookOf(beats[k].who); break; }
-      if (beats[k].place && !/gizli numara/i.test(beats[k].place!)) break;
+      if (beats[k].place && !/gizli numara/i.test(srcText(beats[k].place!))) break;
     }
     if (b.who !== "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: "gorusme" };
   }
@@ -315,7 +318,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
           </div>
         )}
       </div>
-      <div className="scene-tap">{!waiting && i === 0 ? "Devam etmek için dokun" : ""}</div>
+      <div className="scene-tap">{!waiting && i === 0 ? t("ui.Screens.Scene.2") : ""}</div>
     </div>
   );
 }
@@ -325,28 +328,28 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook,
   const kasa = r.revenue - fines;
   const bad = r.violations.filter((v) => v.risk > 0 || v.money > 0).length;
   const comment =
-    bad === 0 ? "Temiz iş. Baban görse gurur duyardı." : bad <= 2 ? "Fena değil. Ama gözünü dört aç." : `Böyle giderse ${boss} ikimizi de kapı dışarı eder.`;
+    bad === 0 ? t("ui.Screens.Summary.1") : bad <= 2 ? t("ui.Screens.Summary.2") : t("ui.Screens.Summary.3", { boss });
   return (
     <div className="screen summary">
       {notebook && <div className="corner-nb">{notebook}</div>}
       <div className="paper report">
-        <div className="paper-head">{label}, kapanış raporu</div>
+        <div className="paper-head">{label}{t("ui.Screens.Summary.4")}</div>
         <div className="rep-grid">
-          <span>İçeri alınan</span><b>{r.admittedCount} kişi ({r.women} K / {r.men} E)</b>
-          <span>Ciro</span><b>₺{r.revenue.toLocaleString("tr-TR")}</b>
-          <span>Cezalar ve zararlar</span><b className="neg">-₺{fines.toLocaleString("tr-TR")}</b>
-          <span>Gecenin kasası</span><b>₺{kasa.toLocaleString("tr-TR")}</b>
-          <span>Haksız ret</span><b>{r.wrong ? `${r.wrong} kişi, kaçan ₺${r.missed.toLocaleString("tr-TR")}` : "Yok"}</b>
-          <span>Riskli misafir</span><b>{r.risky}, olay çıkan {r.incidents}</b>
-          <span>Ortam dengesi</span><b className={r.balanceBonus > 0 ? "pos" : r.balanceBonus < 0 ? "neg" : ""}>{r.balanceBonus > 0 ? "Dengeli +3" : r.balanceBonus < 0 ? "Erkek ağırlıklı -4" : "Normal"}</b>
-          <span>İtibar değişimi</span><b className={r.repDelta >= 0 ? "pos" : "neg"}>{r.repDelta >= 0 ? "+" : ""}{r.repDelta}</b>
+          <span>{t("ui.Screens.Summary.5")}</span><b>{r.admittedCount}{" "}{t("ui.Screens.Summary.6")}{r.women}{" "}{t("ui.Screens.Summary.7")}{" "}{r.men} E)</b>
+          <span>{t("ui.Screens.Summary.8")}</span><b>{t("ui.Screens.SaveCard.3")}{r.revenue.toLocaleString("tr-TR")}</b>
+          <span>{t("ui.Screens.Summary.9")}</span><b className="neg">{t("ui.Screens.Summary.10")}{fines.toLocaleString("tr-TR")}</b>
+          <span>{t("ui.Screens.Summary.11")}</span><b>{t("ui.Screens.SaveCard.3")}{kasa.toLocaleString("tr-TR")}</b>
+          <span>{t("ui.Screens.Summary.12")}</span><b>{r.wrong ? t("ui.Screens.Summary.13", { wrong: r.wrong, p1: r.missed.toLocaleString("tr-TR") }) : t("ui.Screens.Summary.14")}</b>
+          <span>{t("ui.Screens.Summary.15")}</span><b>{r.risky}{t("ui.Screens.Summary.16")}{" "}{r.incidents}</b>
+          <span>{t("ui.Screens.Summary.17")}</span><b className={r.balanceBonus > 0 ? "pos" : r.balanceBonus < 0 ? "neg" : ""}>{r.balanceBonus > 0 ? t("ui.Screens.Summary.18") : r.balanceBonus < 0 ? t("ui.Screens.Summary.19") : t("ui.Screens.Summary.20")}</b>
+          <span>{t("ui.Screens.Summary.21")}</span><b className={r.repDelta >= 0 ? "pos" : "neg"}>{r.repDelta >= 0 ? "+" : ""}{r.repDelta}</b>
         </div>
         {r.violations.length > 0 && (
           <div className="cites">
             {r.violations.map((v, i) => (
               <div key={i} className="cite">
                 <span>{v.text}{v.who ? ` (${v.who})` : ""}</span>
-                <b>{[v.money ? `-₺${v.money.toLocaleString("tr-TR")}` : "", v.rep ? `-${v.rep} itibar` : ""].filter(Boolean).join(", ")}</b>
+                <b>{[v.money ? t("ui.Screens.Summary.22", { p0: v.money.toLocaleString("tr-TR") }) : "", v.rep ? t("ui.Screens.Summary.23", { rep: v.rep }) : ""].filter(Boolean).join(", ")}</b>
               </div>
             ))}
           </div>
@@ -356,24 +359,24 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook,
             {r.rewards.map((w, i) => (
               <div key={i} className="cite good">
                 <span>{w.text}</span>
-                <b>{w.money ? `+₺${w.money}` : ""}{w.tip ? ` cebine ₺${w.tip}` : ""}</b>
+                <b>{w.money ? t("ui.Screens.Summary.24", { money: w.money }) : ""}{w.tip ? t("ui.Screens.Summary.25", { tip: w.tip }) : ""}</b>
               </div>
             ))}
           </div>
         )}
         <div className="pay">
-          <span>Yevmiye ₺{r.wage.toLocaleString("tr-TR")}, bahşiş ₺{r.tips.toLocaleString("tr-TR")}{r.bribes ? `, rüşvet ₺${r.bribes.toLocaleString("tr-TR")}` : ""}</span>
-          <b>Cebin: ₺{cep.toLocaleString("tr-TR")}</b>
+          <span>{t("ui.Screens.Summary.26")}{r.wage.toLocaleString("tr-TR")}{t("ui.Screens.Summary.27")}{r.tips.toLocaleString("tr-TR")}{r.bribes ? t("ui.Screens.Summary.28", { p0: r.bribes.toLocaleString("tr-TR") }) : ""}</span>
+          <b>{t("ui.Screens.Summary.29")}{cep.toLocaleString("tr-TR")}</b>
         </div>
       </div>
       {mentor && (
         <div className="coach static">
           <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
-          <div className="coach-text"><b>Süleyman Ağabey</b><T text={comment} /></div>
+          <div className="coach-text"><b>{t("ui.Screens.Summary.30")}</b><T text={comment} /></div>
         </div>
       )}
       <Gate kasa={totalKasa} rep={rep} goal={goal} />
-      <button className="big-btn" onClick={onNext}>Devam</button>
+      <button className="big-btn" onClick={onNext}>{t("ui.Screens.NameInput.3")}</button>
     </div>
   );
 }
@@ -386,9 +389,9 @@ export function Gate({ kasa, rep, goal }: { kasa: number; rep: number; goal: Goa
   const rr = Math.max(0, Math.min(100, (rep / goal.goalRep) * 100));
   return (
     <div className="gate">
-      <div className="gate-head">Sonraki mekan: <b>{goal.next}</b> <span>{goal.nextDesc}</span></div>
-      <div className="gate-row"><span>Toplam kasa</span><div className="bar"><i style={{ width: `${k}%` }} /></div><b>₺{kasa.toLocaleString("tr-TR")} / {goal.goalKasa.toLocaleString("tr-TR")}</b></div>
-      <div className="gate-row"><span>İtibar</span><div className="bar"><i style={{ width: `${rr}%` }} /></div><b>{rep} / {goal.goalRep}</b></div>
+      <div className="gate-head">{t("ui.Screens.Gate.1")}{" "}<b>{goal.next}</b> <span>{goal.nextDesc}</span></div>
+      <div className="gate-row"><span>{t("ui.Screens.Gate.2")}</span><div className="bar"><i style={{ width: `${k}%` }} /></div><b>{t("ui.Screens.SaveCard.3")}{kasa.toLocaleString("tr-TR")} / {goal.goalKasa.toLocaleString("tr-TR")}</b></div>
+      <div className="gate-row"><span>{t("ui.Screens.SaveCard.4")}</span><div className="bar"><i style={{ width: `${rr}%` }} /></div><b>{rep} / {goal.goalRep}</b></div>
     </div>
   );
 }
@@ -398,19 +401,19 @@ export function ExtraGate({ kasa, rep, goal, onGo }: { kasa: number; rep: number
   const needR = Math.max(0, goal.goalRep - rep);
   return (
     <div className="screen extra">
-      <div className="title-neon small">Ekstra vardiya</div>
+      <div className="title-neon small">{t("ui.Screens.ExtraGate.1")}</div>
       <div className="paper report">
-        <div className="paper-head">{goal.title}, eksikler</div>
+        <div className="paper-head">{goal.title}{t("ui.Screens.ExtraGate.2")}</div>
         <div className="rep-grid">
-          <span>Kasada eksik</span><b className={needK ? "neg" : "pos"}>{needK ? `₺${needK.toLocaleString("tr-TR")}` : "Tamam"}</b>
-          <span>İtibarda eksik</span><b className={needR ? "neg" : "pos"}>{needR ? `${needR} puan` : "Tamam"}</b>
+          <span>{t("ui.Screens.ExtraGate.3")}</span><b className={needK ? "neg" : "pos"}>{needK ? t("ui.Screens.ExtraGate.4", { p0: needK.toLocaleString("tr-TR") }) : t("ui.Screens.ExtraGate.5")}</b>
+          <span>{t("ui.Screens.ExtraGate.6")}</span><b className={needR ? "neg" : "pos"}>{needR ? `${needR} puan` : t("ui.Screens.ExtraGate.5")}</b>
         </div>
         <p className="end-note">
-          <T text="Hikaye bekliyor ama mekan seni henüz bırakmıyor. Bir gece daha kapıdasın. Hikaye olayı yok, sadece kapı." />
+          <T text={t("ui.Screens.ExtraGate.7")} />
         </p>
       </div>
       <Gate kasa={kasa} rep={rep} goal={goal} />
-      <button className="big-btn" onClick={onGo}>Vardiyaya başla</button>
+      <button className="big-btn" onClick={onGo}>{t("ui.Screens.ExtraGate.8")}</button>
     </div>
   );
 }
@@ -420,19 +423,19 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
   const [after, setAfter] = useState(false);
   useEffect(() => {
     if (shown < FINAL_MESSAGES.length) {
-      const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 1800 : 1500);
-      return () => clearTimeout(t);
+      const tm = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 1800 : 1500);
+      return () => clearTimeout(tm);
     }
-    const t = setTimeout(() => setAfter(true), 1600);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setAfter(true), 1600);
+    return () => clearTimeout(tm);
   }, [shown]);
   return (
     <div className="screen phone-screen">
-      <div className="phone-time">04:12, eve dönüş yolu</div>
+      <div className="phone-time">{t("ui.Screens.Phone.1")}</div>
       <div className="phone">
         <div className="phone-head">
-          <b>Bilinmeyen numara</b>
-          <span>+90 5•• ••• •• ••</span>
+          <b>{t("ui.Screens.Phone.2")}</b>
+          <span>{t("ui.Screens.Phone.3")}</span>
         </div>
         <div className="phone-body">
           {FINAL_MESSAGES.slice(0, shown).map((m, i) => (
@@ -443,14 +446,14 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
       </div>
       {after && (
         <div className="phone-after">
-          <p><T text="Numarayı aradın. Kapalı." /></p>
-          {items.includes("Loca kartviziti") && (
+          <p><T text={t("ui.Screens.Phone.4")} /></p>
+          {items.includes(ITEM.kartvizit) && (
             <div className="card-item">
               <div className="card-front">LOCA</div>
-              <div className="card-back"><T text={`Arkasında el yazısı: "Perşembe, 01:00. Arka kapı."`} /></div>
+              <div className="card-back"><T text={t("ui.Screens.Phone.5")} /></div>
             </div>
           )}
-          <button className="big-btn" onClick={onDone}>Devam</button>
+          <button className="big-btn" onClick={onDone}>{t("ui.Screens.NameInput.3")}</button>
         </div>
       )}
     </div>
@@ -461,30 +464,30 @@ export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep
   const e = ENDINGS[ending ?? ""];
   return (
     <div className={`screen end ${e ? e.kind : ""}`}>
-      <div className="title-neon small">{e ? e.title : "Hikayenin sonu"}</div>
+      <div className="title-neon small">{e ? e.title : t("ui.Screens.End.1")}</div>
       <div className="paper report">
-        <div className="paper-head">Kariyerin</div>
+        <div className="paper-head">{t("ui.Screens.End.2")}</div>
         <div className="rep-grid">
           {stats.map((v) => (
             <Fragment key={v.title}>
-              <span>{v.title}, {v.nights} gece</span><b>₺{v.kasa.toLocaleString("tr-TR")}, {v.rep} itibar</b>
+              <span>{v.title}, {v.nights} gece</span><b>{t("ui.Screens.SaveCard.3")}{v.kasa.toLocaleString("tr-TR")}, {v.rep} itibar</b>
             </Fragment>
           ))}
-          <span>Cebin</span><b>₺{cep.toLocaleString("tr-TR")}</b>
-          {debt > 0 && (<><span>Borcun</span><b className="neg">₺{debt.toLocaleString("tr-TR")}</b></>)}
-          <span>Ağabey'i geri çevirdin</span><b>{profRejected} kez</b>
+          <span>{t("ui.Screens.End.3")}</span><b>{t("ui.Screens.SaveCard.3")}{cep.toLocaleString("tr-TR")}</b>
+          {debt > 0 && (<><span>{t("ui.Screens.End.4")}</span><b className="neg">{t("ui.Screens.SaveCard.3")}{debt.toLocaleString("tr-TR")}</b></>)}
+          <span>{t("ui.Screens.End.5")}</span><b>{profRejected} kez</b>
         </div>
         <p className="end-note">
-          <T text={e ? e.text : "Yılbaşı gecesi geçti. Klinik'in kapısı hâlâ açık."} />
+          <T text={e ? e.text : t("ui.Screens.End.6")} />
         </p>
       </div>
-      <button className="big-btn" onClick={onRestart}>Baştan oyna</button>
+      <button className="big-btn" onClick={onRestart}>{t("ui.Screens.End.7")}</button>
     </div>
   );
 }
 
 
-const SULEYMAN: Lender = { key: "suleyman", name: "Süleyman Ağabey", line: "Dert etme. Babanın hakkı var üstümde. Sonra ödersin." };
+const SULEYMAN: Lender = { key: "suleyman", name: t("ui.Screens.Summary.30"), line: t("ui.Screens.SULEYMAN.1") };
 
 export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void; lender?: Lender }) {
   const total = lines.reduce((x, l) => x + l.amount, 0);
@@ -498,17 +501,17 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
         <div className="paper-head">{title}</div>
         <div className="rep-grid">
           {lines.map((l) => (
-            <Fragment key={l.label}><span>{l.label}</span><b>₺{l.amount.toLocaleString("tr-TR")}</b></Fragment>
+            <Fragment key={l.label}><span>{l.label}</span><b>{t("ui.Screens.SaveCard.3")}{l.amount.toLocaleString("tr-TR")}</b></Fragment>
           ))}
-          <span><b>Toplam</b></span><b className="neg">₺{total.toLocaleString("tr-TR")}</b>
-          <span>Cebindeki</span><b>₺{cep.toLocaleString("tr-TR")}</b>
+          <span><b>{t("ui.Screens.Bills.1")}</b></span><b className="neg">{t("ui.Screens.SaveCard.3")}{total.toLocaleString("tr-TR")}</b>
+          <span>{t("ui.Screens.Bills.2")}</span><b>{t("ui.Screens.SaveCard.3")}{cep.toLocaleString("tr-TR")}</b>
         </div>
         {short > 0 ? (
-          <p className="end-note"><T text={`Cebin yetmiyor. Eksik kalan ₺${short.toLocaleString("tr-TR")} için ${lender.name}'${lender.key === "kerem" ? "den avans istedin" : "i aradın"}.`} /></p>
+          <p className="end-note"><T text={t("ui.Screens.Bills.3", { p0: short.toLocaleString("tr-TR"), name: lender.name, p2: lender.key === "kerem" ? t("ui.Screens.Bills.10") : t("ui.Screens.Bills.11") })} /></p>
         ) : (
-          <p className="end-note"><T text={`Hesap kapandı. Cebinde ₺${left.toLocaleString("tr-TR")} kaldı.`} /></p>
+          <p className="end-note"><T text={t("ui.Screens.Bills.4", { p0: left.toLocaleString("tr-TR") })} /></p>
         )}
-        {debt > 0 && <p className="end-note bill-debt">Borcun: ₺{debt.toLocaleString("tr-TR")}</p>}
+        {debt > 0 && <p className="end-note bill-debt">{t("ui.Screens.Bills.5")}{debt.toLocaleString("tr-TR")}</p>}
       </div>
       {short > 0 && (
         <div className="coach static">
@@ -517,10 +520,11 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
         </div>
       )}
       <div className="bill-btns">
-        <button className="big-btn" onClick={() => onPay(false)}>{short > 0 ? "Borçlanarak öde" : "Öde"}</button>
+        <button className="big-btn" onClick={() => onPay(false)}>{short > 0 ? t("ui.Screens.Bills.6") : t("ui.Screens.Bills.7")}</button>
         {canRepay && (
           <button className="link-btn" onClick={() => onPay(true)}>
-            Borcundan ₺{Math.min(left, debt).toLocaleString("tr-TR")} öde
+            
+            {t("ui.Screens.Bills.8")}{Math.min(left, debt).toLocaleString("tr-TR")}{" "}{t("ui.Screens.Bills.9")}
           </button>
         )}
       </div>
@@ -532,8 +536,8 @@ export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number;
   return (
     <div className="screen bills shop-screen">
       <div className="paper report">
-        <div className="paper-head">Kapı ekipmanı</div>
-        <p className="end-note">Cebinde ₺{cep.toLocaleString("tr-TR")} var. Bir şey almak zorunda değilsin.</p>
+        <div className="paper-head">{t("ui.Screens.Shop.1")}</div>
+        <p className="end-note">{t("ui.Screens.Shop.2")}{cep.toLocaleString("tr-TR")}{" "}{t("ui.Screens.Shop.3")}</p>
       </div>
       <div className="shop">
         {gearFor(venue, flags).map((g) => {
@@ -546,10 +550,11 @@ export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number;
                 <span>{g.desc}</span>
               </div>
               {has ? (
-                <em>Sende</em>
+                <em>{t("ui.Screens.Shop.4")}</em>
               ) : (
                 <button className="seg-btn" disabled={cep < g.price} onClick={() => { sound.sfx("cash"); onBuy(g.id, g.price); }}>
-                  ₺{g.price.toLocaleString("tr-TR")}
+                  
+                  {t("ui.Screens.SaveCard.3")}{g.price.toLocaleString("tr-TR")}
                 </button>
               )}
             </div>
@@ -557,7 +562,7 @@ export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number;
         })}
       </div>
       <div className="bill-btns">
-        <button className="big-btn" onClick={onDone}>Devam</button>
+        <button className="big-btn" onClick={onDone}>{t("ui.Screens.NameInput.3")}</button>
       </div>
     </div>
   );

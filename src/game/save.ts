@@ -39,6 +39,9 @@ export interface SaveData {
 
 export interface Applied { cep: number; gear?: string }
 
+// Gece toplanan eşyalar kayıtta bu kimliklerle tutulur (dil değişse de aynı kalır)
+export const ITEM = { kartvizit: "Loca kartviziti", deniz: "Defne'nin Loca'daki adı: Deniz" } as const;
+
 // Oyunun bütün kalıcı durumu tek nesnede; kayıt bunun aynısıdır
 export type GameState = Omit<SaveData, "v" | "savedAt">;
 

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Night from "./components/Night";
 import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop } from "./components/Screens";
@@ -174,7 +175,7 @@ export default function App() {
   };
   const fresh = g.clues.length > nbSeen;
   const label = (p: { n: number; extra: number; venue: VenueKey }) =>
-    p.extra ? `${VENUES[p.venue].title}, ekstra vardiya ${p.extra}` : `${VENUES[p.venue].title}, ${p.n}. gece`;
+    p.extra ? t("ui.App.App.1", { title: VENUES[p.venue].title, extra: p.extra }) : t("ui.App.App.2", { title: VENUES[p.venue].title, n1: p.n });
 
   return (
     <div className="frame" onPointerDown={() => sound.unlock()}>

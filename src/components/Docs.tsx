@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import Avatar from "./Avatar";
 import type { BlackEntry, Person } from "../game/types";
 
@@ -5,31 +6,31 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
   if (!p.card)
     return (
       <div className="paper nocard">
-        <div className="nocard-x">KİMLİK YOK</div>
-        <div className="nocard-t">"{p.name.split(" ")[0]}" kimlik gösteremiyor.</div>
+        <div className="nocard-x">{t("ui.Docs.IdCardView.1")}</div>
+        <div className="nocard-t">"{p.name.split(" ")[0]}{t("ui.Docs.IdCardView.2")}</div>
       </div>
     );
   const c = p.card;
   return (
     <div className={`idcard ${uv ? "uv" : ""}`}>
       <div className="idcard-top">
-        <span>TÜRKİYE CUMHURİYETİ</span>
-        <span className="idcard-sub">KİMLİK KARTI</span>
+        <span>{t("ui.Docs.IdCardView.3")}</span>
+        <span className="idcard-sub">{t("ui.Docs.IdCardView.4")}</span>
       </div>
       <div className="idcard-body">
         <div className="idcard-photo">
           <Avatar look={c.photo} />
         </div>
         <dl>
-          <dt>Adı Soyadı</dt>
+          <dt>{t("ui.Docs.IdCardView.5")}</dt>
           <dd>{c.name}</dd>
-          <dt>Doğum Tarihi</dt>
+          <dt>{t("ui.Docs.IdCardView.6")}</dt>
           <dd className="big">{c.birth}</dd>
-          <dt>Kimlik No</dt>
+          <dt>{t("ui.Docs.IdCardView.7")}</dt>
           <dd>{c.idNo}</dd>
         </dl>
       </div>
-      {uv && <div className={`uv-mark ${p.forged ? "bad" : ""}`}>{p.forged ? "HOLOGRAM YOK" : "✦ T.C. ✦ T.C. ✦"}</div>}
+      {uv && <div className={`uv-mark ${p.forged ? "bad" : ""}`}>{p.forged ? t("ui.Docs.IdCardView.8") : t("ui.Docs.IdCardView.9")}</div>}
       <div className="idcard-mrz">&lt;&lt;TUR{c.idNo}&lt;&lt;{c.name.toUpperCase().replace(/ /g, "<")}&lt;&lt;&lt;</div>
     </div>
   );
@@ -38,7 +39,7 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
 export function RulesView({ rules, today }: { rules: string[]; today: string }) {
   return (
     <div className="paper rules">
-      <div className="paper-head">Kapı kuralları</div>
+      <div className="paper-head">{t("ui.Docs.RulesView.1")}</div>
       <ol>
         {rules.map((r) => (
           <li key={r}>{r}</li>
@@ -52,7 +53,7 @@ export function RulesView({ rules, today }: { rules: string[]; today: string }) 
 export function BlacklistView({ list }: { list: BlackEntry[] }) {
   return (
     <div className="paper blacklist">
-      <div className="paper-head red">Kara liste</div>
+      <div className="paper-head red">{t("ui.Docs.BlacklistView.1")}</div>
       <div className="bl-grid">
         {list.map((b) => (
           <div className="bl-item" key={b.name}>
@@ -71,10 +72,10 @@ export function BlacklistView({ list }: { list: BlackEntry[] }) {
 }
 
 export function SearchView({ members, done }: { members: Person[]; done: boolean }) {
-  if (!done) return <div className="paper"><i>Henüz üst araması yapılmadı.</i></div>;
+  if (!done) return <div className="paper"><i>{t("ui.Docs.SearchView.1")}</i></div>;
   return (
     <div className="paper search">
-      <div className="paper-head">ÜST ARAMASI</div>
+      <div className="paper-head">{t("ui.Docs.SearchView.2")}</div>
       {members.map((m) => (
         <div key={m.key} className="search-row">
           <b>{m.name.split(" ")[0]}</b>
@@ -94,13 +95,13 @@ export function SearchView({ members, done }: { members: Person[]; done: boolean
 export function GuestListView({ list, afterOne }: { list: { name: string; count: number }[]; afterOne: boolean }) {
   return (
     <div className="paper rules">
-      <div className="paper-head">Rezervasyon listesi</div>
-      <div className={`list-note ${afterOne ? "on" : ""}`}>{afterOne ? "Saat 01:00'i geçti: sadece listedekiler." : "01:00'e kadar herkes girebilir."}</div>
+      <div className="paper-head">{t("ui.Docs.GuestListView.1")}</div>
+      <div className={`list-note ${afterOne ? "on" : ""}`}>{afterOne ? t("ui.Docs.GuestListView.2") : t("ui.Docs.GuestListView.3")}</div>
       <div className="glist">
         {list.map((g, i) => (
           <div key={i} className="glist-row">
             <span>{g.name}</span>
-            <b>{g.count} kişi</b>
+            <b>{g.count}{" "}{t("ui.Docs.GuestListView.4")}</b>
           </div>
         ))}
       </div>
@@ -111,18 +112,18 @@ export function GuestListView({ list, afterOne }: { list: { name: string; count:
 export function TicketView({ members }: { members: Person[] }) {
   return (
     <div className="paper tickets">
-      <div className="paper-head">Biletler</div>
+      <div className="paper-head">{t("ui.Docs.TicketView.1")}</div>
       {members.map((m) => (
         <div key={m.key} className="ticket-row">
           <span className="search-face"><Avatar look={m.look} face /></span>
           {m.ticket ? (
             <div className="ticket">
-              <span className="ticket-ev">Bortie, canlı konser</span>
+              <span className="ticket-ev">{t("ui.Docs.TicketView.2")}</span>
               <b>{m.ticket.name}</b>
-              <em>No {m.ticket.no}</em>
+              <em>{t("ui.Docs.TicketView.3")}{" "}{m.ticket.no}</em>
             </div>
           ) : (
-            <div className="ticket none">Bileti yok</div>
+            <div className="ticket none">{t("ui.Docs.TicketView.4")}</div>
           )}
         </div>
       ))}
@@ -133,7 +134,7 @@ export function TicketView({ members }: { members: Person[] }) {
 export function MemberView({ members }: { members: Person[] }) {
   return (
     <div className="paper members-doc">
-      <div className="paper-head">Üye kartları</div>
+      <div className="paper-head">{t("ui.Docs.MemberView.1")}</div>
       {members.map((m) => (
         <div key={m.key} className="mcard-row">
           <span className="search-face"><Avatar look={m.look} face /></span>
@@ -141,13 +142,13 @@ export function MemberView({ members }: { members: Person[] }) {
             <div className={`mcard ${m.member.founder ? "founder" : ""}`}>
               <div className="mcard-photo"><Avatar look={m.member.photo} face /></div>
               <div className="mcard-tx">
-                <span className="mcard-brand">KLİNİK{m.member.founder ? ", kurucu üye" : ""}</span>
+                <span className="mcard-brand">{t("ui.Docs.MemberView.2")}{m.member.founder ? t("ui.Docs.MemberView.3") : ""}</span>
                 <b>{m.member.name}</b>
-                <em>Geçerlilik {String(m.member.untilM).padStart(2, "0")}/{m.member.untilY}</em>
+                <em>{t("ui.Docs.MemberView.4")}{" "}{String(m.member.untilM).padStart(2, "0")}/{m.member.untilY}</em>
               </div>
             </div>
           ) : (
-            <div className="ticket none">Üye kartı yok</div>
+            <div className="ticket none">{t("ui.Docs.MemberView.5")}</div>
           )}
         </div>
       ))}

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { NightConfig, Person, Reward, Violation } from "./types";
 
 export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet" | "uye";
@@ -54,62 +55,62 @@ const ODDS: Record<RiskCode, { olay: number; odul: number }> = {
 };
 
 const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
-  kimliksiz: (p) => ({ code: "kimliksiz", text: "Denetim geldi, kimliksiz misafir yakalandı", money: 2000, rep: 3, risk: 1, who: p?.name }),
+  kimliksiz: (p) => ({ code: "kimliksiz", text: t("rules.OLAY.1"), money: 2000, rep: 3, risk: 1, who: p?.name }),
   sahte: (p) => p?.forged
-    ? { code: "sahte", text: `Sahte kimlikle giren biri yakalandı, ${p.age} yaşındaymış`, money: 4000, rep: 6, risk: 1, who: p.name }
-    : { code: "sahte", text: "Başkasının kimliğiyle giren biri yakalandı", money: 2000, rep: 4, risk: 1, who: p?.name },
-  resit: (p) => ({ code: "resit", text: `Denetimde reşit olmayan yakalandı (${p?.age} yaşında). Ceza yazıldı`, money: 4000, rep: 6, risk: 1, who: p?.name }),
-  sarhos: (p) => ({ code: "sarhos", text: "Sarhoş misafir kavga çıkardı, bardaklar kırıldı", money: 1200, rep: 8, risk: 1, who: p?.name }),
-  karaliste: (p) => ({ code: "karaliste", text: "Kara listedeki misafir içeride olay çıkardı", money: 3200, rep: 10, risk: 2, who: p?.name }),
-  bicak: (p) => ({ code: "bicak", text: "İçeride bıçak çekildi, polis geldi", money: 4000, rep: 12, risk: 2, who: p?.name }),
-  kapasite: () => ({ code: "kapasite", text: "İçerisi tıklım tıklım, komşular şikayet etti", money: 1600, rep: 3, risk: 0 }),
-  erkekgrup: () => ({ code: "erkekgrup", text: "Erkek grubu içeride ortamı gerdi, kızlar erken çıktı", money: 0, rep: 5, risk: 0 }),
-  kiyafet: (p) => ({ code: "kiyafet", text: "Selim Bey içerideki kıyafeti gördü, kapıya hesap sordu", money: 0, rep: 4, risk: 0, who: p?.name }),
-  liste: (p) => ({ code: "liste", text: "Listede olmayan grup masası olmayınca olay çıkardı", money: 2400, rep: 4, risk: 1, who: p?.name }),
-  yas: (p) => ({ code: "yas", text: `Konser için yaş sınırı vardı, denetimde ${p?.age} yaşında biri yakalandı`, money: 3200, rep: 4, risk: 1, who: p?.name }),
-  bilet: (p) => ({ code: "bilet", text: "Biletsiz giren biri içeride yakalandı, organizatör kapıya hesap sordu", money: 2000, rep: 3, risk: 0, who: p?.name }),
-  uye: (p) => ({ code: "uye", text: "Üye olmayan biri salonda fark edildi, Leyla Hanım kapıya indi", money: 3200, rep: 4, risk: 0, who: p?.name }),
+    ? { code: "sahte", text: t("rules.OLAY.2", { age: p.age }), money: 4000, rep: 6, risk: 1, who: p.name }
+    : { code: "sahte", text: t("rules.OLAY.3"), money: 2000, rep: 4, risk: 1, who: p?.name },
+  resit: (p) => ({ code: "resit", text: t("rules.OLAY.4", { age: p?.age }), money: 4000, rep: 6, risk: 1, who: p?.name }),
+  sarhos: (p) => ({ code: "sarhos", text: t("rules.OLAY.5"), money: 1200, rep: 8, risk: 1, who: p?.name }),
+  karaliste: (p) => ({ code: "karaliste", text: t("rules.OLAY.6"), money: 3200, rep: 10, risk: 2, who: p?.name }),
+  bicak: (p) => ({ code: "bicak", text: t("rules.OLAY.7"), money: 4000, rep: 12, risk: 2, who: p?.name }),
+  kapasite: () => ({ code: "kapasite", text: t("rules.OLAY.8"), money: 1600, rep: 3, risk: 0 }),
+  erkekgrup: () => ({ code: "erkekgrup", text: t("rules.OLAY.9"), money: 0, rep: 5, risk: 0 }),
+  kiyafet: (p) => ({ code: "kiyafet", text: t("rules.OLAY.10"), money: 0, rep: 4, risk: 0, who: p?.name }),
+  liste: (p) => ({ code: "liste", text: t("rules.OLAY.11"), money: 2400, rep: 4, risk: 1, who: p?.name }),
+  yas: (p) => ({ code: "yas", text: t("rules.OLAY.12", { age: p?.age }), money: 3200, rep: 4, risk: 1, who: p?.name }),
+  bilet: (p) => ({ code: "bilet", text: t("rules.OLAY.13"), money: 2000, rep: 3, risk: 0, who: p?.name }),
+  uye: (p) => ({ code: "uye", text: t("rules.OLAY.14"), money: 3200, rep: 4, risk: 0, who: p?.name }),
 };
 
 const ODUL: Partial<Record<RiskCode, (p?: Person) => Reward>> = {
-  sarhos: (p) => ({ code: "sarhos", text: `${p?.name.split(" ")[0] ?? "Sarhoş misafir"} bütün bara içki ısmarladı`, money: 2400, tip: 0 }),
-  kimliksiz: (p) => ({ code: "kimliksiz", text: `${p?.name.split(" ")[0] ?? "Misafir"} çıkarken eline bahşiş sıkıştırdı`, money: 0, tip: 1200 }),
-  erkekgrup: () => ({ code: "erkekgrup", text: "Erkek grubu yüklü bir hesap ödedi", money: 2800, tip: 0 }),
-  kiyafet: (p) => ({ code: "kiyafet", text: `${p?.name.split(" ")[0] ?? "Misafir"} kıyafetine rağmen masaya şişe açtırdı`, money: 6000, tip: 0 }),
-  liste: (p) => ({ code: "liste", text: `Listede olmayan ${p?.name.split(" ")[0] ?? "misafir"} masaya şişe açtı`, money: 8000, tip: 0 }),
-  bilet: (p) => ({ code: "bilet", text: `${p?.name.split(" ")[0] ?? "Misafir"} içeride bara bol para bıraktı`, money: 4800, tip: 0 }),
+  sarhos: (p) => ({ code: "sarhos", text: t("rules.ODUL.1", { p0: p?.name.split(" ")[0] ?? t("rules.ODUL.7") }), money: 2400, tip: 0 }),
+  kimliksiz: (p) => ({ code: "kimliksiz", text: t("rules.ODUL.2", { p0: p?.name.split(" ")[0] ?? t("rules.ODUL.8") }), money: 0, tip: 1200 }),
+  erkekgrup: () => ({ code: "erkekgrup", text: t("rules.ODUL.3"), money: 2800, tip: 0 }),
+  kiyafet: (p) => ({ code: "kiyafet", text: t("rules.ODUL.4", { p0: p?.name.split(" ")[0] ?? t("rules.ODUL.8") }), money: 6000, tip: 0 }),
+  liste: (p) => ({ code: "liste", text: t("rules.ODUL.5", { p0: p?.name.split(" ")[0] ?? "misafir" }), money: 8000, tip: 0 }),
+  bilet: (p) => ({ code: "bilet", text: t("rules.ODUL.6", { p0: p?.name.split(" ")[0] ?? t("rules.ODUL.8") }), money: 4800, tip: 0 }),
 };
 
 export const RISK_LABEL: Record<RiskCode, string> = {
-  sarhos: "Sarhoş birini",
-  resit: "Reşit olmayan birini",
-  kimliksiz: "Kimliksiz birini",
-  sahte: "Başkasının kimliğiyle gelen birini",
-  karaliste: "Kara listedeki birini",
-  bicak: "Üstünde bıçak olan birini",
-  kapasite: "Kapasitenin üstünde misafir",
-  erkekgrup: "Kızsız bir erkek grubunu",
-  kiyafet: "Kıyafet kuralına uymayan birini",
-  liste: "Listede olmayan birini",
-  yas: "Yaş sınırının altında birini",
-  bilet: "Bileti tutmayan birini",
-  uye: "Üye kartı geçersiz birini",
+  sarhos: t("rules.RISK_LABEL.1"),
+  resit: t("rules.RISK_LABEL.2"),
+  kimliksiz: t("rules.RISK_LABEL.3"),
+  sahte: t("rules.RISK_LABEL.4"),
+  karaliste: t("rules.RISK_LABEL.5"),
+  bicak: t("rules.RISK_LABEL.6"),
+  kapasite: t("rules.RISK_LABEL.7"),
+  erkekgrup: t("rules.RISK_LABEL.8"),
+  kiyafet: t("rules.RISK_LABEL.9"),
+  liste: t("rules.RISK_LABEL.10"),
+  yas: t("rules.RISK_LABEL.11"),
+  bilet: t("rules.RISK_LABEL.12"),
+  uye: t("rules.RISK_LABEL.13"),
 };
 
 export const RISK_ADVICE: Record<RiskCode, string> = {
-  sarhos: "Sarhoş adam her zaman kavga çıkarmaz. Ama çıkardığında faturası bize kesilir.",
-  resit: "Reşit olmayanı içeride yakalarlarsa ceza mekana yazılır. Doğum tarihine iyi bak.",
-  kimliksiz: "Kimliksiz adamı içeri almak kumar. Denetim gelirse cezayı biz öderiz.",
-  sahte: "Kimlikteki fotoğrafla yüzü karşılaştır. Başkasının kimliğiyle gelen çok olur.",
-  karaliste: "Kara listedekiler bir sebepten orada. Kağıda bakmadan kimseyi alma.",
-  bicak: "Şüphelendiğin adamın üstünü aramadan içeri alma. Bir gün biri yaralanır.",
-  kapasite: "İçerisi dolunca kapı kapanır. Fazlası hem şikayet hem ceza demek.",
-  erkekgrup: "Kuralı belli. Kızsız erkek grubu ortamı gerer.",
-  kiyafet: "Burası Loca. Kapüşonlu, tişörtlü adam içeride görünürse Selim Bey kapıya gelir.",
-  liste: "Saat birden sonra liste dışına kapı kapalı. Masası olmayan içeride sorun çıkarır.",
-  yas: "Bu gece sınır 21. Doğum tarihine iyi bak, 18 yetmez.",
-  bilet: "Biletteki isim kimlikteki isimle aynı olmalı. Başkasının biletiyle gelen çok olur.",
-  uye: "Üye kartındaki isim ve fotoğraf kişinin kendisi olmalı. Geçerlilik tarihine de bak, süresi dolan kart geçmez.",
+  sarhos: t("rules.RISK_ADVICE.1"),
+  resit: t("rules.RISK_ADVICE.2"),
+  kimliksiz: t("rules.RISK_ADVICE.3"),
+  sahte: t("rules.RISK_ADVICE.4"),
+  karaliste: t("rules.RISK_ADVICE.5"),
+  bicak: t("rules.RISK_ADVICE.6"),
+  kapasite: t("rules.RISK_ADVICE.7"),
+  erkekgrup: t("rules.RISK_ADVICE.8"),
+  kiyafet: t("rules.RISK_ADVICE.9"),
+  liste: t("rules.RISK_ADVICE.10"),
+  yas: t("rules.RISK_ADVICE.11"),
+  bilet: t("rules.RISK_ADVICE.12"),
+  uye: t("rules.RISK_ADVICE.13"),
 };
 
 export interface RiskEvent {
@@ -202,7 +203,7 @@ export function evaluate(
   counted.forEach((p) => {
     if (p.regular === "profesor") rejectedProfesor = true;
     if (!isValid(p)) return;
-    if (p.regular) notes.push({ code: "muda", text: `Müdavim geri çevrildi: ${p.name}`, money: 0, rep: 3, risk: 0, who: p.name });
+    if (p.regular) notes.push({ code: "muda", text: t("rules.evaluate.1", { name: p.name }), money: 0, rep: 3, risk: 0, who: p.name });
     if (p.look.gender === "e") {
       if (menWrong > 0) {
         menWrong--;
@@ -214,11 +215,11 @@ export function evaluate(
   // haksız ret de konuşulur: her biri itibardan 1 götürür
   repGain -= wrongRejects;
   if (ctx.vip && counted.length) {
-    notes.push({ code: "vip", text: "VIP misafir kapıda geri çevrildi, Selim Bey çok kızdı", money: 0, rep: 8, risk: 0 });
+    notes.push({ code: "vip", text: t("rules.evaluate.2"), money: 0, rep: 8, risk: 0 });
   }
 
   if (searched && party.some((p) => p.regular)) {
-    notes.push({ code: "arama", text: "Müdavimin üstünü aradın, bozuldu", money: 0, rep: 2, risk: 0 });
+    notes.push({ code: "arama", text: t("rules.evaluate.3"), money: 0, rep: 2, risk: 0 });
   }
 
   // Bortie'de patron Kerem Bey
@@ -237,7 +238,7 @@ export function bribeOutcome(
   if (!bribe) return { kept: 0, caught: null, offered: 0 };
   if (!admitted.some((p) => p.key === bribe.key)) return { kept: 0, caught: null, offered: bribe.amount };
   if (rnd() < caughtChance) {
-    return { kept: 0, caught: { code: "rusvet", text: "Rüşvet alırken görüldün, para geri verildi", money: 0, rep: 6, risk: 0 }, offered: bribe.amount };
+    return { kept: 0, caught: { code: "rusvet", text: t("rules.bribeOutcome.1"), money: 0, rep: 6, risk: 0 }, offered: bribe.amount };
   }
   return { kept: bribe.amount, caught: null, offered: bribe.amount };
 }

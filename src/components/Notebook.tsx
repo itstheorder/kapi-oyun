@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import Avatar from "./Avatar";
 import { CAST, familyLook } from "../game/cast";
@@ -20,15 +21,15 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
     <div className={`nb-wrap ${closing ? "closing" : ""}`} onClick={close}>
       <div className="nb" onClick={(e) => e.stopPropagation()}>
         <div className="nb-head">
-          <b>Defter</b>
-          <button className="nb-x" onClick={close} aria-label="Kapat">×</button>
+          <b>{t("ui.Notebook.Notebook.1")}</b>
+          <button className="nb-x" onClick={close} aria-label={t("ui.Notebook.Notebook.2")}>×</button>
         </div>
         <div className="nb-tabs">
-          <button className={tab === "kisi" ? "on" : ""} onClick={() => setTab("kisi")}>Kişiler</button>
-          <button className={tab === "ipucu" ? "on" : ""} onClick={() => setTab("ipucu")}>İpuçları</button>
+          <button className={tab === "kisi" ? "on" : ""} onClick={() => setTab("kisi")}>{t("ui.Notebook.Notebook.3")}</button>
+          <button className={tab === "ipucu" ? "on" : ""} onClick={() => setTab("ipucu")}>{t("ui.Notebook.Notebook.4")}</button>
         </div>
         <div className="nb-body">
-          {list.length === 0 && <div className="nb-empty">Henüz bir şey yazmadın.</div>}
+          {list.length === 0 && <div className="nb-empty">{t("ui.Notebook.Notebook.5")}</div>}
           {list.map((e) => (
             <div key={e.id} className="nb-item">
               {e.look && (
@@ -42,7 +43,7 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
                 {e.extrasOn.map((x) => (
                   <p key={x.id} className="nb-extra">{gtext(x.text, g)}</p>
                 ))}
-                {e.id === "kisi_suleyman" && debt > 0 && <p className="nb-extra debt">Ona ₺{debt.toLocaleString("tr-TR")} borcun var.</p>}
+                {e.id === "kisi_suleyman" && debt > 0 && <p className="nb-extra debt">{t("ui.Notebook.Notebook.6")}{debt.toLocaleString("tr-TR")}{" "}{t("ui.Notebook.Notebook.7")}</p>}
               </div>
             </div>
           ))}
@@ -54,7 +55,7 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
 
 export function NotebookButton({ fresh, onClick }: { fresh: boolean; onClick: () => void }) {
   return (
-    <button className={`nb-btn ${fresh ? "fresh" : ""}`} onClick={onClick} aria-label="Defter">
+    <button className={`nb-btn ${fresh ? "fresh" : ""}`} onClick={onClick} aria-label={t("ui.Notebook.Notebook.1")}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
         <rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
         <path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

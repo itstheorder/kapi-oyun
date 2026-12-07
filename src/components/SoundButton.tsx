@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { sound, useSoundSettings } from "../audio";
 
@@ -14,7 +15,7 @@ export default function SoundButton({ className }: { className?: string }) {
   }, [open]);
   return (
     <div className={`snd ${className ?? ""}`} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <button className="snd-btn" onClick={() => { sound.unlock(); setOpen((o) => !o); }} aria-label="Ses ayarları">
+      <button className="snd-btn" onClick={() => { sound.unlock(); setOpen((o) => !o); }} aria-label={t("ui.SoundButton.SoundButton.1")}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
           <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
           {off ? (
@@ -28,13 +29,13 @@ export default function SoundButton({ className }: { className?: string }) {
       {(
         <div className={`snd-menu ${open ? "open" : ""}`} aria-hidden={!open}>
           <button className={s.music ? "on" : ""} onClick={() => sound.toggle("music")}>
-            <span>Müzik</span><i />
+            <span>{t("ui.SoundButton.SoundButton.2")}</span><i />
           </button>
           <button className={s.sfx ? "on" : ""} onClick={() => sound.toggle("sfx")}>
-            <span>Efektler</span><i />
+            <span>{t("ui.SoundButton.SoundButton.3")}</span><i />
           </button>
           <button className={s.crowd ? "on" : ""} onClick={() => sound.toggle("crowd")}>
-            <span>Kalabalık</span><i />
+            <span>{t("ui.SoundButton.SoundButton.4")}</span><i />
           </button>
         </div>
       )}

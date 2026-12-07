@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { Gender, IdCard, Look, Person, HairStyle, Outfit, Eyes, Mouth, Facial } from "./types";
 import type { Rng } from "./rng";
 
@@ -65,14 +66,14 @@ export function makeCard(r: Rng, name: string, age: number, photo: Look): IdCard
   const day = r.int(1, 28);
   let idNo = String(r.int(1, 9));
   for (let i = 0; i < 10; i++) idNo += r.int(0, 9);
-  return { name, birth: `${pad(day)}.${pad(birthMonth)}.${birthYear}`, birthYear, birthMonth, idNo, photo };
+  return { name, birth: t("people.makeCard.1", { p0: pad(day), p1: pad(birthMonth), birthYear }), birthYear, birthMonth, idNo, photo };
 }
 
 export function ageFromCard(c: IdCard) {
   return GAME_YEAR - c.birthYear - (c.birthMonth > GAME_MONTH ? 1 : 0);
 }
 
-const POCKET = ["Cüzdan", "Telefon", "Anahtar", "Çakmak", "Sakız", "Kulaklık", "Ruj", "Powerbank", "Sigara", "Toka", "Kartlık"];
+const POCKET = [t("people.POCKET.1"), t("people.POCKET.2"), t("people.POCKET.3"), t("people.POCKET.4"), t("people.POCKET.5"), t("people.POCKET.6"), t("people.POCKET.7"), t("people.POCKET.8"), t("people.POCKET.9"), t("people.POCKET.10"), t("people.POCKET.11")];
 
 export interface PersonOpts {
   gender?: Gender;
@@ -111,7 +112,7 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
       card = makeCard(r, name, age, { ...look, drunk: false, mouth: "duz", eyes: look.eyes === "uykulu" ? "normal" : look.eyes });
     }
   }
-  const items = [r.pick(POCKET), r.pick(POCKET), "Telefon"].filter((v, i, a) => a.indexOf(v) === i);
+  const items = [r.pick(POCKET), r.pick(POCKET), t("people.POCKET.2")].filter((v, i, a) => a.indexOf(v) === i);
   if (o.weapon) items.push(o.weapon);
   return {
     key,

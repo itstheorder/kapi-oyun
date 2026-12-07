@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { gearLeft } from "./gear";
 import { VENUES } from "./nights";
 import {
@@ -46,8 +47,8 @@ interface Chapter {
   lender?: (n: number) => Lender | undefined;
 }
 
-const LEYLA: Lender = { key: "leyla", name: "Leyla Hanım", line: "Avans veririm. Faizi yok, ama unutmam." };
-const KEREM: Lender = { key: "kerem", name: "Kerem Bey", line: "Süleyman yok artık, biliyorum. Avans olsun, maaşından keseriz." };
+const LEYLA: Lender = { key: "leyla", name: t("flow.LEYLA.1"), line: t("flow.LEYLA.2") };
+const KEREM: Lender = { key: "kerem", name: t("flow.KEREM.1"), line: t("flow.KEREM.2") };
 
 export const VENUE_ORDER: VenueKey[] = ["arkasoda", "loca", "bortie", "klinik"];
 
@@ -82,14 +83,14 @@ export const CHAPTERS: Record<VenueKey, Chapter> = {
 
 // Haftalık zorunlu giderler: her mekanın 3. ve 6. gecesinden sonra
 export const BILLS: Record<string, { title: string; lines: BillLine[] }> = {
-  "arkasoda-3": { title: "Ev hesabı, 1. hafta", lines: [{ label: "Kira payı", amount: 12_000 }, { label: "Faturalar", amount: 4000 }, { label: "Mutfak", amount: 3600 }, { label: "Yol", amount: 2400 }] },
-  "arkasoda-6": { title: "Ev hesabı, 2. hafta", lines: [{ label: "Kira payı", amount: 12_000 }, { label: "Faturalar", amount: 4000 }, { label: "Mutfak", amount: 3600 }, { label: "Yol", amount: 2400 }, { label: "Defne'nin telefon faturası", amount: 2000 }] },
-  "loca-3": { title: "Ev hesabı, 3. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar", amount: 5600 }, { label: "Mutfak", amount: 4400 }, { label: "Bebek'e taksi", amount: 12_000 }, { label: "Telefon faturası", amount: 2400 }] },
-  "loca-6": { title: "Ev hesabı, 4. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar", amount: 5600 }, { label: "Mutfak", amount: 4400 }, { label: "Bebek'e taksi", amount: 12_000 }, { label: "Telefon faturası", amount: 2400 }, { label: "Kombi tamiri", amount: 14_000 }] },
-  "bortie-3": { title: "Ev hesabı, 5. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar", amount: 6400 }, { label: "Mutfak", amount: 5200 }, { label: "Maslak'a yol", amount: 9600 }, { label: "Annenin ilaçları", amount: 7200 }] },
-  "bortie-6": { title: "Ev hesabı, 6. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar (kış)", amount: 9600 }, { label: "Mutfak", amount: 5200 }, { label: "Maslak'a yol", amount: 9600 }, { label: "Yılbaşı, anneye hediye", amount: 8000 }] },
-  "klinik-3": { title: "Ev hesabı, 7. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar (kış)", amount: 9600 }, { label: "Mutfak", amount: 5600 }, { label: "Nişantaşı'na taksi", amount: 12_800 }, { label: "Annenin ilaçları", amount: 7200 }] },
-  "klinik-6": { title: "Ev hesabı, 8. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 18_000 }, { label: "Faturalar (kış)", amount: 9600 }, { label: "Mutfak", amount: 5600 }, { label: "Nişantaşı'na taksi", amount: 12_800 }, { label: "Yılbaşı sofrası", amount: 6000 }] },
+  "arkasoda-3": { title: t("flow.BILLS.1"), lines: [{ label: t("flow.BILLS.2"), amount: 12_000 }, { label: t("flow.BILLS.3"), amount: 4000 }, { label: t("flow.BILLS.4"), amount: 3600 }, { label: t("flow.BILLS.5"), amount: 2400 }] },
+  "arkasoda-6": { title: t("flow.BILLS.6"), lines: [{ label: t("flow.BILLS.2"), amount: 12_000 }, { label: t("flow.BILLS.3"), amount: 4000 }, { label: t("flow.BILLS.4"), amount: 3600 }, { label: t("flow.BILLS.5"), amount: 2400 }, { label: t("flow.BILLS.7"), amount: 2000 }] },
+  "loca-3": { title: t("flow.BILLS.8"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.3"), amount: 5600 }, { label: t("flow.BILLS.4"), amount: 4400 }, { label: t("flow.BILLS.10"), amount: 12_000 }, { label: t("flow.BILLS.11"), amount: 2400 }] },
+  "loca-6": { title: t("flow.BILLS.12"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.3"), amount: 5600 }, { label: t("flow.BILLS.4"), amount: 4400 }, { label: t("flow.BILLS.10"), amount: 12_000 }, { label: t("flow.BILLS.11"), amount: 2400 }, { label: t("flow.BILLS.13"), amount: 14_000 }] },
+  "bortie-3": { title: t("flow.BILLS.14"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.3"), amount: 6400 }, { label: t("flow.BILLS.4"), amount: 5200 }, { label: t("flow.BILLS.15"), amount: 9600 }, { label: t("flow.BILLS.16"), amount: 7200 }] },
+  "bortie-6": { title: t("flow.BILLS.17"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.18"), amount: 9600 }, { label: t("flow.BILLS.4"), amount: 5200 }, { label: t("flow.BILLS.15"), amount: 9600 }, { label: t("flow.BILLS.19"), amount: 8000 }] },
+  "klinik-3": { title: t("flow.BILLS.20"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.18"), amount: 9600 }, { label: t("flow.BILLS.4"), amount: 5600 }, { label: t("flow.BILLS.21"), amount: 12_800 }, { label: t("flow.BILLS.16"), amount: 7200 }] },
+  "klinik-6": { title: t("flow.BILLS.22"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.18"), amount: 9600 }, { label: t("flow.BILLS.4"), amount: 5600 }, { label: t("flow.BILLS.21"), amount: 12_800 }, { label: t("flow.BILLS.23"), amount: 6000 }] },
 };
 
 export const night = (venue: VenueKey, n: number): Phase => ({ k: "night", venue, n, extra: 0 });
@@ -160,17 +161,17 @@ export function phaseFromCheckpoint(c: Run, cp: Checkpoint): Phase {
 }
 
 export function checkpointLabel(cp: Checkpoint): string {
-  const t = (v: VenueKey) => VENUES[v].title;
+  const vt = (v: VenueKey) => VENUES[v].title;
   switch (cp.at) {
-    case "intro": return "Hikayenin başı";
-    case "night": return cp.extra ? `${t(cp.venue)}, ekstra vardiya ${cp.extra}` : `${t(cp.venue)}, ${cp.n}. gece`;
-    case "after": return cp.extra ? `${t(cp.venue)}, ekstra vardiya sonrası` : `${t(cp.venue)}, ${cp.n}. gecenin sonrası`;
-    case "gate": return `${t(cp.venue)}, ekstra vardiya`;
-    case "locaIntro": return "Loca'ya geçiş";
-    case "bortieIntro": return "Bortie'ye geçiş";
-    case "klinikIntro": return "Klinik'e geçiş";
-    case "final": return "Yılbaşı gecesi, final";
-    case "end": return "Hikayenin sonu";
+    case "intro": return t("flow.checkpointLabel.1");
+    case "night": return cp.extra ? t("flow.checkpointLabel.2", { p0: vt(cp.venue), extra: cp.extra }) : t("flow.checkpointLabel.3", { p0: vt(cp.venue), n1: cp.n });
+    case "after": return cp.extra ? t("flow.checkpointLabel.4", { p0: vt(cp.venue) }) : t("flow.checkpointLabel.5", { p0: vt(cp.venue), n1: cp.n });
+    case "gate": return t("flow.checkpointLabel.6", { p0: vt(cp.venue) });
+    case "locaIntro": return t("flow.checkpointLabel.7");
+    case "bortieIntro": return t("flow.checkpointLabel.8");
+    case "klinikIntro": return t("flow.checkpointLabel.9");
+    case "final": return t("flow.checkpointLabel.10");
+    case "end": return t("flow.checkpointLabel.11");
   }
 }
 

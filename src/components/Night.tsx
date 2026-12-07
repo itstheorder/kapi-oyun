@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+import { ITEM } from "../game/save";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "./Docs";
@@ -37,8 +39,8 @@ interface Props {
 }
 
 function clock(min: number) {
-  const t = (23 * 60 + min) % (24 * 60);
-  const h = Math.floor(t / 60), m = Math.floor(t % 60);
+  const tt = (23 * 60 + min) % (24 * 60);
+  const h = Math.floor(tt / 60), m = Math.floor(tt % 60);
   return `${h < 10 ? "0" : ""}${h}:${m < 10 ? "0" : ""}${m}`;
 }
 
@@ -109,8 +111,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => setIntro(false), 2200);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setIntro(false), 2200);
+    return () => clearTimeout(tm);
   }, []);
 
   const party = waiting ? undefined : cfg.parties[idx];
@@ -134,8 +136,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       onWarned("rusvet");
       setCoach(
         cfg.venue === "loca"
-          ? "Burada da cebine para sıkıştırmaya çalışan olur. Ama Selim'in her köşede kamerası var, dikkat et."
-          : "Bazıları cebine para sıkıştırmaya çalışır. Alırsan para senin. Ama görülürsen hem para gider hem itibar.",
+          ? t("ui.Night.Night.1")
+          : t("ui.Night.Night.2"),
       );
     }
     const learned = warnedRef.current.has("grouphint");
@@ -144,8 +146,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   useEffect(() => {
     if (!hintShow) return;
-    const t = setTimeout(() => setHintShow(false), 4000);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setHintShow(false), 4000);
+    return () => clearTimeout(tm);
   }, [hintShow, idx]);
 
   // mesajlar bitmeden yeni misafir gelmez
@@ -162,8 +164,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     // hikayeyi etkileyen notlar dokunulmadan geçmez
     if ((m.kind === "say" || m.kind === "note") && m.hold) return;
     const ms = m.kind === "say" ? 4200 : 3400;
-    const t = setTimeout(() => setQueue((q) => q.slice(1)), ms);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setQueue((q) => q.slice(1)), ms);
+    return () => clearTimeout(tm);
   }, [queue]);
 
   useEffect(() => {
@@ -176,7 +178,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       if (ratio >= 0.4 && ratio <= 0.6) balanceBonus = 3;
       else if (ratio < 0.3) balanceBonus = -4;
     }
-    const t = setTimeout(() => {
+    const tm = setTimeout(() => {
       onEnd(
         {
           n: cfg.n, revenue: a.revenue, tips: a.tips, wage: cfg.wage, violations: a.violations,
@@ -188,7 +190,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         items,
       );
     }, 1400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(tm);
   }, [done]);
 
   const liveRep = Math.max(0, Math.min(100, rep + acc.current.rep));
@@ -201,7 +203,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (party.mustRead && line < party.lines.length - 1) {
       setDx(0);
       setShake((s) => s + 1);
-      setToast("Önce sözünü bitirsin");
+      setToast(t("ui.Night.decide.1"));
       return;
     }
     const chosen = cfg.features.group ? sel : party.members.map(() => true);
@@ -247,17 +249,17 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (br.kept) {
       a.bribes += br.kept;
       sound.sfx("cash");
-      setToast(`+₺${br.kept.toLocaleString("tr-TR")} cebine`);
+      setToast(t("ui.Night.decide.2", { p0: br.kept.toLocaleString("tr-TR") }));
     }
     if (br.caught) {
       a.bribesCaught++;
       a.rep -= br.caught.rep;
       a.violations.push(br.caught);
-      msgs.push({ kind: "slip", lines: [`${br.caught.text}. İtibar -${br.caught.rep}`] });
+      msgs.push({ kind: "slip", lines: [t("ui.Night.decide.3", { text: br.caught.text, rep: br.caught.rep })] });
     }
 
-    if (out.violations.length) msgs.push({ kind: "slip", lines: out.violations.map((v) => `${v.text}${v.money ? `, -₺${v.money.toLocaleString("tr-TR")}` : ""}`) });
-    if (out.rewards.length) msgs.push({ kind: "reward", lines: out.rewards.map((r) => `${r.text}${r.money ? `, +₺${r.money.toLocaleString("tr-TR")}` : ""}${r.tip ? `, cebine ₺${r.tip.toLocaleString("tr-TR")}` : ""}`) });
+    if (out.violations.length) msgs.push({ kind: "slip", lines: out.violations.map((v) => `${v.text}${v.money ? t("ui.Night.decide.4", { p0: v.money.toLocaleString("tr-TR") }) : ""}`) });
+    if (out.rewards.length) msgs.push({ kind: "reward", lines: out.rewards.map((r) => `${r.text}${r.money ? t("ui.Night.decide.5", { p0: r.money.toLocaleString("tr-TR") }) : ""}${r.tip ? t("ui.Night.decide.6", { p0: r.tip.toLocaleString("tr-TR") }) : ""}`) });
 
     // Süleyman: her risk türünü sadece ilk seferde, ilk 3 gece açıklar
     if (mentorHere && cfg.n <= 3 && !cfg.extra) {
@@ -271,8 +273,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
             ev.outcome === "olay"
               ? RISK_ADVICE[c]
               : ev.outcome === "odul"
-                ? "Bu sefer iyiliğin karşılığını gördün. Ama buna güvenme, her seferinde böyle olmaz."
-                : `${RISK_LABEL[c]} içeri aldın. Bu sefer sorun çıkmadı, ama her seferinde böyle olmaz.`,
+                ? t("ui.Night.decide.7")
+                : t("ui.Night.decide.8", { p0: RISK_LABEL[c] }),
           ),
         );
       }
@@ -284,94 +286,94 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (s?.startsWith("profesor") && out.rejectedProfesor) {
       msgs.push(
         mentorHere
-          ? sule(mentor === "leyla" ? "Kurucu üyeyi kapıda mı çevirdin? Bir daha olmasın." : "Ne yaptın sen? Ağabey'i kapıda çevirmek ne demek! Bir daha olmasın.")
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Anlıyorum kardeşim. Kural kuraldır. Seni bu yüzden sevdim zaten." },
+          ? sule(mentor === "leyla" ? t("ui.Night.decide.9") : t("ui.Night.decide.10"))
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.11") },
       );
     } else if (s === "profesor4" && admitted.length && mentorHere) {
-      msgs.push({ kind: "note", text: "Ağabey içeri girerken Süleyman ceketinin önünü ilikledi." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.12") });
     } else if (s === "kenan" && rejected.length) {
-      msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Seni unutmam. Yüzüne iyi baktım." });
+      msgs.push({ kind: "say", look: CAST.kenan, name: t("ui.Night.decide.13"), text: t("ui.Night.decide.14") });
     } else if (s === "defne_kapi") {
       onFlag("defne_kapi", admitted.length ? "al" : "ret");
       msgs.push(
         admitted.length
-          ? { kind: "note", text: "Defne yanından geçerken eline bir peçete sıkıştırdı: \"Kapanış. Arka sokak.\"" }
-          : { kind: "note", text: "Defne gülümsedi, sanki bunu bekliyormuş gibi. Giderken fısıldadı: \"Kapanış. Arka sokak.\"" },
+          ? { kind: "note", text: t("ui.Night.decide.15") }
+          : { kind: "note", text: t("ui.Night.decide.16") },
       );
     } else if (s === "agabey_k4") {
       const friendIn = admitted.some((m) => m.regular !== "profesor");
       onFlag("k4", friendIn ? "al" : "ret");
       msgs.push(
         friendIn
-          ? { kind: "note", text: "Ağabey'in misafiri doğruca yukarı kata çıktı. Leyla Hanım görmezden geldi." }
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Peki kardeşim. Kural kuraldır. Ama burada kuralı kimin koyduğunu bir gün öğreneceksin." },
+          ? { kind: "note", text: t("ui.Night.decide.17") }
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.18") },
       );
     } else if (s === "orhan_k3") {
-      msgs.push({ kind: "note", text: "Orhan sigarasını yaktı, sokağın iki ucuna baktı. Defne'nin girdiği kapıya bir kez bile bakmadı. Henüz." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.19") });
     } else if (s === "haluk_k2" && admitted.length) {
-      msgs.push({ kind: "note", text: "Haluk bütün gece kapıya yakın bir masada oturdu. Her açılışta kapıya baktı." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.20") });
     } else if (s === "nazli_k6") {
-      msgs.push({ kind: "note", text: "{nazli} yanından geçerken kulağına eğildi: \"Kapanışta seni yukarı çağıracaklar. Çıkmadan önce arka sokağa gel.\"" });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.21") });
     } else if (s === "nazli_kapi") {
       msgs.push(
         admitted.length
-          ? { kind: "note", text: "{nazli} içeri girerken dönüp sana göz kırptı. Bütün gece barın ucunda, tek kadehle oturdu." }
-          : { kind: "say", look: g === "k" ? CAST.mesut : CAST.nazli, name: gtext("{nazli}", g), text: "Peki. Çıkışta yine de bekleyeceğim." },
+          ? { kind: "note", text: t("ui.Night.decide.22") }
+          : { kind: "say", look: g === "k" ? CAST.mesut : CAST.nazli, name: gtext("{nazli}", g), text: t("ui.Night.decide.23") },
       );
     } else if (s === "kenan2" && rejected.length) {
-      msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Şapka da işe yaramadı demek. Görüşürüz." });
+      msgs.push({ kind: "say", look: CAST.kenan, name: t("ui.Night.decide.13"), text: t("ui.Night.decide.24") });
     } else if (s === "ece") {
-      setItems((it) => [...it, "Loca kartviziti"]);
-      setToast("Cebine eklendi: Loca kartviziti");
-      if (rejected.length) msgs.push({ kind: "say", look: CAST.ece, name: "Ece", text: "Peki... Kartviziti kaybetme ama." });
+      setItems((it) => [...it, ITEM.kartvizit]);
+      setToast(t("ui.Night.decide.26"));
+      if (rejected.length) msgs.push({ kind: "say", look: CAST.ece, name: t("ui.Night.decide.27"), text: t("ui.Night.decide.28") });
     } else if (s === "takim") {
       const look = (party.members.find((m) => m.key === party.speaker) ?? party.members[0]).look;
       msgs.push(
         admitted.length
-          ? { kind: "note", text: "Takım elbiseli adam içeride kimseyle konuşmadı. On dakika sonra çıkıp gitti." }
-          : { kind: "say", look, name: "Takım elbiseli adam", text: "Sorun değil. Ben yine gelirim." },
+          ? { kind: "note", text: t("ui.Night.decide.29") }
+          : { kind: "say", look, name: t("ui.Night.decide.30"), text: t("ui.Night.decide.31") },
       );
     } else if (s === "haluk" || s === "haluk2") {
       if (rejected.length) {
-        msgs.push({ kind: "say", look: CAST.selim, name: NAMES.selim, text: "Haluk Bey'i kapıda mı beklettin? Aklını mı kaçırdın sen!" });
-        msgs.push({ kind: "say", look: CAST.haluk, name: NAMES.haluk, text: "Seni hatırlayacağım {cocuk}." });
+        msgs.push({ kind: "say", look: CAST.selim, name: NAMES.selim, text: t("ui.Night.decide.32") });
+        msgs.push({ kind: "say", look: CAST.haluk, name: NAMES.haluk, text: t("ui.Night.decide.33") });
       } else if (s === "haluk") {
-        msgs.push({ kind: "say", look: CAST.orhan, name: NAMES.orhan, text: "Yine karşılaştık. Arkadaşını hâlâ arıyorum." });
+        msgs.push({ kind: "say", look: CAST.orhan, name: NAMES.orhan, text: t("ui.Night.decide.34") });
       }
     } else if (s === "melis") {
-      setItems((it) => [...it, "Defne'nin Loca'daki adı: Deniz"]);
-      setToast("Not alındı: Defne burada Deniz'di");
+      setItems((it) => [...it, ITEM.deniz]);
+      setToast(t("ui.Night.decide.36"));
     } else if (s === "tamer_loca") {
       msgs.push(
         rejected.length
-          ? { kind: "say", look: CAST.tamer, name: "Tamer", text: "Anladım, büyüdün sen. Hayırlı olsun kardeşim." }
-          : { kind: "say", look: CAST.tamer, name: "Tamer", text: "Eyvallah kardeşim. Bir tur atıp çıkacağım, söz." },
+          ? { kind: "say", look: CAST.tamer, name: t("ui.Night.decide.37"), text: t("ui.Night.decide.38") }
+          : { kind: "say", look: CAST.tamer, name: t("ui.Night.decide.37"), text: t("ui.Night.decide.39") },
       );
     } else if (s === "orhan_deniz") {
-      msgs.push({ kind: "note", text: "Orhan'ın ceketinin altında bir silah kabzası gördün. Kimse ona üst araması yapmıyor." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.40") });
     } else if (s === "canta") {
       onFlag("canta", admitted.length ? "al" : "ret");
       msgs.push(
         admitted.length
-          ? { kind: "note", text: "Çantalı adam içeri girerken Süleyman sana bakmadı bile. Çanta bir saat sonra başka birinin elinde çıktı." }
-          : sule("Tamam. Kural kural. Ama bunu unutmayacaklar, bilesin."),
+          ? { kind: "note", text: t("ui.Night.decide.41") }
+          : sule(t("ui.Night.decide.42")),
       );
     } else if (s === "agabey_iyilik") {
       onFlag("iyilik", admitted.some((m) => m.regular !== "profesor") ? "evet" : "hayir");
       msgs.push(
         admitted.some((m) => m.regular !== "profesor")
-          ? { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Sağ ol. Ödeştik sayılmaz ama yaklaştık." }
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Peki. Kural kuraldır. Yine de hatırlayacağım." },
+          ? { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.43") }
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.44") },
       );
     } else if (s === "orhan_kerem") {
-      msgs.push({ kind: "note", text: "Orhan içeri girdi, yarım saat sonra Kerem Bey'in odasından çıktı. Kerem Bey'in yüzü bembeyazdı." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.45") });
     } else if (s === "kerem_b5") {
-      msgs.push({ kind: "note", text: "Kerem Bey bu gece kapıya üç kez çıktı. Her seferinde telefonuna baktı." });
+      msgs.push({ kind: "note", text: t("ui.Night.decide.46") });
     } else if (s === "suleyman_leaves") {
       leave = true;
-      msgs.push(sule(`Benim bir işim çıktı, çıkıyorum. Kapı sende ${name}. Kuralları biliyorsun.`));
+      msgs.push(sule(t("ui.Night.decide.47", { name })));
     }
-    if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(`Bahşiş: ₺${out.tips}`);
+    if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips }));
 
     sound.sfx(admitted.length ? "stamp" : "reject");
     if (admitted.length) sound.door();
@@ -399,8 +401,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(tm);
   }, [toast]);
 
   useEffect(() => {
@@ -496,13 +498,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           </div>
         </div>
         <div className="hud-stats">
-          <div className="stat"><span>Kasa</span><b>₺{(a.revenue - fines).toLocaleString("tr-TR")}</b></div>
-          <div className="stat rep"><span>İtibar</span><div className="bar"><i style={{ width: `${liveRep}%` }} /></div></div>
+          <div className="stat"><span>{t("ui.Night.Night.3")}</span><b>{t("ui.Night.Night.4")}{(a.revenue - fines).toLocaleString("tr-TR")}</b></div>
+          <div className="stat rep"><span>{t("ui.Night.Night.5")}</span><div className="bar"><i style={{ width: `${liveRep}%` }} /></div></div>
           <div className={`stat ${a.inside > cfg.capacity ? "warn" : ""}`}>
-            <span>İçeride</span>
+            <span>{t("ui.Night.Night.6")}</span>
             <b>{a.inside}<small>/{cfg.capacity}</small></b>
           </div>
-          <div className="stat mix"><span>{a.women} kadın</span><span>{a.men} erkek</span></div>
+          <div className="stat mix"><span>{a.women}{" "}{t("ui.Night.Night.7")}</span><span>{a.men} erkek</span></div>
         </div>
       </header>
 
@@ -513,7 +515,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {msg ? (
             msg.kind === "slip" || msg.kind === "reward" ? (
               <div className={`citation ${msg.kind === "reward" ? "good" : ""}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
-                <div className="citation-head">{msg.kind === "reward" ? "Şans" : "Olay"}</div>
+                <div className="citation-head">{msg.kind === "reward" ? t("ui.Night.Night.8") : t("ui.Night.Night.9")}</div>
                 {msg.lines.map((l, i) => (
                   <div key={i} className="citation-line"><T text={l} /></div>
                 ))}
@@ -583,38 +585,38 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               </div>
               {!anim && (
                 <>
-                  <div className="swipe-stamp in" style={{ bottom: bubbleBottom }}>İÇERİ</div>
+                  <div className="swipe-stamp in" style={{ bottom: bubbleBottom }}>{t("ui.Night.Night.10")}</div>
                   <div className="swipe-stamp out" style={{ bottom: bubbleBottom }}>RET</div>
                 </>
               )}
               <div className="rope" />
-              {hintShow && <div className="group-hint">Kişilere dokunarak seç</div>}
+              {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && !anim && (
                 <div className="bribe-note" style={{ "--bb": `${bubbleBottom}px` } as React.CSSProperties}>
-                  <span>uzatıyor</span>
-                  <b>₺{party.bribe.amount.toLocaleString("tr-TR")}</b>
+                  <span>{t("ui.Night.Night.12")}</span>
+                  <b>{t("ui.Night.Night.4")}{party.bribe.amount.toLocaleString("tr-TR")}</b>
                 </div>
               )}
               {tutorial && !intro && (
                 <div className="swipe-tut">
                   <div className="swipe-hand" />
                   <div className="swipe-labels">
-                    <span className="l">← RET</span>
-                    <span className="r">İÇERİ →</span>
+                    <span className="l">{t("ui.Night.Night.13")}</span>
+                    <span className="r">{t("ui.Night.Night.14")}</span>
                   </div>
                 </div>
               )}
             </>
           )}
           {anim === "in" && <div className="hand-stamp">{cfg.stamp}</div>}
-          {done && <div className="closing">Kapılar kapanıyor...</div>}
+          {done && <div className="closing">{t("ui.Night.Night.15")}</div>}
         </div>
 
         {toast && <div className="toast">{toast}</div>}
         {intro && (
           <div className="night-intro">
-            <span>{cfg.extra ? "Ekstra vardiya" : `${cfg.n}. gece`}</span>
+            <span>{cfg.extra ? t("ui.Night.Night.16") : t("ui.Night.Night.17", { n0: cfg.n })}</span>
             <b>{cfg.title}</b>
             {!cfg.extra && <em>{cfg.dateLabel.split(", ")[1]}</em>}
           </div>
@@ -623,13 +625,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
       <section className="docs">
         <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.member, cfg.features.search].filter(Boolean).length}`}>
-          <button className={tab === "kimlik" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kimlik"); }}>Kimlik</button>
-          <button className={tab === "kurallar" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kurallar"); }}>Kurallar</button>
-          {cfg.features.blacklist && <button className={tab === "liste" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("liste"); }}>Kara liste</button>}
-          {cfg.features.list && <button className={tab === "rez" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("rez"); }}>Liste</button>}
-          {cfg.features.member && <button className={tab === "uye" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("uye"); }}>Üye kartı</button>}
-          {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>Bilet</button>}
-          {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>Üst ara</button>}
+          <button className={tab === "kimlik" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kimlik"); }}>{t("ui.Night.Night.18")}</button>
+          <button className={tab === "kurallar" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kurallar"); }}>{t("ui.Night.Night.19")}</button>
+          {cfg.features.blacklist && <button className={tab === "liste" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("liste"); }}>{t("ui.Night.Night.20")}</button>}
+          {cfg.features.list && <button className={tab === "rez" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("rez"); }}>{t("ui.Night.Night.21")}</button>}
+          {cfg.features.member && <button className={tab === "uye" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("uye"); }}>{t("ui.Night.Night.22")}</button>}
+          {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>{t("ui.Night.Night.23")}</button>}
+          {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>{t("ui.Night.Night.24")}</button>}
         </div>
         <div className="doc-body" ref={docRef}>
           {party && tab === "kimlik" && person && (
@@ -649,7 +651,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               )}
             </div>
           )}
-          {!party && tab === "kimlik" && <div className="doc-empty" onClick={() => queue.length && nextMsg()}>Sıradaki misafir bekleniyor...</div>}
+          {!party && tab === "kimlik" && <div className="doc-empty" onClick={() => queue.length && nextMsg()}>{t("ui.Night.Night.25")}</div>}
           {tab === "kurallar" && (
             <RulesView
               rules={cfg.rules}
@@ -668,16 +670,16 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                     {members.map((m) => (
                       <div key={m.key} className={`scan-row ${m.weapon ? "bip" : ""}`}>
                         <span className="search-face"><Avatar look={m.look} face /></span>
-                        <b>{m.weapon ? "BİP BİP" : "Temiz"}</b>
+                        <b>{m.weapon ? t("ui.Night.Night.26") : t("ui.Night.Night.27")}</b>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <button className="search-btn det" onClick={() => { sound.sfx("tap"); setScanned(true); }}>Dedektörle tara</button>
+                  <button className="search-btn det" onClick={() => { sound.sfx("tap"); setScanned(true); }}>{t("ui.Night.Night.28")}</button>
                 )
               )}
               {!searched ? (
-                <button className="search-btn" onClick={() => setSearched(true)}>Üstünü ara</button>
+                <button className="search-btn" onClick={() => setSearched(true)}>{t("ui.Night.Night.29")}</button>
               ) : (
                 members.map((m) => (
                   <div key={m.key} className="search-row">

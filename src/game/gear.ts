@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 // Kapı ekipmanı: haftalık hesaptan sonra cepteki parayla alınır
 import type { VenueKey } from "./types";
 
@@ -12,11 +13,11 @@ export interface GearItem {
 }
 
 export const GEAR: GearItem[] = [
-  { id: "uv", icon: "◐", title: "UV kimlik lambası", desc: "Kimliği mor ışıkta gösterir. Hologramı olmayan sahte kimlikler hemen belli olur.", price: 10_000 },
-  { id: "dedektor", icon: "⌁", title: "El tipi metal dedektör", desc: "Üst aramadan önce tarar. Müdavimin üstünü aramadan bıçak var mı anlarsın.", price: 12_000 },
-  { id: "takim", icon: "▲", title: "Takım elbise", desc: "Kapıda ciddiye alınırsın. Hemen +5 itibar, sonraki mekanlara 60 itibarla başlarsın.", price: 18_000 },
-  { id: "kayit", icon: "●", title: "Ses kayıt cihazı", desc: "Cebe sığar, saatlerce kaydeder. Bir gün birinin ne dediğini kanıtlaman gerekebilir.", price: 24_000, from: ["bortie", "klinik"] },
-  { id: "senet", icon: "■", title: "Senedin taksitleri", desc: "Babanın senedinde birikmiş üç taksit. Ödersen annenin evi icraya gitmez.", price: 120_000, from: ["klinik"], needFlag: "senet_k2" },
+  { id: "uv", icon: "◐", title: t("gear.GEAR.1"), desc: t("gear.GEAR.2"), price: 10_000 },
+  { id: "dedektor", icon: "⌁", title: t("gear.GEAR.3"), desc: t("gear.GEAR.4"), price: 12_000 },
+  { id: "takim", icon: "▲", title: t("gear.GEAR.5"), desc: t("gear.GEAR.6"), price: 18_000 },
+  { id: "kayit", icon: "●", title: t("gear.GEAR.7"), desc: t("gear.GEAR.8"), price: 24_000, from: ["bortie", "klinik"] },
+  { id: "senet", icon: "■", title: t("gear.GEAR.9"), desc: t("gear.GEAR.10"), price: 120_000, from: ["klinik"], needFlag: "senet_k2" },
 ];
 
 export const gearFor = (venue: VenueKey, flags: Record<string, string> = {}) =>

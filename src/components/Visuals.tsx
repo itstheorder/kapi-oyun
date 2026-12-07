@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import Avatar from "./Avatar";
 import VenueArt from "./VenueArt";
 import CallVisual from "./CallVisual";
@@ -13,34 +14,34 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
           <div className="v-polaroid-img">
             <Avatar look={defne} />
           </div>
-          <div className="v-polaroid-cap">Defne, Moda, yaz</div>
+          <div className="v-polaroid-cap">{t("ui.Visuals.SceneVisual.1")}</div>
         </div>
       );
     case "phone":
       return (
         <div className="v-phone">
           <div className="v-phone-head">
-            <b>Defne</b>
-            <span>son görülme: 5 gün önce</span>
+            <b>{t("ui.Visuals.SceneVisual.2")}</b>
+            <span>{t("ui.Visuals.SceneVisual.3")}</span>
           </div>
           <div className="v-phone-body">
-            <div className="v-phone-day">Cuma</div>
-            <div className="v-msg">Arka Soda'dayım. Geç gelirim, annem sorarsa uyuyorum de.<i>23:48</i></div>
-            <div className="v-msg me">Tamam. Dikkat et.<i>23:51</i></div>
-            <div className="v-msg me">Defne? Neredesin?<i>Cmt 11:02</i></div>
-            <div className="v-msg me">Ara beni lütfen.<i>Paz 09:30</i></div>
+            <div className="v-phone-day">{t("ui.Visuals.SceneVisual.4")}</div>
+            <div className="v-msg">{t("ui.Visuals.SceneVisual.5")}<i>23:48</i></div>
+            <div className="v-msg me">{t("ui.Visuals.SceneVisual.6")}<i>23:51</i></div>
+            <div className="v-msg me">{t("ui.Visuals.SceneVisual.7")}<i>{t("ui.Visuals.SceneVisual.8")}</i></div>
+            <div className="v-msg me">{t("ui.Visuals.SceneVisual.9")}<i>{t("ui.Visuals.SceneVisual.10")}</i></div>
           </div>
         </div>
       );
     case "dosya":
       return (
         <div className="v-file">
-          <div className="v-file-tab">KAYIP BAŞVURUSU</div>
+          <div className="v-file-tab">{t("ui.Visuals.SceneVisual.11")}</div>
           <div className="v-file-body">
-            <div>Dosya no: 2026/4471</div>
-            <div>Adı: Defne ({name}'in kardeşi)</div>
-            <div>Yaş: 24</div>
-            <div>Not: Kendi isteğiyle ayrıldığı değerlendirilmektedir.</div>
+            <div>{t("ui.Visuals.SceneVisual.12")}</div>
+            <div>{t("ui.Visuals.SceneVisual.13")}{name}{t("ui.Visuals.SceneVisual.14")}</div>
+            <div>{t("ui.Visuals.SceneVisual.15")}</div>
+            <div>{t("ui.Visuals.SceneVisual.16")}</div>
             <div className="v-file-stamp">BEKLEMEDE</div>
           </div>
         </div>
@@ -60,35 +61,35 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-bar-wrap">
           <VenueArt v="arkasoda" />
-          <div className="v-bar-sign">Moda, Kadıköy</div>
+          <div className="v-bar-sign">{t("ui.Visuals.SceneVisual.17")}</div>
         </div>
       );
     case "sonuc":
       return (
         <div className="v-rows">
-          <div className="v-row good"><b>Doğru misafir</b><span>Kasa ve itibar artar</span></div>
-          <div className="v-row bad"><b>Sarhoş</b><span>Kavga çıkar, itibar düşer</span></div>
-          <div className="v-row bad"><b>Reşit değil</b><span>Polis gelir, ceza yazılır</span></div>
-          <div className="v-row bad"><b>Kimliksiz</b><span>Denetimde ceza</span></div>
+          <div className="v-row good"><b>{t("ui.Visuals.SceneVisual.18")}</b><span>{t("ui.Visuals.SceneVisual.19")}</span></div>
+          <div className="v-row bad"><b>{t("ui.Visuals.SceneVisual.20")}</b><span>{t("ui.Visuals.SceneVisual.21")}</span></div>
+          <div className="v-row bad"><b>{t("ui.Visuals.SceneVisual.22")}</b><span>{t("ui.Visuals.SceneVisual.23")}</span></div>
+          <div className="v-row bad"><b>{t("ui.Visuals.SceneVisual.24")}</b><span>{t("ui.Visuals.SceneVisual.25")}</span></div>
         </div>
       );
     case "hud":
       return (
         <div className="v-hud">
-          <div className="stat"><span>Kasa</span><b>₺0</b></div>
-          <div className="stat"><span>İtibar</span><div className="bar"><i style={{ width: "50%" }} /></div></div>
-          <div className="stat"><span>Risk</span><b>0</b></div>
-          <div className="stat"><span>İçeride</span><b>0/16</b></div>
+          <div className="stat"><span>{t("ui.Visuals.SceneVisual.26")}</span><b>{t("ui.Visuals.SceneVisual.27")}</b></div>
+          <div className="stat"><span>{t("ui.Visuals.SceneVisual.28")}</span><div className="bar"><i style={{ width: "50%" }} /></div></div>
+          <div className="stat"><span>{t("ui.Visuals.SceneVisual.29")}</span><b>0</b></div>
+          <div className="stat"><span>{t("ui.Visuals.SceneVisual.30")}</span><b>0/16</b></div>
         </div>
       );
     case "loca":
       return (
         <div className="v-ladder">
-          <div className="v-step on"><b>Arka Soda</b><span>Moda, küçük bar</span></div>
+          <div className="v-step on"><b>{t("ui.Visuals.SceneVisual.31")}</b><span>{t("ui.Visuals.SceneVisual.32")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
+          <div className="v-step lock"><b>{t("ui.Visuals.SceneVisual.33")}</b><span>{t("ui.Visuals.SceneVisual.34")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>?</b><span>daha büyük mekanlar</span></div>
+          <div className="v-step lock"><b>{t("ui.Visuals.SceneVisual.35")}</b><span>{t("ui.Visuals.SceneVisual.36")}</span></div>
         </div>
       );
     case "takvim":
@@ -97,7 +98,7 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-cal">
           {(v === "takvim" ? ["11", "12", "13"] : v === "takvim3" ? ["15", "16"] : ["17", "18", "19", "20"]).map((d) => (
-            <div key={d} className="v-cal-page"><span>EKİM</span><b>{d}</b></div>
+            <div key={d} className="v-cal-page"><span>{t("ui.Visuals.SceneVisual.37")}</span><b>{d}</b></div>
           ))}
         </div>
       );
@@ -105,17 +106,17 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-bar-wrap">
           <VenueArt v="loca" />
-          <div className="v-bar-sign">Bebek, Cevdet Paşa Cd.</div>
+          <div className="v-bar-sign">{t("ui.Visuals.SceneVisual.38")}</div>
         </div>
       );
     case "ladder2":
       return (
         <div className="v-ladder">
-          <div className="v-step done"><b>Arka Soda</b><span>Moda, küçük bar</span></div>
+          <div className="v-step done"><b>{t("ui.Visuals.SceneVisual.31")}</b><span>{t("ui.Visuals.SceneVisual.32")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step on"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
+          <div className="v-step on"><b>{t("ui.Visuals.SceneVisual.33")}</b><span>{t("ui.Visuals.SceneVisual.34")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>Bortie</b><span>şehrin en büyük kulübü</span></div>
+          <div className="v-step lock"><b>{t("ui.Visuals.SceneVisual.39")}</b><span>{t("ui.Visuals.SceneVisual.40")}</span></div>
         </div>
       );
     case "arkakapi":
@@ -130,24 +131,24 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-zarf">
           <div className="v-zarf-flap" />
-          <div className="v-zarf-cash">₺40.000</div>
+          <div className="v-zarf-cash">{t("ui.Visuals.SceneVisual.41")}</div>
         </div>
       );
     case "bortiedis":
       return (
         <div className="v-bar-wrap">
           <VenueArt v="bortie" />
-          <div className="v-bar-sign">Maslak, eski fabrika</div>
+          <div className="v-bar-sign">{t("ui.Visuals.SceneVisual.42")}</div>
         </div>
       );
     case "ladder3":
       return (
         <div className="v-ladder">
-          <div className="v-step done"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
+          <div className="v-step done"><b>{t("ui.Visuals.SceneVisual.33")}</b><span>{t("ui.Visuals.SceneVisual.34")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step on"><b>Bortie</b><span>Maslak, şehrin en büyüğü</span></div>
+          <div className="v-step on"><b>{t("ui.Visuals.SceneVisual.39")}</b><span>{t("ui.Visuals.SceneVisual.43")}</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>?</b><span>kimsenin adını anmadığı yer</span></div>
+          <div className="v-step lock"><b>{t("ui.Visuals.SceneVisual.35")}</b><span>{t("ui.Visuals.SceneVisual.44")}</span></div>
         </div>
       );
     case "otopark":
@@ -163,19 +164,19 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-phone">
           <div className="v-phone-head">
-            <b>+90 5** *** ** **</b>
-            <span>şimdi</span>
+            <b>{t("ui.Visuals.SceneVisual.45")}</b>
+            <span>{t("ui.Visuals.SceneVisual.46")}</span>
           </div>
           <div className="v-phone-body">
-            <div className="v-phone-day">Bugün</div>
-            <div className="v-msg">Süleyman'a güvenme.<i>05:14</i></div>
+            <div className="v-phone-day">{t("ui.Visuals.SceneVisual.47")}</div>
+            <div className="v-msg">{t("ui.Visuals.SceneVisual.48")}<i>05:14</i></div>
           </div>
         </div>
       );
     case "klinik":
       return (
         <div className="v-match">
-          <div className="v-match-box"><b>KLİNİK</b><span>Nişantaşı, yalnızca üyeler</span></div>
+          <div className="v-match-box"><b>{t("ui.Visuals.SceneVisual.49")}</b><span>{t("ui.Visuals.SceneVisual.50")}</span></div>
         </div>
       );
     case "arama":
@@ -184,13 +185,13 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return <CallVisual talk look={talkLook} time={time} callKey={callKey} />;
     case "mesaj": {
       const q = text?.match(/"([^"]+)"/)?.[1] ?? "";
-      const from = /Defne/.test(text ?? "") ? "Defne" : /Süleyman/.test(text ?? "") ? "Süleyman Ağabey" : "Bilinmeyen numara";
+      const from = /Defne/.test(text ?? "") ? t("ui.Visuals.SceneVisual.2") : /Süleyman/.test(text ?? "") ? t("ui.Visuals.SceneVisual.51") : t("ui.Visuals.SceneVisual.52");
       return (
         <div className="v-lock">
           <div className="v-lock-time">{time ?? "05:30"}</div>
-          <div className="v-lock-date">Perşembe</div>
+          <div className="v-lock-date">{t("ui.Visuals.SceneVisual.53")}</div>
           <div className="v-lock-note">
-            <div className="v-lock-head"><i /> <b>Mesajlar</b><span>şimdi</span></div>
+            <div className="v-lock-head"><i /> <b>{t("ui.Visuals.SceneVisual.54")}</b><span>{t("ui.Visuals.SceneVisual.46")}</span></div>
             <b>{from}</b>
             <p>{q}</p>
           </div>
@@ -200,13 +201,13 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
     case "kurucular":
       return (
         <div className="v-file founders">
-          <div className="v-file-tab">KLİNİK, KURUCU ÜYELER</div>
+          <div className="v-file-tab">{t("ui.Visuals.SceneVisual.55")}</div>
           <div className="v-file-body">
-            <div>1. Selim Gür</div>
-            <div>2. Haluk Bayrak</div>
-            <div className="blur">3. ████████ (yurt dışı)</div>
-            <div className="blur">4. ████████ (yurt dışı)</div>
-            <div className="hit">5. Öner Tüter</div>
+            <div>{t("ui.Visuals.SceneVisual.56")}</div>
+            <div>{t("ui.Visuals.SceneVisual.57")}</div>
+            <div className="blur">{t("ui.Visuals.SceneVisual.58")}</div>
+            <div className="blur">{t("ui.Visuals.SceneVisual.59")}</div>
+            <div className="hit">{t("ui.Visuals.SceneVisual.60")}</div>
           </div>
         </div>
       );
@@ -216,8 +217,8 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
           <div className="v-oner-photo">
             <Avatar look={CAST.profesor} />
           </div>
-          <div className="v-oner-name">ÖNER TÜTER</div>
-          <div className="v-oner-tag">Üye no: K-0001, kurucu</div>
+          <div className="v-oner-name">{t("ui.Visuals.SceneVisual.61")}</div>
+          <div className="v-oner-tag">{t("ui.Visuals.SceneVisual.62")}</div>
         </div>
       );
     case "sokak":
@@ -244,7 +245,7 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
         <div className="v-scene v-cab">
           <div className="v-cab-lights" />
           <div className="v-cab-window" />
-          <div className="v-cab-sign">TAKSİ</div>
+          <div className="v-cab-sign">{t("ui.Visuals.SceneVisual.63")}</div>
           <div className="v-cab-seat" />
         </div>
       );
@@ -268,14 +269,14 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-bar-wrap">
           <VenueArt v="klinik" />
-          <div className="v-bar-sign">Nişantaşı, tabelasız kapı</div>
+          <div className="v-bar-sign">{t("ui.Visuals.SceneVisual.64")}</div>
         </div>
       );
     case "kartvizit":
       return (
         <div className="card-item big">
           <div className="card-front">LOCA</div>
-          <div className="card-back">Bebek</div>
+          <div className="card-back">{t("ui.Visuals.SceneVisual.65")}</div>
         </div>
       );
     default:
