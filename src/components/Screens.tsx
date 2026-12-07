@@ -10,6 +10,8 @@ import { gtext } from "../game/gender";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
 import type { Look, NightResult } from "../game/types";
+import type { SaveData } from "../game/save";
+import "./title.css";
 
 export interface Goal { goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }
 
@@ -20,21 +22,102 @@ function iosBrowser() {
   return ios && !standalone;
 }
 
-export function Title({ save, onContinue, onStart }: { save: { name: string; label: string } | null; onContinue: () => void; onStart: () => void }) {
+const TITLE_VENUES: { key: VenueKey; title: string }[] = [
+  { key: "arkasoda", title: "Arka Soda" },
+  { key: "loca", title: "Loca" },
+  { key: "bortie", title: "Bortie" },
+  { key: "klinik", title: "Klinik" },
+];
+
+// kayıttaki yerin mekan sırası; 4 = hikaye bitti
+function venueStep(cp: SaveData["cp"]): number {
+  switch (cp.at) {
+    case "intro": return 0;
+    case "night": case "after": case "gate": return TITLE_VENUES.findIndex((v) => v.key === cp.venue);
+    case "locaIntro": return 1;
+    case "bortieIntro": return 2;
+    case "klinikIntro": case "final": return 3;
+    case "end": return 4;
+  }
+}
+
+function agoText(t: number): string {
+  const min = Math.floor((Date.now() - t) / 60000);
+  if (!t || min < 0) return "";
+  if (min < 2) return "Az önce oynadın";
+  if (min < 60) return `${min} dakika önce oynadın`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} saat önce oynadın`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? "Dün oynadın" : `${d} gün önce oynadın`;
+}
+
+function SaveCard({ data, label }: { data: SaveData; label: string }) {
+  const look = PLAYER_LOOKS[data.look] ?? PLAYER_LOOKS[0];
+  const step = venueStep(data.cp);
+  const done = step >= 4;
+  const e = done ? ENDINGS[data.flags.son ?? ""] : undefined;
+  const ago = agoText(data.savedAt);
+  return (
+    <div className={`save-card ${done ? "done" : ""}`}>
+      <div className="sc-top">
+        <div className="sc-face"><Avatar look={look} face /></div>
+        <div className="sc-who">
+          <b>{data.name}</b>
+          <span>{done && e ? e.title : label}</span>
+          {ago && <small>{ago}</small>}
+        </div>
+      </div>
+      {done ? (
+        <div className={`sc-end ${e?.kind ?? ""}`}>
+          {e && <p>{e.text}</p>}
+          <div className="sc-soon">Serbest mod yakında</div>
+        </div>
+      ) : (
+        <div className="sc-stats">
+          <div className="sc-stat">
+            <span>Cep</span>
+            <b>₺{data.cep.toLocaleString("tr-TR")}</b>
+          </div>
+          <div className="sc-stat grow">
+            <span>İtibar</span>
+            <div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, data.rep))}%` }} /></div>
+          </div>
+        </div>
+      )}
+      <div className="sc-path">
+        {TITLE_VENUES.map((v, i) => (
+          <div key={v.key} className={`sc-venue ${i < step ? "past" : i === step ? "now" : "next"}`}>
+            <i />
+            <span>{i <= step ? v.title : "?"}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Title({ save, onContinue, onStart }: { save: { data: SaveData; label: string } | null; onContinue: () => void; onStart: () => void }) {
   const [sure, setSure] = useState(false);
   const ios = iosBrowser();
+  const done = save?.data.cp.at === "end";
   return (
-    <div className="screen title">
+    <div className={`screen title ${save ? "has-save" : ""}`}>
       <div className="wall" />
       <SoundButton className="corner" />
-      <div className="title-neon">KAPI</div>
+      <div className="title-sign">
+        <div className="title-neon ignite" aria-label="KAPI">
+          <span>K</span><span>A</span><span className="weak">P</span><span>I</span>
+        </div>
+        <div className="title-tag">Burada herkes birini tanır.</div>
+      </div>
       <div className="title-cast">
         <Avatar look={CAST.suleyman} />
       </div>
       {save ? (
         <>
-          <button className="big-btn" onClick={onContinue}>Devam et</button>
-          <div className="save-info">{save.name}, {save.label}</div>
+          <SaveCard data={save.data} label={save.label} />
+          <button className="big-btn" onClick={onContinue}>{done ? "Sonu tekrar gör" : "Devam et"}</button>
           <button className={`link-btn ${sure ? "warn" : ""}`} onClick={() => (sure ? onStart() : setSure(true))}>
             {sure ? "Kayıt yeni oyunda silinecek. Emin misin?" : "Yeni oyun"}
           </button>

@@ -349,7 +349,7 @@ export default function App() {
         <div className={`fader ${leaving ? "out" : ""}`} key={step}>
           {phase.k === "title" && (
             <Title
-              save={saved ? { name: saved.name, label: checkpointLabel(saved) } : null}
+              save={saved ? { data: saved, label: checkpointLabel(saved) } : null}
               onContinue={() => saved && resume(saved)}
               onStart={() => go({ k: "name" })}
             />

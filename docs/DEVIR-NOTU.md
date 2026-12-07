@@ -67,6 +67,7 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 
 ### Kayıt sistemi
 - Kayıt her gecenin ve sahnenin başında yazılır. Gece ortasında çıkan, o gecenin başından devam eder. Başlıkta "Devam et" ve iki adımlı "Yeni oyun".
+- Açılış ekranı (v16, `src/components/title.css`): neon KAPI tabelası titreyerek yanar, P harfi arada söner; altında "Burada herkes birini tanır." Kapıda Süleyman durur. Kayıt varsa kart: oyuncunun yüzü, adı, yeri, son oynama zamanı, cep, itibar, 4 mekanlık şerit (gelinmemiş mekanlar "?" görünür, ad ele verilmez). Oyunu bitirende cep ve itibar yerine ulaşılan son ve "Serbest mod yakında"; buton "Sonu tekrar gör". Ek menü (defter, sonlar) istenmedi.
 - Checkpoint'ler: `intro`, `night`, `after`, `gate`, `locaIntro`, `bortieIntro`, `klinikIntro`, `final`, `end`.
 - Sürüm geçişleri: v2 Loca'yı bitirmiş kayıt Bortie başına, v3 Bortie'yi bitirmiş Klinik başına, v4 `bribeTotal` eklendi, v5 paralar ×4, Klinik 3. gece ve sonrası kayıtlara `senet_k2: "sonra"`, uyarılara `"swipe"` eklendi.
 - Yeni alan eklenirse sürüm artırılır ve `migrate()`'e geçiş yazılır; `save_test.py` güncellenir.

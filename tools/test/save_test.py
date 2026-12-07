@@ -7,7 +7,7 @@ def save(pg): return json.loads(pg.evaluate("localStorage.getItem('kapi-save')")
 def setsave(pg, s): pg.evaluate("s => localStorage.setItem('kapi-save', JSON.stringify(s))", s)
 def reload(pg): pg.reload(); time.sleep(0.9)
 def title_text(pg): return pg.locator(".screen.title").inner_text().replace("\n", " | ")
-def cont(pg): pg.click("text=Devam et"); time.sleep(0.9)
+def cont(pg): pg.click(".screen.title .big-btn"); time.sleep(0.9)  # "Devam et" ya da bitmiş oyunda "Sonu tekrar gör"
 def through_scenes(pg, until):
     for _ in range(160):
         if pg.locator(until).count(): return True
