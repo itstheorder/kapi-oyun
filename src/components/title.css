@@ -85,3 +85,36 @@
   .title-neon.ignite, .title-neon .weak, .title-tag, .sc-venue.now i { animation: none !important; }
 }
 .sc-stat .bar { flex: none; height: 9px; width: 100%; }
+
+/* v16.1: neon bokeh arka plan. Bulanıklık radial-gradient ile, filtre yok; sadece transform ve opacity hareket eder. */
+.bokeh {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, #2e1d3a 0%, transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, #24142c 0%, transparent 70%),
+    #120e17;
+}
+.bokeh::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 40%, rgba(8, 6, 11, .72) 100%);
+}
+.bokeh i {
+  position: absolute; display: block; border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, currentColor 22%, transparent 70%);
+  opacity: .32; mix-blend-mode: screen; will-change: transform, opacity;
+  animation-name: bokehDrift, bokehBreath; animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate;
+}
+.bokeh i.blink { animation-name: bokehDrift, bokehBlink; animation-direction: alternate, normal; }
+@keyframes bokehDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(22px, -30px, 0) scale(1.08); }
+  100% { transform: translate3d(-18px, 16px, 0) scale(.94); }
+}
+@keyframes bokehBreath { from { opacity: .3; } to { opacity: .5; } }
+@keyframes bokehBlink {
+  0%, 82%, 100% { opacity: .44; }
+  85%, 88% { opacity: .04; }
+  86.5% { opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) { .bokeh i { animation: none !important; } }

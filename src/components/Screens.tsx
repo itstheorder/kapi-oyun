@@ -98,13 +98,46 @@ function SaveCard({ data, label }: { data: SaveData; label: string }) {
   );
 }
 
+// açılış ekranı arka planı: bulanık neon ışık lekeleri (bokeh), yavaşça süzülür
+const BOKEH: [number, number, number, string, number, number, boolean?][] = [
+  // sol %, üst %, boyut px, renk, süre sn, gecikme sn, arada söner mi
+  [8, 12, 180, "#ff4f8b", 26, 0],
+  [78, 6, 140, "#f2a23a", 31, -8],
+  [55, 30, 220, "#7b3fe4", 36, -14],
+  [-6, 46, 200, "#c23bd4", 29, -5],
+  [86, 44, 160, "#ff4f8b", 24, -11, true],
+  [30, 62, 120, "#ffd36b", 22, -3],
+  [70, 72, 240, "#f2a23a", 38, -20],
+  [12, 84, 170, "#7b3fe4", 33, -9],
+  [44, 92, 130, "#ff4f8b", 27, -16, true],
+  [92, 90, 110, "#c23bd4", 21, -6],
+  [38, 8, 70, "#ffe3ee", 19, -2, true],
+  [64, 54, 60, "#ffd36b", 17, -12],
+  [20, 36, 56, "#ff8ab3", 20, -7],
+  [84, 24, 48, "#ffd36b", 18, -4],
+];
+
+function Bokeh() {
+  return (
+    <div className="bokeh" aria-hidden>
+      {BOKEH.map(([x, y, size, c, dur, delay, blink], i) => (
+        <i
+          key={i}
+          className={blink ? "blink" : ""}
+          style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, color: c, animationDuration: `${dur}s, ${blink ? 11 + i : dur}s`, animationDelay: `${delay}s, ${delay * 0.7}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Title({ save, onContinue, onStart }: { save: { data: SaveData; label: string } | null; onContinue: () => void; onStart: () => void }) {
   const [sure, setSure] = useState(false);
   const ios = iosBrowser();
   const done = save?.data.cp.at === "end";
   return (
     <div className={`screen title ${save ? "has-save" : ""}`}>
-      <div className="wall" />
+      <Bokeh />
       <SoundButton className="corner" />
       <div className="title-sign">
         <div className="title-neon ignite" aria-label="KAPI">
