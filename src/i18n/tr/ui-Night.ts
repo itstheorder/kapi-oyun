@@ -84,4 +84,6 @@ export default {
   "ui.Night.wait.grumble": "Sıra söylenmeye başladı.",
   "ui.Night.wait.rep": "Sıra çok bekledi. İtibar -1",
   "ui.Night.wait.slip": "Sırayı fazla beklettin",
+  "ui.Night.mark.hint": "Belgede gözüne takılan bir şey olursa üstüne basılı tut. Önemliyse deftere yazarsın.",
+  "ui.Night.mark.found": "Deftere not ettin.",
 } as Record<string, string>;

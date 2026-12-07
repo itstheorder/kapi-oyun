@@ -71,6 +71,14 @@ export interface Person {
   forged?: boolean; // fotoğraf tutan ama doğum tarihi sahte kimlik (UV ile anlaşılır)
   ticket?: { name: string; no: string } | null; // bilet gecelerinde: null = bileti yok
   member?: MemberCard | null; // Klinik: üye kartı; null = kartı yok
+  clueOn?: DocClue; // belgede fark edilirse deftere düşen ipucu
+}
+
+// Belgede basılı tutularak işaretlenen alan. Doğru alan işaretlenirse ipucu deftere yazılır.
+export interface DocClue {
+  field: "name" | "birth" | "ticket" | "member" | "item";
+  clue: string;
+  item?: string; // field "item" ise hangi eşya
 }
 
 export interface Party {
@@ -121,7 +129,7 @@ export interface NightConfig {
   rules: string[];
   features: Features;
   blacklist: BlackEntry[];
-  guestList: { name: string; count: number }[];
+  guestList: { name: string; count: number; clue?: string }[];
   parties: Party[];
   wage: number;
   noMentor?: boolean; // Süleyman kapıda yok

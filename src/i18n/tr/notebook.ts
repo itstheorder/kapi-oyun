@@ -88,4 +88,12 @@ export default {
   "notebook.ENTRIES.86": "Ağabey: \"Bu şehirde her kapının bir anahtarı vardır. Ben anahtarları toplarım.\"",
   "notebook.ENTRIES.87": "Doktor",
   "notebook.ENTRIES.88": "Kulüpler üzerinden kara parayı yöneten adam. Herkes ona Doktor diyor. Yüzünü gören yok.",
+  "notebook.doc.telefon.t": "Üç telefon",
+  "notebook.doc.telefon": "Defne'yi soran takım elbiseli adamın üstünde üç telefon vardı. Sıradan biri bu kadar telefon taşımaz.",
+  "notebook.doc.bayrak.t": "Bayrak Danışmanlık",
+  "notebook.doc.bayrak": "Loca'nın rezervasyon listesinde Orhan'ın masası Bayrak Danışmanlık adına ayrılmış. Haluk'un soyadı Bayrak. Orhan, Haluk'un şirketi adına iş görüyor.",
+  "notebook.doc.aksel.t": "Deniz Aksel",
+  "notebook.doc.aksel": "Bortie'de bir kız Deniz Aksel adına alınmış biletle geldi. \"Arkadaşım aldı\" dedi. Deniz, Defne'nin Loca'daki adıydı.",
+  "notebook.doc.selim.t": "Kurucu üye kartı",
+  "notebook.doc.selim": "Selim Bey Klinik'e kurucu üye kartıyla geldi. Loca'nın müdürü, Klinik'in kurucularından.",
 } as Record<string, string>;

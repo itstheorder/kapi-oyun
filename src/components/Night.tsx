@@ -14,6 +14,8 @@ import SoundButton from "./SoundButton";
 import MessageBar from "./night/MessageBar";
 import Patience from "./night/Patience";
 import DocsPanel, { type Tab } from "./night/DocsPanel";
+import { MarkCtx } from "./Docs";
+import { DOC_CLUES } from "../game/nights";
 import { NotebookButton } from "./Notebook";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
@@ -115,6 +117,19 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const party = waiting ? undefined : cfg.parties[idx];
   const done = idx >= cfg.parties.length;
   const minutesPer = 300 / cfg.parties.length;
+  // belgede işaretlenince deftere düşen ipuçları
+  const hasDocClue = cfg.guestList.some((x) => x.clue) || cfg.parties.some((p) => p.members.some((m) => m.clueOn));
+  const marked = useRef(new Set<string>());
+  const onMark = (clue?: string) => {
+    sound.sfx("tap");
+    if (!clue || marked.current.has(clue)) return;
+    marked.current.add(clue);
+    onClue([clue]);
+    const fl = DOC_CLUES[clue];
+    if (fl) onFlag(fl[0], fl[1]);
+    setToast(t("ui.Night.mark.found"));
+  };
+
   // rezervasyon listesinin başladığı an (çoğu gece 01:00)
   const listFrom = cfg.listFrom ?? 120;
   const afterOne = idx * minutesPer >= listFrom;
@@ -139,6 +154,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           ? t("ui.Night.Night.1")
           : t("ui.Night.Night.2"),
       );
+    }
+    else if (mentorHere && hasDocClue && !warnedRef.current.has("isaret")) {
+      warnedRef.current.add("isaret");
+      onWarned("isaret");
+      setCoach(t("ui.Night.mark.hint"));
     }
     const learned = warnedRef.current.has("grouphint");
     setHintShow(!learned && cfg.features.group && p.members.length > 1 && !p.vip);
@@ -519,12 +539,14 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         )}
       </section>
 
+      <MarkCtx.Provider value={onMark}>
       <DocsPanel
         cfg={cfg} party={party} members={members} person={person} gear={gear} docRef={docRef}
         tab={tab} setTab={setTab} idTab={idTab} setIdTab={setIdTab} uv={uv} setUv={setUv}
         searched={searched} setSearched={setSearched} scanned={scanned} setScanned={setScanned}
         afterOne={afterOne} listFrom={listFrom} onEmpty={() => queue.length && nextMsg()}
       />
+      </MarkCtx.Provider>
     </div>
   );
 }

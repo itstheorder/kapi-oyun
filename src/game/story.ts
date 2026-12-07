@@ -253,6 +253,7 @@ export function afterLoca2(name: string, flags: Flags = {}): SceneDef {
     beats: [
       ...door,
       { place: t("story.afterLoca2.7"), who: "sen", text: t("story.afterLoca2.8") },
+      ...(flags.telefon ? ([{ who: "sen", text: t("story.clue.telefon.1") }] as Beat[]) : []),
       { who: "suleyman", text: t("story.afterLoca2.9", { name }) },
     ],
   };
@@ -453,7 +454,7 @@ export function bortieIntro(name: string): SceneDef {
   };
 }
 
-export function afterBortie1(): SceneDef {
+export function afterBortie1(flags: Flags = {}): SceneDef {
   return {
     id: "b1",
     beats: [
@@ -461,6 +462,14 @@ export function afterBortie1(): SceneDef {
       { place: t("story.afterBortie1.3"), who: "nazli", text: t("story.afterBortie1.4") },
       { who: "sen", text: t("story.afterBortie1.5") },
       { who: "nazli", text: t("story.afterBortie1.6") },
+      ...(flags.bayrak
+        ? ([
+            { who: "sen", text: t("story.clue.bayrak.1") },
+            { who: "nazli", text: t("story.clue.bayrak.2") },
+            { who: "sen", text: t("story.clue.bayrak.3") },
+            { who: "nazli", text: t("story.clue.bayrak.4") },
+          ] as Beat[])
+        : []),
     ],
   };
 }
@@ -681,6 +690,12 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
       { who: "defne", text: t("story.afterKlinik3.5") },
       { who: "defne", text: t("story.afterKlinik3.6") },
       { who: "defne", text: t("story.afterKlinik3.7") },
+      ...(flags.aksel
+        ? ([
+            { who: "sen", text: t("story.clue.aksel.1") },
+            { who: "defne", text: t("story.clue.aksel.2") },
+          ] as Beat[])
+        : []),
       {
         who: "anlati",
         text: t("story.afterKlinik3.8"),
@@ -719,6 +734,12 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
         : ([{ place: t("story.afterKlinik4.1"), who: "anlati", text: t("story.afterKlinik4.3") }] as Beat[])),
       { place: t("story.afterKlinik4.4"), who: "anlati", text: t("story.afterKlinik4.5") },
       { place: t("story.afterBortie1.3"), who: "nazli", text: t("story.afterKlinik4.6") },
+      ...(flags.selim
+        ? ([
+            { who: "sen", text: t("story.clue.selim.1") },
+            { who: "nazli", text: t("story.clue.selim.2") },
+          ] as Beat[])
+        : []),
       { who: "nazli", visual: "kurucular", text: t("story.afterKlinik4.7") },
       { who: "nazli", visual: "kurucular", text: t("story.afterKlinik4.8") },
       { who: "anlati", visual: "oner", text: t("story.afterKlinik4.9") },
@@ -812,6 +833,7 @@ export function trustOf(f: Flags, c: FinalCtx) {
   if (f.nazli === "anlat") plus.push(t("story.trustOf.4"));
   if (f.defne_plan === "nazli") plus.push(t("story.trustOf.5"));
   if (f.k4 === "ret") plus.push(t("story.trustOf.6"));
+  if (f.selim) plus.push(t("story.clue.selim.trust"));
   if (f.zarf === "soyle") minus.push(t("story.trustOf.7"));
   if (f.canta === "al") minus.push(t("story.trustOf.8"));
   if (f.iyilik === "evet") minus.push(t("story.trustOf.9"));

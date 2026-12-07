@@ -117,6 +117,11 @@ export const ENTRIES: Entry[] = [
   { id: "ip_kurucular", kind: "ipucu", title: t("notebook.ENTRIES.83"), text: () => t("notebook.ENTRIES.84") },
   { id: "ip_anahtar", kind: "ipucu", title: t("notebook.ENTRIES.85"), text: () => t("notebook.ENTRIES.86") },
   { id: "ip_doktor", kind: "ipucu", title: t("notebook.ENTRIES.87"), text: () => t("notebook.ENTRIES.88") },
+  // belgede fark edilen ipuçları
+  { id: "ip_telefon", kind: "ipucu", title: t("notebook.doc.telefon.t"), text: () => t("notebook.doc.telefon") },
+  { id: "ip_bayrak", kind: "ipucu", title: t("notebook.doc.bayrak.t"), text: () => t("notebook.doc.bayrak") },
+  { id: "ip_aksel", kind: "ipucu", title: t("notebook.doc.aksel.t"), text: () => t("notebook.doc.aksel") },
+  { id: "ip_selim", kind: "ipucu", title: t("notebook.doc.selim.t"), text: () => t("notebook.doc.selim") },
 ];
 
 export const SCENE_CLUES: Record<string, string[]> = {

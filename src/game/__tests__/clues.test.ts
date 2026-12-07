@@ -1,0 +1,52 @@
+import { describe, test, expect } from "vitest";
+import { buildNight, DOC_CLUES } from "../nights";
+import { issuesOf } from "../rules";
+import { ENTRIES } from "../notebook";
+import { trustOf, afterBortie1, afterKlinik3, afterKlinik4, afterLoca2 } from "../story";
+
+const people = (c: ReturnType<typeof buildNight>) => c.parties.flatMap((p) => p.members);
+
+describe("belge ipuçları", () => {
+  test("her ipucu doğru gecede bir kez yer alır", () => {
+    const a5 = buildNight("arkasoda", 5, "Emir");
+    const tel = people(a5).filter((m) => m.clueOn?.clue === "ip_telefon");
+    expect(tel).toHaveLength(1);
+    expect(tel[0].items).toContain(tel[0].clueOn!.item);
+
+    const l4 = buildNight("loca", 4, "Emir");
+    expect(l4.guestList.filter((g) => g.clue === "ip_bayrak")).toHaveLength(1);
+
+    const b2 = buildNight("bortie", 2, "Emir");
+    const girl = people(b2).filter((m) => m.clueOn?.clue === "ip_aksel");
+    expect(girl).toHaveLength(1);
+    expect(girl[0].ticket?.name).toBe("Deniz Aksel");
+    // bileti başkasının: kurala göre reddedilir
+    expect(issuesOf(girl[0], b2).length).toBeGreaterThan(0);
+
+    const k2 = buildNight("klinik", 2, "Emir");
+    const selim = people(k2).filter((m) => m.clueOn?.clue === "ip_selim");
+    expect(selim).toHaveLength(1);
+    expect(selim[0].member?.founder).toBe(true);
+    // geçerli kurucu kartı: içeri alınabilir
+    expect(issuesOf(selim[0], k2).filter((x) => x === "uye")).toHaveLength(0);
+  });
+
+  test("ekstra vardiyada ipucu yok", () => {
+    const x = buildNight("loca", 4, "Emir", 1);
+    expect(x.guestList.some((g) => g.clue)).toBe(false);
+    expect(people(x).some((m) => m.clueOn)).toBe(false);
+  });
+
+  test("her ipucunun defter girdisi var", () => {
+    for (const id of Object.keys(DOC_CLUES)) expect(ENTRIES.some((e) => e.id === id)).toBe(true);
+  });
+
+  test("bayraklar sahnelere ve güvene yansır", () => {
+    expect(afterBortie1({ bayrak: "gordu" }).beats.length).toBeGreaterThan(afterBortie1({}).beats.length);
+    expect(afterKlinik3({ aksel: "gordu" }).beats.length).toBeGreaterThan(afterKlinik3({}).beats.length);
+    expect(afterKlinik4({ selim: "gordu" }).beats.length).toBeGreaterThan(afterKlinik4({}).beats.length);
+    expect(afterLoca2("Emir", { telefon: "gordu" }).beats.length).toBeGreaterThan(afterLoca2("Emir", {}).beats.length);
+    const ctx = { bribeTotal: 0 } as Parameters<typeof trustOf>[1];
+    expect(trustOf({ selim: "gordu" }, ctx).plus.length).toBe(trustOf({}, ctx).plus.length + 1);
+  });
+});

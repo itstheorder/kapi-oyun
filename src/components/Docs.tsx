@@ -1,6 +1,34 @@
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { t } from "../i18n";
 import Avatar from "./Avatar";
-import type { BlackEntry, Person } from "../game/types";
+import type { BlackEntry, DocClue, Person } from "../game/types";
+
+// Belgedeki bir alana basılı tutunca alan daire içine alınır; alan bir ipucuysa deftere yazılır.
+export const MarkCtx = createContext<(clue?: string) => void>(() => {});
+const HOLD_MS = 450;
+
+export function Mark({ clue, children, className = "" }: { clue?: string; children: ReactNode; className?: string }) {
+  const onMark = useContext(MarkCtx);
+  const [hit, setHit] = useState(false);
+  const tm = useRef<number>();
+  const stop = () => window.clearTimeout(tm.current);
+  const down = () => {
+    stop();
+    tm.current = window.setTimeout(() => {
+      setHit(true);
+      onMark(clue);
+      window.setTimeout(() => setHit(false), 1800);
+    }, HOLD_MS);
+  };
+  return (
+    <span className={`mark ${hit ? "hit" : ""} ${className}`} onPointerDown={down} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}>
+      {children}
+    </span>
+  );
+}
+
+const clueOf = (p: Person, field: DocClue["field"], item?: string) =>
+  p.clueOn && p.clueOn.field === field && (field !== "item" || p.clueOn.item === item) ? p.clueOn.clue : undefined;
 
 export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
   if (!p.card)
@@ -23,9 +51,9 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
         </div>
         <dl>
           <dt>{t("ui.Docs.IdCardView.5")}</dt>
-          <dd>{c.name}</dd>
+          <dd><Mark clue={clueOf(p, "name")}>{c.name}</Mark></dd>
           <dt>{t("ui.Docs.IdCardView.6")}</dt>
-          <dd className="big">{c.birth}</dd>
+          <dd className="big"><Mark clue={clueOf(p, "birth")}>{c.birth}</Mark></dd>
           <dt>{t("ui.Docs.IdCardView.7")}</dt>
           <dd>{c.idNo}</dd>
         </dl>
@@ -92,7 +120,7 @@ export function SearchView({ members, done }: { members: Person[]; done: boolean
   );
 }
 
-export function GuestListView({ list, afterOne, midnight = false }: { list: { name: string; count: number }[]; afterOne: boolean; midnight?: boolean }) {
+export function GuestListView({ list, afterOne, midnight = false }: { list: { name: string; count: number; clue?: string }[]; afterOne: boolean; midnight?: boolean }) {
   return (
     <div className="paper rules">
       <div className="paper-head">{t("ui.Docs.GuestListView.1")}</div>
@@ -100,7 +128,7 @@ export function GuestListView({ list, afterOne, midnight = false }: { list: { na
       <div className="glist">
         {list.map((g, i) => (
           <div key={i} className="glist-row">
-            <span>{g.name}</span>
+            <Mark clue={g.clue}>{g.name}</Mark>
             <b>{g.count}{" "}{t("ui.Docs.GuestListView.4")}</b>
           </div>
         ))}
@@ -119,7 +147,7 @@ export function TicketView({ members }: { members: Person[] }) {
           {m.ticket ? (
             <div className="ticket">
               <span className="ticket-ev">{t("ui.Docs.TicketView.2")}</span>
-              <b>{m.ticket.name}</b>
+              <b><Mark clue={clueOf(m, "ticket")}>{m.ticket.name}</Mark></b>
               <em>{t("ui.Docs.TicketView.3")}{" "}{m.ticket.no}</em>
             </div>
           ) : (
@@ -139,14 +167,14 @@ export function MemberView({ members }: { members: Person[] }) {
         <div key={m.key} className="mcard-row">
           <span className="search-face"><Avatar look={m.look} face /></span>
           {m.member ? (
-            <div className={`mcard ${m.member.founder ? "founder" : ""}`}>
+            <Mark clue={clueOf(m, "member")} className="mark-card"><div className={`mcard ${m.member.founder ? "founder" : ""}`}>
               <div className="mcard-photo"><Avatar look={m.member.photo} face /></div>
               <div className="mcard-tx">
                 <span className="mcard-brand">{t("ui.Docs.MemberView.2")}{m.member.founder ? t("ui.Docs.MemberView.3") : ""}</span>
                 <b>{m.member.name}</b>
                 <em>{t("ui.Docs.MemberView.4")}{" "}{String(m.member.untilM).padStart(2, "0")}/{m.member.untilY}</em>
               </div>
-            </div>
+            </div></Mark>
           ) : (
             <div className="ticket none">{t("ui.Docs.MemberView.5")}</div>
           )}

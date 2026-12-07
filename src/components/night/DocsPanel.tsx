@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { t } from "../../i18n";
 import Avatar from "../Avatar";
-import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "../Docs";
+import { Mark, IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "../Docs";
 import { sound } from "../../audio";
 import type { NightConfig, Party, Person } from "../../game/types";
 
@@ -94,7 +94,7 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
                   <div key={m.key} className="search-row">
                     <span className="search-face"><Avatar look={m.look} face /></span>
                     <div className="search-items">
-                      {m.items.map((it) => <span key={it} className="chip">{it}</span>)}
+                      {m.items.map((it) => <Mark key={it} clue={m.clueOn?.field === "item" && m.clueOn.item === it ? m.clueOn.clue : undefined}><span className="chip">{it}</span></Mark>)}
                     </div>
                   </div>
                 ))

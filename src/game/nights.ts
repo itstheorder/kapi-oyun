@@ -760,6 +760,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   // sıra sabrı: oyunun ilk gecesi hariç her gece
   cfg.patience = !(venue === "arkasoda" && n === 1 && !extra);
   if (!extra) addSpecial(cfg);
+  if (!extra) addDocClues(cfg);
   return cfg;
 }
 
@@ -785,4 +786,41 @@ function addSpecial(cfg: NightConfig) {
   cfg.rules = [cfg.special, ...cfg.rules];
   const first = cfg.parties[0];
   if (first) first.coach = first.coach ? `${t("nights.special.coach", { rule: cfg.special })} ${first.coach}` : t("nights.special.coach", { rule: cfg.special });
+}
+
+// Belgede fark edilince deftere düşen ipuçları ve bunların hikayedeki karşılığı (bayrak)
+export const DOC_CLUES: Record<string, [string, string]> = {
+  ip_telefon: ["telefon", "gordu"], // Arka Soda 5: Defne'yi soran adamın üç telefonu
+  ip_bayrak: ["bayrak", "gordu"], // Loca 4: Orhan masayı Haluk'un şirketi adına ayırtmış
+  ip_aksel: ["aksel", "gordu"], // Bortie 2: Deniz Aksel adına bilet
+  ip_selim: ["selim", "gordu"], // Klinik 2: Selim'in kurucu üye kartı
+};
+
+// sıradan, değiştirilebilir bir grup: hikaye, VIP, müdavim, rüşvet ya da öğretici not yok
+const plain = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.bribe && !p.coach && !p.members.some((m) => m.regular);
+
+function addDocClues(cfg: NightConfig) {
+  const key = `${cfg.venue}-${cfg.n}`;
+  if (key === "arkasoda-5") {
+    const suit = cfg.parties.find((p) => p.story === "takim")?.members[0];
+    if (suit) suit.clueOn = { field: "item", clue: "ip_telefon", item: suit.items[2] };
+  } else if (key === "loca-4") {
+    cfg.guestList = [...cfg.guestList, { name: t("nights.clue.bayrak"), count: 2, clue: "ip_bayrak" }].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  } else if (key === "bortie-2") {
+    const r = makeRng(2026);
+    const i = cfg.parties.findIndex((p, k) => k >= 5 && plain(p));
+    if (i < 0) return;
+    const girl = P(r, { gender: "k", age: 23 });
+    girl.ticket = { name: "Deniz Aksel", no: "B48213" };
+    girl.clueOn = { field: "ticket", clue: "ip_aksel" };
+    const p = party([girl], [t("nights.clue.aksel")]);
+    p.lineBy = [girl.key];
+    cfg.parties[i] = p;
+  } else if (key === "klinik-2") {
+    const selim = cfg.parties.flatMap((p) => p.members).find((m) => m.name === "Selim Gür");
+    if (selim) {
+      selim.member = { name: "Selim Gür", photo: selim.card?.photo ?? selim.look, no: "K-0003", untilM: 12, untilY: 2030, founder: true };
+      selim.clueOn = { field: "member", clue: "ip_selim" };
+    }
+  }
 }

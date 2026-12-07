@@ -407,4 +407,6 @@ export default {
   "nights.special.list": "Bu gece: rezervasyon listesi 00:00'da başlıyor.",
   "nights.special.age": "Bu gece: 25 yaş sınırı. Kerem Bey'in özel davetlileri var.",
   "nights.special.coach": "Bugün yeni bir kural var. {rule}",
+  "nights.clue.bayrak": "Orhan Sezer, Bayrak Danışmanlık",
+  "nights.clue.aksel": "Biletim var. Arkadaşım aldı, kendisi gelemedi.",
 } as Record<string, string>;
