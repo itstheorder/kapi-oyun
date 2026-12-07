@@ -126,7 +126,7 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
     onChoice?.(b.choice.id, opt);
     setI(i + 1);
   };
-  const who = b.who === "sen" ? name : b.who === "anlati" ? "" : NAMES[b.who];
+  const who = b.who === "sen" ? name : b.who === "anlati" ? "" : b.name ?? NAMES[b.who];
   return (
     <div className="screen scene" onClick={next}>
       <SoundButton className="corner" />

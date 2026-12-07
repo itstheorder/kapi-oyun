@@ -74,10 +74,10 @@ function closeVenue(c: Run, venue: VenueKey, passed: boolean): Phase {
 
 function phaseAfter(c: Run, venue: VenueKey, n: number, extra: number): Phase {
   const core = coreAfter(c, venue, n, extra);
-  const id = `${venue}-${n}`;
-  if (extra || !BILLS[id]) return core;
-  // hesaptan sonra, alınacak bir şey kaldıysa ekipman dükkanı
-  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear).length && !(venue === "bortie" && n === 6) ? { k: "shop", id, next: core } : core;
+  const id = extra ? `${venue}-x${extra}` : `${venue}-${n}`;
+  // her gecenin sonunda, alınacak bir şey kaldıysa ekipman dükkanı (ev hesabı varsa ondan sonra)
+  const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear).length && !(venue === "bortie" && n === 6 && !extra) ? { k: "shop", id, next: core } : core;
+  if (extra || !BILLS[id]) return shop;
   if (!c.paid.includes(id)) return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: id === "bortie-6" ? KEREM : undefined };
   return shop;
 }

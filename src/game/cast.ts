@@ -34,7 +34,7 @@ export const CAST = {
 };
 export type CastKey = keyof typeof CAST;
 
-// Oyuncunun seçebileceği 4 fenotip: kapıcı kıyafeti siyah ceket
+// Oyuncunun seçebileceği 4 fenotip: kapı görevlisi kıyafeti siyah ceket
 export const PLAYER_LOOKS: Look[] = [
   L({ skin: "#f6d3b3", hair: "kisa", hairColor: "#d9b05a", head: 0, nose: 3, brows: 1, facial: "yok", outfit: "ceket", outfitColor: "#22222b", mouth: "duz" }),
   L({ skin: "#eebf98", hair: "yanayatik", hairColor: "#1d1a1f", head: 2, nose: 1, brows: 0, facial: "kirli", outfit: "ceket", outfitColor: "#22222b", mouth: "duz" }),

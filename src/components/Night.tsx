@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView } from "./Docs";
+import { FRIEND_BOND, ALONE_LINE } from "../game/nights";
 import { T } from "./Text";
 import { CAST } from "../game/cast";
 import { NAMES } from "../game/story";
@@ -195,7 +196,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         admitted = admitted.filter((m) => m !== b);
         rejected = [...rejected, b];
         voluntary.push(b);
-        msgs.push({ kind: "say", look: b.look, name: first(b), text: party.bond.line });
+        // "tek başıma" sadece gruptan bir tek o alınmışsa söylenir; kural aynı
+        const alone = admitted.length === 0;
+        const bl = party.bond.line;
+        const text = FRIEND_BOND.includes(bl) || bl === ALONE_LINE ? (alone ? ALONE_LINE : bl === ALONE_LINE ? FRIEND_BOND[0] : bl) : bl;
+        msgs.push({ kind: "say", look: b.look, name: first(b), text });
       }
     }
 
@@ -259,12 +264,18 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       msgs.push(
         mentorHere
           ? sule("Ne yaptın sen? Ağabey'i kapıda çevirmek ne demek! Bir daha olmasın.")
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Anlıyorum. Kural kuraldır. Seni bu yüzden sevdim zaten." },
+          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: "Anlıyorum kardeşim. Kural kuraldır. Seni bu yüzden sevdim zaten." },
       );
     } else if (s === "profesor4" && admitted.length && mentorHere) {
       msgs.push({ kind: "note", text: "Ağabey içeri girerken Süleyman ceketinin önünü ilikledi." });
     } else if (s === "kenan" && rejected.length) {
-      msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Seni unutmam kapıcı. Yüzüne iyi baktım." });
+      msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Seni unutmam. Yüzüne iyi baktım." });
+    } else if (s === "nazli_kapi") {
+      msgs.push(
+        admitted.length
+          ? { kind: "note", text: "Nazlı içeri girerken dönüp sana göz kırptı. Bütün gece barın ucunda, tek kadehle oturdu." }
+          : { kind: "say", look: CAST.nazli, name: "Nazlı", text: "Peki. Çıkışta yine de bekleyeceğim." },
+      );
     } else if (s === "kenan2" && rejected.length) {
       msgs.push({ kind: "say", look: CAST.kenan, name: "Kenan", text: "Şapka da işe yaramadı demek. Görüşürüz." });
     } else if (s === "ece") {
@@ -272,7 +283,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       setToast("Cebine eklendi: Loca kartviziti");
       if (rejected.length) msgs.push({ kind: "say", look: CAST.ece, name: "Ece", text: "Peki... Kartviziti kaybetme ama." });
     } else if (s === "takim") {
-      const look = party.members[0].look;
+      const look = (party.members.find((m) => m.key === party.speaker) ?? party.members[0]).look;
       msgs.push(
         admitted.length
           ? { kind: "note", text: "Takım elbiseli adam içeride kimseyle konuşmadı. On dakika sonra çıkıp gitti." }
@@ -398,6 +409,10 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const base = [0, 280, 180, 132, 104][count];
   const size = Math.min(base, (stage.h * 0.7) / 1.2, (stage.w - 12) / count);
   const bubbleBottom = size * 1.2 + 10;
+  // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
+  const spk = Math.max(0, members.findIndex((m) => m.key === party?.speaker));
+  const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size : 0;
+  const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
   const person = members[Math.min(idTab, Math.max(0, members.length - 1))];
   const msg = queue[0];
@@ -479,7 +494,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               <div
                 className={`bubble ${party.mustRead && line < party.lines.length - 1 ? "must" : ""} ${shake ? "shake" : ""}`}
                 key={`b${shake}`}
-                style={{ bottom: bubbleBottom }}
+                style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />

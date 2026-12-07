@@ -15,6 +15,7 @@ export interface Beat {
   place?: string;
   visual?: Visual;
   choice?: { id: string; options: ChoiceOption[] };
+  name?: string; // konuşanın bu satırda görünen adı (kimliği henüz bilinmiyorsa)
 }
 
 export type Flags = Record<string, string>;
@@ -269,7 +270,7 @@ export function afterLoca4(): SceneDef {
     id: "l4",
     beats: [
       { place: "Moda, ev, pazar", who: "anne", text: "Tamer uğradı. Seni sordu. Büyük {adam} olmuşsun diyor." },
-      { who: "sen", text: "Kapıcıyım anne, büyük {adam} değil." },
+      { who: "sen", text: "Kapıda duruyorum anne, büyük {adam} değil." },
       { who: "anne", text: "Defne'nin odasını toplamaya kıyamıyorum." },
     ],
   };
@@ -283,7 +284,7 @@ export function afterLoca5(): SceneDef {
     id: "l5",
     beats: [
       { place: "Loca, kapanış", who: "suleyman", text: "Yarın Selim seni izleyecek. Kafanı topla. Başka hiçbir şey düşünme." },
-      { place: "Loca, bar, 04:05", who: "profesor", text: "Yarın büyük gece demek. Sana küçük bir hediyem var." },
+      { place: "Loca, bar, 04:05", who: "profesor", text: "Yarın büyük gece demek kardeşim. Sana küçük bir hediyem var." },
       { who: "profesor", text: "Selim'in kameraları her yeri görmez. Kapının solu, vale köşesi, sigara içilen yer. Oralar kördür." },
       { who: "profesor", text: "Kapıda insanlar cebine bir şey sıkıştırmak ister. Nerede durduğunu bilmek iyidir." },
       {
@@ -353,8 +354,35 @@ export function nazliScene(name: string, flags: Flags = {}): SceneDef {
   return {
     id: "nazli",
     beats: [
-      { place: "Bebek, arka sokak, 04:40", who: "anlati", text: "Vardiya bitti. Arabana yürürken biri ismini söyledi." },
-      { who: "nazli", text: `${name}. Korkma. Ben Komiser Nazlı. Defne'yi tanıyorum.` },
+      { place: "Bebek, arka sokak, 04:40", who: "anlati", text: "Vardiya bitti. Kapıda sana takılan kadın, dediği gibi arka sokakta seni bekliyordu." },
+      { who: "nazli", name: "Nazlı", text: `Söz vermiştim ${name}. Hadi, bir şeyler içelim.` },
+      {
+        who: "anlati",
+        text: "Ne yapacaksın?",
+        choice: {
+          id: "nazli_ilk",
+          options: [
+            {
+              key: "yuru",
+              label: "Sen de ona yürü",
+              beats: [
+                { who: "sen", text: "Bu saatte açık tek yer sahildeki büfe. Gel, ben ısmarlıyorum." },
+                { who: "nazli", name: "Nazlı", text: "Dur. Özür dilerim. Sana böyle yaklaşmamalıydım." },
+                { who: "nazli", text: "Kapıda rol yapmam gerekiyordu, Selim'in kameraları her yerde. Ben Komiser Nazlı. Defne'yi tanıyorum." },
+              ],
+            },
+            {
+              key: "ret",
+              label: "İlgilenmiyorum de",
+              beats: [
+                { who: "sen", text: "Kusura bakma, ilgilenmiyorum. İyi geceler." },
+                { who: "nazli", name: "Nazlı", text: "Kendini bir şey sanma. Seninle içmeye gelmedim." },
+                { who: "nazli", text: "Ben polisim. Komiser Nazlı. Defne'yi tanıyorum." },
+              ],
+            },
+          ],
+        },
+      },
       { who: "nazli", text: "Defne bizim için çalışıyordu. Kulüpler üzerinden aklanan parayı aylarca belgeledi." },
       { who: "nazli", text: "Kaydında her şey var, bir isim hariç. Parayı yöneten adam. Herkes ona Doktor diyor ama yüzünü gören yok." },
       { who: "nazli", text: "Defne o isim bulunana kadar saklanacak. Yerini ben bile bilmiyorum, bilmemem de daha iyi." },
@@ -424,8 +452,8 @@ export function afterBortie1(): SceneDef {
     beats: [
       { place: "Maslak, 05:00", who: "anlati", text: "Tek gecede yüzlerce kimlik, yüzlerce yüz. Defne'ye benzeyen kimse yoktu." },
       { place: "Telefon, gizli numara", who: "nazli", text: "Kerem kulübü ayakta tutmak için borç almış. Kimden aldığını öğren." },
-      { who: "sen", text: "Kapıcıya kimse hesap göstermez." },
-      { who: "nazli", text: "Kapıcıya herkes bir şey söyler. Sen dinle yeter." },
+      { who: "sen", text: "Kapıdakine kimse hesap göstermez." },
+      { who: "nazli", text: "Kapıdakine herkes bir şey söyler. Sen dinle yeter." },
     ],
   };
 }

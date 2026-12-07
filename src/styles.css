@@ -730,3 +730,6 @@ body { line-height: 1.35; }
 .door-top { overflow: visible; }
 .hud .stat.rep .bar { flex: none; width: 100%; min-width: 0; }
 .title-neon.small { font-size: 42px; }
+
+/* balonun ucu konuşan kişiyi gösterir */
+.bubble::after { left: clamp(14px, calc(50% + var(--tail, 0px) - 8px), calc(100% - 30px)); }
