@@ -4,6 +4,7 @@ import { makePerson, makeCard, randomLook, randomName, type PersonOpts } from ".
 import { CAST, familyLook } from "./cast";
 import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard } from "./types";
 import { gtext } from "./gender";
+import { makeChatter, pickMood, backLines, FRIEND_LINES, MOODS, type Chatter } from "./chatter";
 
 export type Flags = Record<string, string>;
 
@@ -53,11 +54,8 @@ const npc = {
 };
 
 // ---------------- rastgele kalabalık ----------------
-const GREET1 = [t("nights.GREET1.1"), t("nights.GREET1.2"), t("nights.GREET1.3"), t("nights.GREET1.4"), t("nights.GREET1.5"), t("nights.GREET1.6"), t("nights.GREET1.7")];
-const GREETN = [t("nights.GREETN.1"), t("nights.GREETN.2"), t("nights.GREETN.3"), t("nights.GREETN.4"), t("nights.GREETN.5")];
-const DRUNK = [t("nights.DRUNK.1"), t("nights.DRUNK.2"), t("nights.DRUNK.3"), t("nights.DRUNK.4")];
-const YOUNG = [t("nights.YOUNG.1"), t("nights.YOUNG.2"), t("nights.YOUNG.3")];
-const NOID = [t("nights.NOID.1"), t("nights.NOID.2"), t("nights.NOID.3")];
+// cümleler mekana göre havuzlardan, tekrar etmeyen sırayla gelir (chatter.ts)
+let CH: Chatter = makeChatter("arkasoda", 0);
 // evli çiftlerde soyadı aynı olur (kimlik de)
 function wed(husband: Person, wife: Person, first?: string): Person {
   const sur = husband.name.split(" ").slice(1).join(" ");
@@ -67,15 +65,12 @@ function wed(husband: Person, wife: Person, first?: string): Person {
   return wife;
 }
 
-const COUPLE_BOND = [t("nights.COUPLE_BOND.1"), t("nights.COUPLE_BOND.2")];
-export const FRIEND_BOND = [t("nights.FRIEND_BOND.1"), t("nights.FRIEND_BOND.2"), t("nights.FRIEND_BOND.3")];
+export const FRIEND_BOND = FRIEND_LINES;
 // sadece grubundan bir tek o içeri alınınca söylenir
 export const ALONE_LINE = t("nights.ALONE_LINE.1");
 const NUM = ["", "bir", "iki", t("nights.NUM.1"), t("nights.NUM.2")];
 
 interface FillOpts { group: boolean; search: boolean; risk: number; formal?: boolean; bribe?: number; forged?: boolean; spendMul?: number }
-
-const BRIBE_LINES = [t("nights.BRIBE_LINES.1"), t("nights.BRIBE_LINES.2"), t("nights.BRIBE_LINES.3"), t("nights.BRIBE_LINES.4")];
 
 function filler(r: Rng, o: FillOpts): Party {
   const x = r.next();
@@ -83,21 +78,30 @@ function filler(r: Rng, o: FillOpts): Party {
   const members: Person[] = [];
   let line = "";
   let lineKey = "";
+  // sorunu belgeden anlaşılan misafir (yaş, kimlik, bıçak) çoğu zaman sıradan konuşur; cümle cevabı ele vermesin
+  const say = (pool: "drunk" | "noid" | "vague") => {
+    if (line) return;
+    if (pool === "vague" && !CH.chance(0.45)) return;
+    line = CH.line(pool);
+    lineKey = members[members.length - 1].key;
+  };
   for (let i = 0; i < size; i++) {
     const gender = size === 2 && i === 1 && r.chance(0.65) ? (members[0].look.gender === "k" ? "e" : "k") : r.chance(0.5) ? "k" : "e";
     if (r.chance(o.risk)) {
       const kinds = ["sarhos", "resit", "kimliksiz", "sahte", ...(o.search ? ["bicak"] : [])];
       const k = r.pick(kinds);
-      if (k === "sarhos") { members.push(P(r, { gender, age: r.int(22, 45), drunk: true })); if (!line) { line = r.pick(DRUNK); lineKey = members[members.length - 1].key; } }
-      else if (k === "resit") { members.push(P(r, { gender, age: r.int(15, 17), look: { young: true } })); if (!line) { line = r.pick(YOUNG); lineKey = members[members.length - 1].key; } }
-      else if (k === "kimliksiz") { members.push(P(r, { gender, age: r.int(20, 35), noId: true })); if (!line) { line = r.pick(NOID); lineKey = members[members.length - 1].key; } }
-      else if (k === "sahte" && o.forged && r.chance(0.5)) { members.push(P(r, { gender, age: r.int(16, 17), forged: true, fakeAge: r.int(19, 22), look: { young: true } })); if (!line) { line = t("nights.YOUNG.3"); lineKey = members[members.length - 1].key; } }
-      else if (k === "sahte") { members.push(P(r, { gender, age: 17, fakeId: true, fakeAge: r.int(21, 25), look: { young: true } })); if (!line) { line = t("nights.YOUNG.3"); lineKey = members[members.length - 1].key; } }
-      else { members.push(P(r, { gender: "e", age: r.int(20, 34), weapon: r.pick([t("nights.filler.1"), t("nights.filler.2"), t("nights.filler.3")]), look: { brows: 2 } })); if (!line) { line = r.pick([t("nights.filler.4"), t("nights.filler.5")]); lineKey = members[members.length - 1].key; } }
+      if (k === "sarhos") { members.push(P(r, { gender, age: r.int(22, 45), drunk: true })); say("drunk"); }
+      else if (k === "resit") { members.push(P(r, { gender, age: r.int(15, 17), look: { young: true } })); say("vague"); }
+      else if (k === "kimliksiz") { members.push(P(r, { gender, age: r.int(20, 35), noId: true })); say("noid"); }
+      else if (k === "sahte" && o.forged && r.chance(0.5)) { members.push(P(r, { gender, age: r.int(16, 17), forged: true, fakeAge: r.int(19, 22), look: { young: true } })); say("vague"); }
+      else if (k === "sahte") { members.push(P(r, { gender, age: 17, fakeId: true, fakeAge: r.int(21, 25), look: { young: true } })); say("vague"); }
+      else { members.push(P(r, { gender: "e", age: r.int(20, 34), weapon: r.pick([t("nights.filler.1"), t("nights.filler.2"), t("nights.filler.3")]), look: { brows: 2 } })); say("vague"); }
     } else {
       members.push(P(r, { gender }));
     }
   }
+  // temiz misafir de arada aynı şüpheli cümleleri kurar
+  if (!line && CH.chance(0.07)) line = CH.line("vague");
   // Loca'da kalabalık çoğunlukla şık giyinir
   if (o.formal) {
     members.forEach((m) => {
@@ -109,14 +113,14 @@ function filler(r: Rng, o: FillOpts): Party {
     });
   }
   if (o.spendMul) members.forEach((m) => (m.spend = Math.round(m.spend * o.spendMul!)));
-  if (!line) line = size === 1 ? r.pick(GREET1) : r.pick(GREETN).replace("{n}", NUM[size]);
+  if (!line) line = size === 1 ? CH.greet1(members[0].vibe) : CH.greetN(NUM[size]);
   let bond: Party["bond"];
   if (o.group && size >= 2 && r.chance(0.35)) {
     const b = members.find((m) => !m.drunk && m.age >= 18 && m.card && !m.fakeId && !m.weapon) ?? members[0];
     const mixedCouple = size === 2 && members[0].look.gender !== members[1].look.gender;
     // evli çift: eşi alınmazsa girmeyen kadın, soyadları aynı olur
     const married = mixedCouple && b.look.gender === "k" && b.age > 27;
-    const txt = married ? t("nights.filler.6") : mixedCouple ? r.pick(COUPLE_BOND) : r.pick(FRIEND_BOND);
+    const txt = married ? CH.line("married") : mixedCouple ? CH.line("couple") : CH.line("friend");
     if (married) wed(members.find((m) => m !== b)!, b);
     bond = { key: b.key, line: txt };
   }
@@ -125,18 +129,23 @@ function filler(r: Rng, o: FillOpts): Party {
   const shady = members.find((m) => !m.card || m.fakeId || m.age < 18 || m.drunk || m.weapon || ((o.formal ?? false) && (m.look.outfit === "kapusonlu" || m.look.outfit === "tisort")));
   if (o.bribe && shady && r.chance(o.bribe)) {
     bribe = { key: shady.key, amount: (o.formal ? r.int(5, 20) : r.int(2, 10)) * 400 };
-    lines.push(r.pick(BRIBE_LINES));
+    // üçte biri parayı ancak geri çevrilince uzatır; toplam teklif sayısı aynı
+    if (CH.chance(1 / 3)) bribe.late = CH.line("bribeLate");
+    else lines.push(CH.line("bribe"));
   }
   const p = party(members, lines, { bond, bribe });
   // sorunlu kişinin cümlesini o söyler, rüşveti de rüşvet veren uzatır
-  p.lineBy = [lineKey || undefined, ...(bribe ? [bribe.key] : [])];
+  p.lineBy = [lineKey || undefined, ...(bribe && !bribe.late ? [bribe.key] : [])];
   return p;
 }
 
 function mix(r: Rng, fixed: [number, Party][], total: number, o: FillOpts): Party[] {
   const out: Party[] = [];
   const at = new Map(fixed);
-  for (let i = 0; i < total; i++) out.push(at.get(i) ?? filler(r, o));
+  for (let i = 0; i < total; i++) {
+    CH.pos = i / total;
+    out.push(at.get(i) ?? filler(r, o));
+  }
   return out;
 }
 
@@ -725,6 +734,12 @@ export const VENUES: Record<VenueKey, { nights: number; goalKasa: number; goalRe
 };
 
 export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, flags: Flags = {}, g: Gender = "e", player?: Look): NightConfig {
+  // kalabalığın cümleleri: ekstra vardiyalar hikaye gecelerinden sonra sayılır
+  const night = extra ? 6 + extra : n;
+  const special = !extra && ["arkasoda-5", "loca-3", "bortie-3"].includes(`${venue}-${n}`);
+  const quiet = !extra && ((venue === "arkasoda" && n === 1) || (venue === "klinik" && n === 6));
+  const mood = special || quiet ? undefined : pickMood(venue, night);
+  CH = makeChatter(venue, night, mood);
   const cfg = extra
     ? buildExtra(venue, extra, name)
     : venue === "loca" ? buildLoca(n, name) : venue === "bortie" ? buildBortie(n, name, flags) : venue === "klinik" ? buildKlinik(n, name, flags, player) : buildArka(n, name, flags);
@@ -743,8 +758,11 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
     );
     cfg.guestList = cfg.guestList.map((gl) => (gl.name === "Nazlı Aral" ? { ...gl, name: "Mesut Aral" } : gl));
   }
+  if (mood) cfg.mood = MOODS[mood].label;
+  if (!quiet) addMoment(cfg, night);
   // hitaplar oyuncunun cinsiyetine göre
   cfg.parties.forEach((p) => {
+    if (p.bribe?.late) p.bribe = { ...p.bribe, late: gtext(p.bribe.late, g) };
     p.lines = p.lines.map((l) => gtext(l, g));
     if (p.bond) p.bond = { ...p.bond, line: gtext(p.bond.line, g) };
     if (p.coach) p.coach = gtext(p.coach, g);
@@ -761,7 +779,66 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   cfg.patience = !(venue === "arkasoda" && n === 1 && !extra);
   if (!extra) addSpecial(cfg);
   if (!extra) addDocClues(cfg);
+  addComeback(cfg, night);
   return cfg;
+}
+
+// sıradan, kalabalıktan bir grup (hikaye, VIP, müdavim, öğretici not, belge ipucu yok)
+const crowdOnly = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.coach && !p.listed && !p.members.some((m) => m.regular || m.clueOn);
+
+// Kapı önü anı: gecelerin yaklaşık yarısında bir kez, oyuna etkisi yok
+function addMoment(cfg: NightConfig, night: number) {
+  const r = makeRng(night * 7349 + cfg.venue.length * 131);
+  if (r.next() >= 0.5) return;
+  const n = cfg.parties.length;
+  const at = r.int(Math.floor(n * 0.25), Math.floor(n * 0.75));
+  const p = cfg.parties[at];
+  if (!p || p.story || p.mustRead) return;
+  cfg.moment = { at, text: CH.line("moment") };
+}
+
+// Geri dönen misafir: yaklaşık üç gecede bir, geri çevrilen biri birkaç misafir sonra düzelmiş ya da düzelmiş gibi gelir.
+// Kurallar aynı: yeni hali yine belgeden kontrol edilir.
+function addComeback(cfg: NightConfig, night: number) {
+  const r = makeRng(night * 5381 + cfg.venue.length * 17);
+  if (r.next() >= 0.35) return;
+  const n = cfg.parties.length;
+  const formal = !!cfg.features.dress;
+  for (let i = 1; i < n - 4; i++) {
+    const p = cfg.parties[i];
+    if (!crowdOnly(p) || p.members.length !== 1 || p.bribe) continue;
+    const m = p.members[0];
+    let back: Person | null = null;
+    let line = "";
+    if (!m.card && !m.fakeId) {
+      // kimliği getirdi: yarısında kendi kimliği, yarısında başkasınınki
+      const fake = r.chance(0.5);
+      const age = Math.max(19, m.age);
+      const card = fake ? makeCard(r, randomName(r, m.look.gender), age + r.int(1, 4), randomLook(r, m.look.gender, age, { skin: m.look.skin, nose: (m.look.nose + 2) % 5 })) : makeCard(r, m.name, m.age, { ...m.look, drunk: false, mouth: "duz" });
+      back = { ...m, card, fakeId: fake };
+      line = r.pick(backLines.noid);
+    } else if (m.drunk) {
+      const sober = r.chance(0.5);
+      back = { ...m, drunk: !sober, look: { ...m.look, drunk: !sober } };
+      line = r.pick(backLines.drunk);
+    } else if (formal && (m.look.outfit === "kapusonlu" || m.look.outfit === "tisort")) {
+      const fixed = r.chance(0.5);
+      back = { ...m, look: { ...m.look, outfit: fixed ? "ceket" : m.look.outfit } };
+      line = fixed ? backLines.dressFixed : backLines.dressSame;
+    } else if (m.card && !m.fakeId && !m.forged && m.age < 18) {
+      const age = r.int(21, 25);
+      const other = randomLook(r, m.look.gender, age, { skin: m.look.skin, nose: (m.look.nose + 2) % 5, brows: (m.look.brows + 1) % 4, young: false });
+      back = { ...m, card: makeCard(r, randomName(r, m.look.gender), age, other), fakeId: true };
+      line = backLines.young;
+    }
+    if (!back) continue;
+    back.key = m.key + "b";
+    const cb = party([back], [line]);
+    cb.lineBy = [back.key];
+    cb.speaker = back.key;
+    p.comeback = cb;
+    return;
+  }
 }
 
 // Bu geceye özel tek kural: ertesi gece kalkar, kurallar birikmez

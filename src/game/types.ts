@@ -92,7 +92,8 @@ export interface Party {
   vip?: boolean; // kurallar işlemez, bekletmenin bedeli ağır
   listed?: boolean; // rezervasyon listesinde
   claim?: boolean; // listede olduğunu iddia ediyor
-  bribe?: { key: string; amount: number }; // rüşvet teklif eden kişi ve miktar
+  bribe?: { key: string; amount: number; late?: string }; // rüşvet teklif eden kişi ve miktar; late: parayı ancak geri çevrilince bu cümleyle uzatır
+  comeback?: Party; // geri çevrilirse birkaç misafir sonra bu haliyle tekrar gelir
   speaker?: string; // konuşan kişi; kalabalık grupta ortada durur, balon onun üstünde
   lineBy?: (string | undefined)[]; // satır satır konuşan kişi (yoksa speaker)
 }
@@ -138,6 +139,8 @@ export interface NightConfig {
   listFrom?: number; // rezervasyon listesinin başladığı an, 23:00'ten sonra dakika (varsayılan 120: 01:00)
   patience?: boolean; // sıra sabrı: misafir uzun bekletilirse itibar düşer
   special?: string; // bu geceye özel kural (kurallarda en üstte, Süleyman gece başında söyler)
+  mood?: string; // gecenin havası: gece kartında tek satır, kural değişmez
+  moment?: { at: number; text: string }; // kapı önü anı: bu sıradaki misafirden sonra kısa not
 }
 
 export interface Violation {
