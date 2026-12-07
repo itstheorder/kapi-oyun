@@ -1,6 +1,6 @@
 # Kapı · Devir notu (yeni sohbet için tam bilgi)
 
-Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referansıdır. Eski `claude/kapi-oyun-tasarimi.md` bunun bir alt kümesidir.
+Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik kurallar). Bu dosya projenin tek ve güncel referansıdır. Eski `claude/kapi-oyun-tasarimi.md` bunun bir alt kümesidir.
 
 ## 1. Proje özeti
 - İsim: Türkçe **Kapı**, İngilizce sürümde **Guest List**.
@@ -19,7 +19,7 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 ## 3. Yeni sohbette başlarken
 1. Repoyu oturuma ekle (`add_repo` itstheorder/kapi-oyun, push erişimiyle), klonla.
 2. `npm install`
-3. Kontrol: `npx tsc --noEmit`
+3. Kontrol: `npm run check` (tsc + vitest birim testleri). GitHub Actions her gönderimde tsc, vitest ve build çalıştırır (`.github/workflows/test.yml`).
 4. Derleme: `npm run build` (Vercel için `dist/`), `npx vite build --mode single` (artifact için `dist-single/index.html`).
 5. Test: `tools/test/README.md`. Playwright Python gerekiyor (`pip install playwright --break-system-packages`, sonra `playwright install chromium` gerekebilir).
 6. Gönderim: `git -c push.negotiate=true push`. Commit sonuna şu iki satır:
@@ -40,36 +40,40 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 
 ## 5. Teknik yapı
 - React 18, TypeScript, Vite. Tek dosyalık mod: `vite-plugin-singlefile`. PWA (public/manifest.webmanifest, ikonlar).
-- Yazı tipleri: Baloo 2 (gövde, @fontsource 500/600/700) ve Lilita One (başlık, `src/fonts/lilita-one-tr.woff2`, Türkçe harfler fontTools ile eklendi; betik `tools/font/patch_lilita.py`). CSS değişkenleri `--display` (Baloo 2), `--head` (Lilita One).
+- Yazı tipleri: Baloo 2 (gövde, `src/fonts/baloo.css`: sadece woff2 @font-face, 500/600/700) ve Lilita One (başlık, `src/fonts/lilita-one-tr.woff2`, Türkçe harfler fontTools ile eklendi; betik `tools/font/patch_lilita.py`). CSS değişkenleri `--display` (Baloo 2), `--head` (Lilita One).
 - Bütün sesler kodla üretilir, ses dosyası yok.
 - localStorage anahtarları: `kapi-save` (oyun kaydı), `kapi-settings` (ses ayarları: music, sfx, crowd).
 
 ### Dosyalar
-- `src/App.tsx`: aşama makinesi (`Phase`: title, name, pick, scene, night, summary, gate, phone, bills, shop, final, end). Ev hesapları (`BILLS`), gece sonrası akış (`phaseAfter`: her gecenin sonunda dükkan, Klinik 6'dan sonra yok), kayıt yazma, final.
+- `src/App.tsx`: tek `GameState` (`useState`, `upd()`), ekranları çizer, kaydı yazar. Akış mantığı burada değil.
+- `src/game/flow.ts`: oyun akışı tablosu. `CHAPTERS` (her bölümden sonra ne gelir: sahne, telefon, sonraki mekan, borç veren), `VENUE_ORDER`, `BILLS`, `phaseAfter`, `phaseFromCheckpoint`, `applyChoice` (seçimin parasını/eşyasını uygular; seçim değişirse eskisini geri alır). Yeni bölüm ya da sahne eklemek: önce bu tablo.
 - `src/game/story.ts`: bütün hikaye sahneleri (`SceneDef`, `Beat`, `ChoiceOption`), `NAMES`, `ROLES`, `sceneVisualFor`, `trustOf`, `finaleScene`, `ENDINGS`, `ESCAPE_COST`.
 - `src/game/nights.ts`: gece kurulumları (`buildArka`, `buildLoca`, `buildBortie`, `buildKlinik`, `buildExtra`, `buildNight`), `VENUES` (hedefler), hikaye misafirleri, grup replikleri.
 - `src/game/rules.ts`: kural ihlalleri (`issuesOf`), risk ve ödüller (`evaluate`), rüşvet (`bribeOutcome`).
 - `src/game/people.ts`: rastgele misafir, kimlik kartı. `GAME_YEAR 2026`.
 - `src/game/cast.ts`: sabit karakter görünüşleri (`CAST`), oyuncu tipleri (`PLAYER_LOOKS`, 4 erkek 4 kadın), `familyLook`.
 - `src/game/gear.ts`: dükkan ürünleri ve görünme koşulları.
-- `src/game/money.ts`: `MONEY = 4`, `m(v)`. Bütün para miktarları `m()` ile yazılır (kodda 2025 değerleri, oyunda ×4).
+- Para: bütün miktarlar kodda oyundaki değeriyle yazılı (eski `money.ts`/`m()` kaldırıldı). `save.ts` içindeki yerel `m` sadece v5 öncesi kayıtları çevirmek için.
 - `src/game/gender.ts`: `gtext` cinsiyet sözcükleri: `{abi}` `{Abi}` `{cocuk}` `{adam}` `{yakisiklimissin}` `{nazli}` `{nazlinin}` `{nazliya}` `{karsi}`. Kadın oyuncuda Nazlı yerine Mesut gelir.
 - `src/game/notebook.ts`: defter kişileri ve ipuçları.
-- `src/game/save.ts`: kayıt, `SAVE_VERSION = 5`, `migrate()`.
+- `src/game/save.ts`: kayıt, `SAVE_VERSION = 6`, `migrate()`, `GameState`, `newGame()`, `ITEM` (eşya kimlikleri, çevrilmez). `applied`: her seçimin uygulanmış cep/eşya etkisi (seçim tekrarlanınca para iki kez eklenmesin diye).
+- `src/game/reactions.ts`: kapıda hikaye misafirine verilen tepkiler (`storyReaction`).
+- `src/i18n/`: bütün metinler. `t("anahtar", değişkenler)`, sözlükler `src/i18n/tr/*.ts` (`ui-*.ts` ekran metinleri). `srcText()` çeviriden Türkçe kaynağa döner (metne bakan görsel kurallar her dilde çalışsın). Dil `localStorage["kapi-lang"]`. Yeni metin: sözlüğe anahtar ekle; `keys.test.ts` eksik, kullanılmayan ve tekrar eden anahtarı yakalar. Çıkarma aracı `tools/i18n/`.
+- Birim testleri: `src/**/__tests__` (kayıt, akış, kurallar, anahtarlar).
 - `src/game/types.ts`: tipler (Person, Party, NightConfig, MemberCard, VenueKey...).
-- `src/components/Night.tsx`: kapı ekranı (kaydırma, balon, sekmeler, Süleyman/Leyla mesajları, hikaye tepkileri).
+- `src/components/Night.tsx`: kapı ekranı (kaydırma, balon, Süleyman/Leyla mesajları). Parçaları `src/components/night/`: `MessageBar` (üst mesaj), `DocsPanel` (belge sekmeleri), `Patience` (sıra sabrı çubuğu).
 - `src/components/Screens.tsx`: Scene (hikaye sahnesi), Summary, Shop, Bills, Gate, End vb.
 - `src/components/Visuals.tsx`: sahne görselleri. `VenueArt.tsx`: mekan sokak sahneleri (SVG). `CallVisual.tsx`: telefon arama/görüşme ekranı.
 - `src/components/Docs.tsx`: kimlik (UV), üye kartı, bilet. `Avatar.tsx`: karakter çizimi. `Notebook.tsx`, `SoundButton.tsx`, `Gallery.tsx`, `Text.tsx`.
 - `src/audio.ts`: ses motoru (müzik, efektler, kapı efekti). `src/crowd.ts`: kalabalık uğultusu.
-- `src/styles.css`: tüm stiller; sonradan eklenen bloklar "v10", "v11", "v15" gibi başlıklarla dosyanın sonunda.
+- `src/styles.css`: oyun stilleri (sonradan eklenen bloklar "v10", "v15" gibi başlıklarla; ezilmiş tekrar bildirimler temizlendi). Açılış ekranı `src/components/title.css`.
 - `tools/test/`: test betikleri ve örnek kayıtlar.
 
 ### Kayıt sistemi
 - Kayıt her gecenin ve sahnenin başında yazılır. Gece ortasında çıkan, o gecenin başından devam eder. Başlıkta "Devam et" ve iki adımlı "Yeni oyun".
 - Açılış ekranı (v16, `src/components/title.css`): neon KAPI tabelası titreyerek yanar, P harfi arada söner; altında "Burada herkes birini tanır." Kapıda Süleyman durur. Kayıt varsa kart: oyuncunun yüzü, adı, yeri, son oynama zamanı, cep, itibar, 4 mekanlık şerit (gelinmemiş mekanlar "?" görünür, ad ele verilmez). Oyunu bitirende cep ve itibar yerine ulaşılan son ve "Serbest mod yakında"; buton "Sonu tekrar gör". Ek menü (defter, sonlar) istenmedi.
 - Checkpoint'ler: `intro`, `night`, `after`, `gate`, `locaIntro`, `bortieIntro`, `klinikIntro`, `final`, `end`.
-- Sürüm geçişleri: v2 Loca'yı bitirmiş kayıt Bortie başına, v3 Bortie'yi bitirmiş Klinik başına, v4 `bribeTotal` eklendi, v5 paralar ×4, Klinik 3. gece ve sonrası kayıtlara `senet_k2: "sonra"`, uyarılara `"swipe"` eklendi.
+- Sürüm geçişleri: v2 Loca'yı bitirmiş kayıt Bortie başına, v3 Bortie'yi bitirmiş Klinik başına, v4 `bribeTotal` eklendi, v5 paralar ×4, Klinik 3. gece ve sonrası kayıtlara `senet_k2: "sonra"`, uyarılara `"swipe"` eklendi; v6 `applied` (eski bayraklardan kurulur).
 - Yeni alan eklenirse sürüm artırılır ve `migrate()`'e geçiş yazılır; `save_test.py` güncellenir.
 
 ## 6. Hikaye
@@ -86,9 +90,9 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 - Doktor adı erken geçer: Arka Soda 4'te anne, Loca 3'te Süleyman/Melis, Bortie 1'de Nazlı, Bortie 2'de Süleyman.
 
 ### Mekanlar
-1. **Arka Soda** (Arkaoda parodisi): Moda, küçük bar, sahibi Rıza Bey. 6 gece, hedef ₺232.000 kasa (kodda m(58000)) + 85 itibar. 116 bpm.
-2. **Loca** (Lucca): Bebek, lüks lounge, müdür Selim Bey. 6 gece, hedef ₺480.000 (m(120000)) + 85 itibar. 124 bpm. Kurallar: kıyafet (kapüşonlu/tişört yok), 01:00 sonrası sadece rezervasyon listesi, VIP'e kural işlemez.
-3. **Bortie** (Sortie): Maslak, eski fabrika, sahibi borçlu Kerem Bey. 6 gece, hedef ₺920.000 (m(230000)) + 85 itibar, kapasite 45-55. 128 bpm. Konser gecelerinde (2, 4, 6) Bilet sekmesi; 4. gece yaş sınırı 21; kendi kara listesi.
+1. **Arka Soda** (Arkaoda parodisi): Moda, küçük bar, sahibi Rıza Bey. 6 gece, hedef ₺232.000 kasa + 85 itibar. 116 bpm.
+2. **Loca** (Lucca): Bebek, lüks lounge, müdür Selim Bey. 6 gece, hedef ₺480.000 + 85 itibar. 124 bpm. Kurallar: kıyafet (kapüşonlu/tişört yok), 01:00 sonrası sadece rezervasyon listesi, VIP'e kural işlemez.
+3. **Bortie** (Sortie): Maslak, eski fabrika, sahibi borçlu Kerem Bey. 6 gece, hedef ₺920.000 + 85 itibar, kapasite 45-55. 128 bpm. Konser gecelerinde (2, 4, 6) Bilet sekmesi; 4. gece yaş sınırı 21; kendi kara listesi.
 4. **Klinik** (Klein): Nişantaşı, tabelasız, üyelikle girilir, müdürü Leyla Hanım (sahibi gizli: Doktor). 6 gece (22-31 Aralık), kasa ve itibar hedefi yok, son gece yılbaşı (arayüzde "sırada" yazmaz ama hikaye metninde yılbaşı geçer, kalacak). Kapasite 30. 120 bpm. "Üye kartı" sekmesi: isim kimlikle aynı, fotoğraf kişinin kendisi, geçerlilik Aralık 2026 ve sonrası.
 - Hedef tutmazsa hikayesiz "ekstra vardiya" geceleri (kalıcı NPC'ler).
 
@@ -99,10 +103,10 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 - **Klinik:**
   - Giriş: Leyla Hanım tanışma ("Ben Leyla").
   - 1: Ağabey kurucu üye (K-0001). Sonra Süleyman gizli numaradan arar: Aşkabat, Türkmenistan'da; "Kurucu üyelere güvenme".
-  - 2: Haluk korkmuş, Orhan kayıp. Leyla Hanım: kasada babanın senedi, gecikmiş üç taksit ₺120.000 (kodda m(30000)), ödenmezse annenin evi icraya gider. Seçim: şimdi öde (para yetiyorsa) / sonra öde (dükkanda görünür).
+  - 2: Haluk korkmuş, Orhan kayıp. Leyla Hanım: kasada babanın senedi, gecikmiş üç taksit ₺120.000, ödenmezse annenin evi icraya gider. Seçim: şimdi öde (para yetiyorsa) / sonra öde (dükkanda görünür).
   - 3: Defne saçını kesip boyamış, "Deniz Aksel" kimliği ve başkasının kartıyla gelir; arka sokakta buluşma: Doktor kurucu üyelerden biri, Nazlı'nın ekibinde sızıntı var. Seçim `defne_plan`: Nazlı'ya güven / seni ben saklarım.
   - 4: Ağabey kartsız misafir getirir (Can E.; alırsan yukarıdan Kerem'in dosyalarıyla iner). Sonra Nazlı gizli numaradan arar, kurucu üyeler listesi (Selim Gür, Haluk Bayrak, yurt dışında iki paravan ortak, Öner Tüter). İsim düşünce ekran Öner Tüter'in fotoğrafına geçer, sesli vurgu; oyuncu Ağabey'le yaşadıklarını seçimlerine göre hatırlar ve "O Ağabey" der. Nazlı yine Haluk'tan şüphelenir ama Öner'e yaklaşmamasını söyler. Sonra Defne (evde ya da otelde, plana göre).
-  - 5: Ağabey üst katta kapının başını teklif eder: maaşın üstüne haftada ₺60.000, ilk hafta peşin zarfta (m(15000)). Seçim `teklif`: zarfı al / düşüneyim.
+  - 5: Ağabey üst katta kapının başını teklif eder: maaşın üstüne haftada ₺60.000, ilk hafta peşin zarfta. Seçim `teklif`: zarfı al / düşüneyim.
   - 6 (31 Aralık): Nazlı üye kartıyla içeride, "Kapanışta seni yukarı çağıracaklar, çıkmadan önce arka sokağa gel".
 
 ### Final (1 Ocak, 04:00)
@@ -110,12 +114,12 @@ Son güncelleme: 7 Aralık 2026, v15.1. Bu dosya projenin tek ve güncel referan
 2. Arka sokakta Nazlı suçu anlatır (yukarıdaki özet), sonra güveni nedenleriyle söyler.
 3. Güven (`trustOf`): sadece Nazlı'nın gördüğü/öğrendiği kararlar sayılır.
    - Artı: kibrit kutusunu sadece ona göstermek (`kartvizit: kimse`), Orhan'ın zarfını reddetmek (`zarf: sus`), çantalı adamı kapıda tutmak (`canta: ret`), Süleyman'ı anlatmak (`nazli: anlat`), Defne'yi ona emanet etmek (`defne_plan: nazli`), Klinik'te kartsız misafiri reddetmek (`k4: ret`).
-   - Eksi: `zarf: soyle`, `canta: al`, `iyilik: evet`, `k4: al`, `teklif: kabul`, toplam rüşvet ≥ m(8000) (₺32.000).
+   - Eksi: `zarf: soyle`, `canta: al`, `iyilik: evet`, `k4: al`, `teklif: kabul`, toplam rüşvet ≥ ₺32.000.
    - Artı sayısı eksiye eşit ya da fazlaysa Nazlı yakaya mikrofon takar; değilse nedenlerini sayıp vermez. Kayıtta olmayan seçimler nötr.
 4. Üst kat: Ağabey Doktor olduğunu söyler; Kerem'in kulübünü, Loca'yı (Selim), Klinik'i (Leyla) yönettiğini, kasalardan para geçirdiğini, Haluk'u yüz olarak kullandığını, babanın borcunu, Defne'yi bulmak için oyuncuyu kapıya koydurduğunu anlatır. Dolma kalem otoparktaki eli doğrular. Teklif: kayıt ona gelsin, senet yırtılsın, Klinik'in kapısı oyuncunun.
 5. Son seçim:
    - **İyi son:** mikrofon varsa "Ağabey'i konuştur, Nazlı girsin"; mikrofon yok ama ses kayıt cihazı (`kayit`) varsa "Kaydı Nazlı'ya götür" (Nazlı: "Sana güvenmemiştim. Yanılmışım."). İkisi de yoksa kilitli ("Üstünde ne mikrofon var ne kayıt cihazı"). Sonra Defne eve döner; senet ödenmediyse ev mahkemeye kalır; Haluk havalimanında alınır, Selim ifade verir, Leyla Hanım anlatır, Süleyman Aşkabat'tan döner.
-   - **Nötr son:** "Defne'yi şehirden çıkar", cepte ₺100.000 (`ESCAPE_COST = m(25000)`) gerekir ve harcanır. Defne sınırı geçer, Doktor serbest; senet ödenmediyse eve icra.
+   - **Nötr son:** "Defne'yi şehirden çıkar", cepte ₺100.000 (`ESCAPE_COST`) gerekir ve harcanır. Defne sınırı geçer, Doktor serbest; senet ödenmediyse eve icra.
    - **Kötü son (ajan):** "Teklifi kabul et". Defne "Sen de mi abi?" der, numarası kapanır.
    - **Kötü son (kayıp):** "Hiçbir şey söyleme, çık". Defne kaybolur.
 - Para üç yere çekilir: ses kayıt cihazı (₺24.000, Bortie ve Klinik dükkanı), senet (₺120.000), kaçış parası (₺100.000). Ağabey'in zarfı parayı artırır ama güveni düşürür.
@@ -135,16 +139,18 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - Damsız erkek grubu kuralı (Klinik'te de).
 - Sahte kimlik (Arka Soda 4'ten itibaren): UV lambayla "HOLOGRAM YOK".
 - Riskler olasılıklı; nadiren ödül (bahşiş, ikram). Risk kasayı büyütür, itibarı düşürür. Haksız ret -1 itibar (mekan doluysa sayılmaz). HUD'da risk sayısı yok, itibar barı uzun.
-- Rüşvet: oyunda Arka Soda ₺800-4.000, resmi mekanlarda ₺2.000-8.000 (kodda ×4'ten önceki değerler). Görülme ihtimali Arka Soda %20 (Süleyman yokken %10), Loca/Bortie %25 (hediye kabulse %10); görülürsen para geri, itibar -6. Toplam rüşvet `bribeTotal` tutulur.
+- Rüşvet: oyunda Arka Soda ₺800-4.000, resmi mekanlarda ₺2.000-8.000 . Görülme ihtimali Arka Soda %20 (Süleyman yokken %10), Loca/Bortie %25 (hediye kabulse %10); görülürsen para geri, itibar -6. Toplam rüşvet `bribeTotal` tutulur.
 - Ev hesabı: her mekanın 3. ve 6. gecesinden sonra. Yetmezse borç verilir (Süleyman, sonra Kerem, Klinik'te Leyla Hanım).
-- Dükkan: her gecenin sonunda (alınacak bir şey varsa). UV lamba ₺10.000, metal dedektör ₺12.000 (müdavimi küstürmeden arar), takım elbise ₺18.000 (+5 itibar, sonraki mekanlara 60 itibarla başlama), ses kayıt cihazı ₺24.000 (Bortie ve Klinik), senedin taksitleri ₺120.000 (sadece Leyla Hanım söyledikten sonra). Fiyatlar kodda m() ile.
+- Dükkan: her gecenin sonunda (alınacak bir şey varsa). UV lamba ₺10.000, metal dedektör ₺12.000 (müdavimi küstürmeden arar), takım elbise ₺18.000 (+5 itibar, sonraki mekanlara 60 itibarla başlama), ses kayıt cihazı ₺24.000 (Bortie ve Klinik), senedin taksitleri ₺120.000 (sadece Leyla Hanım söyledikten sonra). 
+- Sıra sabrı (v17): her misafirin yaklaşık 25 sn sabrı var, ipin üstünde ince çubuk. Bitince sıra söylenir, sonra her 10 sn'de itibar -1; gece sonunda "bekleme" satırı. Hikaye sahnesi, Süleyman notu ve açık defter süreyi durdurur. Oyunun ilk gecesinde (Arka Soda 1) süre yok. Ekstra vardiyada var.
+- Tek gecelik kurallar (v17, ekstra vardiyada yok): Arka Soda 5 şapka yasak (`sapka`), Loca 3 liste 01:00 yerine 00:00'dan sonra, Bortie 3 yaş sınırı 25. Kural notlarda ve ilk misafirde "Bugün yeni bir kural var" diye söylenir.
 - Hikayeyi etkileyen notlar dokunulmadan geçmez, o sırada misafir gelmez. Süleyman/Leyla mesajlarının sağ altında kapatma oku.
 - Defter: kişiler, ipuçları ve seçimler hikaye ilerledikçe açılır.
 - Hikaye sahneleri: anlatı ekranlarında yere göre görsel (`sceneVisualFor`): gizli numara → görüşme ekranı (süre sayar, arayanın yüzü); "telefon çaldı" → gelen arama (titrer, halkalar); tırnaklı mesaj → kilit ekranı bildirimi; sokak, sahil, taksi, ev, ofis, mekan dışları.
 - Mekan tanıtımlarında hareketli SVG sokak sahneleri: Arka Soda (tuğla bina, ip ampuller, bisiklet, kedi), Loca (Boğaz köprüsü, kanopi, kırmızı halı, vale), Bortie (fabrika, baca dumanı, lazerler, kuyruk), Klinik (Nişantaşı apartmanı, tabelasız kapı, siyah araba, kar).
 - Gece özetinde Süleyman Bortie 4. geceden sonra yok (boş).
 - Oyuncu Erkek/Kadın (4'er tip); hitaplar değişir.
-- Para: 2026 enflasyonuna göre her şey ×4 (`MONEY`), oran korunduğu için zorluk aynı.
+- Para: 2026 enflasyonuna göre ×4 ölçek kodda doğrudan yazılı; zorluk aynı.
 - iPhone Safari'de "Ana Ekrana Ekle" ipucu.
 
 ## 8. Ses
@@ -175,13 +181,16 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - v14: enflasyon ×4, damsız kuralı, Mesut, Can E., Kaan Erdem, senet mantığı, Süleyman Aşkabat, geçiş görselleri, yumuşak animasyonlar, tek seferlik kaydırma öğretimi.
 - v15: akıcı kaydırma, isim etiketi, mekan görselleri, telefon ekranları, Öner Tüter anı, genişletilmiş final ve görünür güven nedenleri, roller, Süleyman'sız özet.
 - v15.1: isim etiketi balonun dışında ve küçük; kalabalık yumuşak ve kapı arkasında, kapı efekti, Kalabalık anahtarı.
+- v16: neon açılış ekranı, devam kartı.
+- v17: kayıtta seçim parası iki kez eklenme hatası (save v6), akış tablosu (`flow.ts`), tek state, metinler i18n'e, Night bölündü, birim testleri ve CI, sıra sabrı, tek gecelik kurallar, küçük ekran çakışması, woff2 yazı tipi, CSS temizliği.
 
 ## 11. Bekleyenler
 - Emir'in yeni kalabalık sesine geri bildirimi (örnek: kalabalik-yeni.mp3 gönderildi).
+- Belgeyle çözülen ipucu misafirleri (ör. Orhan'ın kimlik adresi Haluk'un şirketi: deftere ipucu, Nazlı güveni). 3-4 örnek yazılıp uygulamadan önce Emir'e gösterilecek; Emir'in cevabı bekleniyor.
 - Emir'in Klinik 5-6 ve yeni finali oynayıp yazacağı geri bildirim.
 - Tam oyunla test edilmemiş: nötr son ve "Teklifi kabul et" sonu (ekran görüntüleriyle kısmen kontrol edildi).
 - Emir onay verince:
   1. Free roam (başlangıcı sona göre değişecek). Henüz yapılmayacak.
-  2. İngilizce sürüm (Guest List) için metinlerin dil dosyasına taşınması.
+  2. İngilizce sürüm (Guest List): metinler `src/i18n/tr` içinde hazır; `src/i18n/en` sözlüğü yazılacak.
   3. Capacitor ile native uygulama ve mağaza görselleri.
   4. Kayıt yedeği.
