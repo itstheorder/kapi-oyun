@@ -1,0 +1,123 @@
+// Açılış ekranı arka planı: gece, kulübün arka sokağı.
+// Islak asfalt, arka kapının üstünde titreyen lamba, kırmızı neon ve yansıması,
+// farları kapalı siyah araba (içinde yanan sigara), süzülen duman, ara sıra geçen far ışığı.
+// Sabit sahne tek seferde bulanıklaştırılır (.tb-static); hareket eden katmanlar ayrı ve filtresizdir.
+
+export default function TitleBG() {
+  return (
+    <div className="tbg" aria-hidden>
+      <div className="tb-stage">
+      <svg className="tb-static" viewBox="0 0 400 860" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="tbWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#120d17" />
+            <stop offset=".55" stopColor="#2c1b27" />
+            <stop offset="1" stopColor="#1c121a" />
+          </linearGradient>
+          <linearGradient id="tbGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#21171f" />
+            <stop offset="1" stopColor="#060508" />
+          </linearGradient>
+          <pattern id="tbBrick" width="44" height="22" patternUnits="userSpaceOnUse">
+            <path d="M0 21.5H44M22 0V11M0 11H44M44 11V22M0 11V22" stroke="#000" strokeOpacity=".45" strokeWidth="1.4" fill="none" />
+          </pattern>
+          <radialGradient id="tbAmberPool" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stopColor="#f2a23a" stopOpacity=".55" />
+            <stop offset="1" stopColor="#f2a23a" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="tbRedPool" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stopColor="#ff2a4d" stopOpacity=".6" />
+            <stop offset="1" stopColor="#ff2a4d" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="tbCar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1d1a22" />
+            <stop offset="1" stopColor="#050407" />
+          </linearGradient>
+        </defs>
+
+        {/* duvar */}
+        <rect width="400" height="620" fill="url(#tbWall)" />
+        <rect width="400" height="620" fill="url(#tbBrick)" />
+
+        {/* sağda yangın merdiveni ve borular */}
+        <g stroke="#07060a" strokeWidth="5" fill="none">
+          <path d="M372 0V560M392 0V560" />
+          <path d="M366 120H400M366 250H400M366 380H400" strokeWidth="7" />
+          <path d="M18 0V600" strokeWidth="9" />
+          <path d="M18 200H48" strokeWidth="7" />
+        </g>
+
+        {/* arka kapı */}
+        <rect x="22" y="372" width="96" height="236" rx="3" fill="#0b0a0e" stroke="#4a3a40" strokeWidth="4" />
+        <rect x="33" y="386" width="74" height="94" fill="#17131b" />
+        <rect x="33" y="492" width="74" height="104" fill="#17131b" />
+        <rect x="98" y="486" width="9" height="20" rx="3" fill="#6a5a60" />
+        {/* kapının altından sızan ışık */}
+        <rect x="26" y="602" width="88" height="5" fill="#ffb54a" />
+        {/* lamba kafesi */}
+        <path d="M60 332h20l-3 16h-14z" fill="#2a2228" />
+        <circle cx="70" cy="350" r="6" fill="#ffd08a" />
+
+        {/* kırmızı neon tabela: kadeh */}
+        <g fill="none" stroke="#ff2a4d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M268 230h66l-33 40z" />
+          <path d="M301 270v40M284 312h34" />
+          <path d="M320 238l10-22" />
+        </g>
+        <g fill="none" stroke="#ff8aa0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M268 230h66l-33 40z" />
+          <path d="M301 270v40M284 312h34" />
+        </g>
+
+        {/* çöp konteyneri */}
+        <path d="M188 520h74l-4 92h-66z" fill="#0d0c11" />
+        <rect x="182" y="510" width="86" height="12" rx="2" fill="#16141b" />
+
+        {/* zemin */}
+        <rect y="608" width="400" height="252" fill="url(#tbGround)" />
+        {/* ıslak zemin yansımaları */}
+        <ellipse cx="70" cy="642" rx="70" ry="24" fill="url(#tbAmberPool)" />
+        <ellipse cx="301" cy="690" rx="38" ry="90" fill="url(#tbRedPool)" />
+        <ellipse cx="70" cy="700" rx="20" ry="70" fill="url(#tbAmberPool)" opacity=".7" />
+
+        {/* siyah araba, farlar kapalı */}
+        <g>
+          <path d="M150 790c0-30 14-48 40-54l40-44c10-10 22-14 38-14h86c16 0 26 4 36 14l20 22v120H150z" fill="url(#tbCar)" />
+          <path d="M238 700c8-8 16-10 28-10h40v46h-104z" fill="#020203" />
+          <path d="M314 690h44c10 0 16 3 22 10l14 16v20h-80z" fill="#020203" />
+          <path d="M236 696c10-8 18-10 30-10h94c14 0 22 6 30 16" stroke="#ff4f6a" strokeOpacity=".85" strokeWidth="3" fill="none" />
+          <path d="M152 744c4-6 14-10 30-12" stroke="#ff4f6a" strokeOpacity=".6" strokeWidth="2.5" fill="none" />
+          <path d="M160 760h240" stroke="#2c2632" strokeWidth="3" />
+          <circle cx="214" cy="800" r="36" fill="#030304" />
+          <circle cx="214" cy="800" r="16" fill="#1c1a20" />
+          <rect x="150" y="750" width="24" height="10" rx="3" fill="#ff2a4d" />
+          <ellipse cx="160" cy="756" rx="26" ry="14" fill="url(#tbRedPool)" />
+        </g>
+        {/* arabaya yaslanmış adam: fötr şapka, uzun palto */}
+        <g fill="#050407">
+          <ellipse cx="128" cy="606" rx="20" ry="4.5" />
+          <path d="M117 606v-15c0-4 4-6 11-6s11 2 11 6v15z" />
+          <circle cx="128" cy="616" r="10" />
+          <path d="M110 632c4-6 30-6 36 0l6 140h-48z" />
+          <path d="M112 772h14v28h-14zM130 772h14v28h-14z" />
+          <path d="M146 640l10 26-6 4-10-18z" />
+        </g>
+        <path d="M146 632l6 140" stroke="#ff4f6a" strokeOpacity=".7" strokeWidth="2.5" fill="none" />
+        <path d="M137 594v12" stroke="#ff4f6a" strokeOpacity=".6" strokeWidth="2" fill="none" />
+      </svg>
+
+      {/* hareketli katmanlar */}
+      <div className="tb-lamp" />
+      <div className="tb-neon" />
+      <div className="tb-neon-pool" />
+      <div className="tb-sweep" />
+      <div className="tb-ember" />
+      <div className="tb-smoke">
+        <i /><i /><i />
+      </div>
+      <div className="tb-rain" />
+      </div>
+      <div className="tb-shade" />
+    </div>
+  );
+}

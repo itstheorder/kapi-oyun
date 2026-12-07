@@ -86,35 +86,67 @@
 }
 .sc-stat .bar { flex: none; height: 9px; width: 100%; }
 
-/* v16.1: neon bokeh arka plan. Bulanıklık radial-gradient ile, filtre yok; sadece transform ve opacity hareket eder. */
-.bokeh {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+/* v16.2: arka sokak. Sahne 400x860 oranında, ekranı kaplar (cover). Konumlar sahnenin yüzdesi.
+   Sabit SVG bir kez bulanıklaşır; hareketli katmanlar filtresiz, sadece transform/opacity. */
+.tbg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #070609; container-type: size; }
+.tb-stage {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100cqw, calc(100cqh * 400 / 860)); height: max(100cqh, calc(100cqw * 860 / 400));
+}
+.tb-static { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(3px) saturate(1.15) brightness(1.15); transform: scale(1.03); }
+.tb-stage > div { position: absolute; }
+
+/* kapı lambası: sıcak sodyum, ara sıra titrer */
+.tb-lamp { left: 17.5%; top: 40.7%; width: 64%; height: 30%; margin: -15% 0 0 -32%;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 196, 110, .55) 0%, rgba(242, 162, 58, .22) 25%, transparent 62%);
+  animation: tbLamp 7s steps(1, end) infinite; }
+@keyframes tbLamp { 0%, 40%, 44%, 47%, 100% { opacity: 1; } 41%, 43% { opacity: .35; } 45.5% { opacity: .6; } }
+
+/* kırmızı neon kadeh: hafif nabız, arada vızıldar */
+.tb-neon { left: 75%; top: 31%; width: 70%; height: 30%; margin: -15% 0 0 -35%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 42, 77, .5) 0%, rgba(255, 42, 77, .16) 30%, transparent 62%);
+  animation: tbNeon 5.5s ease-in-out infinite; }
+@keyframes tbNeon { 0%, 100% { opacity: .85; } 50% { opacity: 1; } 72% { opacity: .9; } 73% { opacity: .35; } 74% { opacity: .95; } }
+.tb-neon-pool { left: 75%; top: 80%; width: 22%; height: 24%; margin: -12% 0 0 -11%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 42, 77, .35), transparent 70%);
+  animation: tbPool 3.2s ease-in-out infinite alternate; }
+@keyframes tbPool { from { transform: scaleX(.9); opacity: .7; } to { transform: scaleX(1.1); opacity: 1; } }
+
+/* sokağın ağzından geçen arabanın farı duvarı süpürür */
+.tb-sweep { left: 0; top: 18%; width: 60%; height: 60%;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 210, .13) 48%, rgba(255, 240, 210, .2) 52%, transparent 70%);
+  transform: translateX(-110%) skewX(-12deg); animation: tbSweep 16s cubic-bezier(.4, 0, .6, 1) 3s infinite; }
+@keyframes tbSweep { 0% { transform: translateX(-110%) skewX(-12deg); } 16% { transform: translateX(230%) skewX(-12deg); } 100% { transform: translateX(230%) skewX(-12deg); } }
+
+/* arabadaki sigara */
+.tb-ember { left: 36%; top: 72.2%; width: 4%; height: 2%; margin: -1% 0 0 -2%; border-radius: 50%;
+  background: radial-gradient(circle, #ffd08a 0%, #ff5a1e 35%, rgba(255, 60, 20, 0) 70%);
+  animation: tbEmber 6s ease-in-out infinite; }
+@keyframes tbEmber { 0%, 55%, 100% { opacity: .35; transform: scale(.8); } 65%, 72% { opacity: 1; transform: scale(1.35); } }
+
+/* duman: camdan yükselir, dağılır */
+.tb-smoke { left: 30%; top: 60%; width: 30%; height: 13%; }
+.tb-smoke i { position: absolute; left: 0; bottom: 0; width: 60%; height: 50%; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(210, 200, 220, .16), transparent 68%);
+  animation: tbSmoke 12s linear infinite; opacity: 0; }
+.tb-smoke i:nth-child(2) { animation-delay: -4s; }
+.tb-smoke i:nth-child(3) { animation-delay: -8s; }
+@keyframes tbSmoke {
+  0% { transform: translate(0, 0) scale(.5); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(-40%, -260%) scale(2.4); opacity: 0; }
+}
+
+/* ince yağmur */
+.tb-rain { inset: 0; opacity: .09;
+  background-image: repeating-linear-gradient(103deg, transparent 0 22px, rgba(220, 220, 255, .9) 22px 23px, transparent 23px 47px);
+  background-size: 100% 120px; animation: tbRain .7s linear infinite; }
+@keyframes tbRain { from { background-position: 0 0; } to { background-position: -26px 120px; } }
+
+/* üstte tabela, ortada kart okunsun diye karartma */
+.tb-shade { position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, #2e1d3a 0%, transparent 70%),
-    radial-gradient(ellipse 80% 50% at 50% 100%, #24142c 0%, transparent 70%),
-    #120e17;
-}
-.bokeh::after {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 40%, rgba(8, 6, 11, .72) 100%);
-}
-.bokeh i {
-  position: absolute; display: block; border-radius: 50%;
-  background: radial-gradient(circle, currentColor 0%, currentColor 22%, transparent 70%);
-  opacity: .32; mix-blend-mode: screen; will-change: transform, opacity;
-  animation-name: bokehDrift, bokehBreath; animation-timing-function: ease-in-out, ease-in-out;
-  animation-iteration-count: infinite, infinite; animation-direction: alternate, alternate;
-}
-.bokeh i.blink { animation-name: bokehDrift, bokehBlink; animation-direction: alternate, normal; }
-@keyframes bokehDrift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(22px, -30px, 0) scale(1.08); }
-  100% { transform: translate3d(-18px, 16px, 0) scale(.94); }
-}
-@keyframes bokehBreath { from { opacity: .3; } to { opacity: .5; } }
-@keyframes bokehBlink {
-  0%, 82%, 100% { opacity: .44; }
-  85%, 88% { opacity: .04; }
-  86.5% { opacity: .2; }
-}
-@media (prefers-reduced-motion: reduce) { .bokeh i { animation: none !important; } }
+    linear-gradient(180deg, rgba(6, 5, 9, .5) 0%, rgba(6, 5, 9, .05) 26%, rgba(6, 5, 9, .08) 62%, rgba(6, 5, 9, .35) 100%),
+    radial-gradient(ellipse 85% 75% at 50% 50%, transparent 50%, rgba(4, 3, 6, .55) 100%); }
+
+@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep { display: none; } }
