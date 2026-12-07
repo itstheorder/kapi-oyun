@@ -10,7 +10,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
           <div className="v-polaroid-img">
             <Avatar look={defne} />
           </div>
-          <div className="v-polaroid-cap">Defne · Moda, yaz</div>
+          <div className="v-polaroid-cap">Defne, Moda, yaz</div>
         </div>
       );
     case "phone":
@@ -55,20 +55,22 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
       );
     case "arkasoda":
       return (
-        <div className="v-bar">
-          <div className="wall" />
-          <div className="v-bar-neon">ARKA SODA</div>
-          <div className="v-bar-door" />
-          <div className="v-bar-lamp" />
-          <div className="v-bar-sign">Moda · Kadıköy</div>
+        <div className="v-bar-wrap">
+          <div className="v-bar">
+            <div className="wall" />
+            <div className="v-bar-neon">ARKA SODA</div>
+            <div className="v-bar-door" />
+            <div className="v-bar-lamp" />
+          </div>
+          <div className="v-bar-sign">Moda, Kadıköy</div>
         </div>
       );
     case "sonuc":
       return (
         <div className="v-rows">
-          <div className="v-row good"><b>Doğru misafir</b><span>Kasa artar · İtibar artar</span></div>
-          <div className="v-row bad"><b>Sarhoş</b><span>Kavga çıkar · İtibar düşer</span></div>
-          <div className="v-row bad"><b>Reşit değil</b><span>Polis gelir · Ceza yazılır</span></div>
+          <div className="v-row good"><b>Doğru misafir</b><span>Kasa ve itibar artar</span></div>
+          <div className="v-row bad"><b>Sarhoş</b><span>Kavga çıkar, itibar düşer</span></div>
+          <div className="v-row bad"><b>Reşit değil</b><span>Polis gelir, ceza yazılır</span></div>
           <div className="v-row bad"><b>Kimliksiz</b><span>Denetimde ceza</span></div>
         </div>
       );
@@ -84,11 +86,11 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "loca":
       return (
         <div className="v-ladder">
-          <div className="v-step on"><b>ARKA SODA</b><span>Moda · küçük bar</span></div>
+          <div className="v-step on"><b>Arka Soda</b><span>Moda, küçük bar</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-step lock"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>? ? ?</b><span>daha büyük mekanlar</span></div>
+          <div className="v-step lock"><b>?</b><span>daha büyük mekanlar</span></div>
         </div>
       );
     case "takvim":
@@ -103,23 +105,25 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
       );
     case "locadis":
       return (
-        <div className="v-bar loca">
-          <div className="v-bar-neon gold">LOCA</div>
-          <div className="v-bar-door" />
-          <div className="v-bar-lamp" />
-          <div className="v-car c1" />
-          <div className="v-car c2" />
-          <div className="v-bar-sign">Bebek · Cevdet Paşa Cd.</div>
+        <div className="v-bar-wrap">
+          <div className="v-bar loca">
+            <div className="v-bar-neon gold">LOCA</div>
+            <div className="v-bar-door" />
+            <div className="v-bar-lamp" />
+            <div className="v-car c1" />
+            <div className="v-car c2" />
+          </div>
+          <div className="v-bar-sign">Bebek, Cevdet Paşa Cd.</div>
         </div>
       );
     case "ladder2":
       return (
         <div className="v-ladder">
-          <div className="v-step done"><b>ARKA SODA</b><span>Moda · küçük bar</span></div>
+          <div className="v-step done"><b>Arka Soda</b><span>Moda, küçük bar</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step on"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-step on"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>BORTIE</b><span>şehrin en büyük kulübü</span></div>
+          <div className="v-step lock"><b>Bortie</b><span>şehrin en büyük kulübü</span></div>
         </div>
       );
     case "arkakapi":
@@ -139,23 +143,25 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
       );
     case "bortiedis":
       return (
-        <div className="v-bar bortie">
-          <div className="v-bar-neon violet">BORTIE</div>
-          <div className="v-bar-door" />
-          <div className="v-bar-lamp" />
-          <div className="v-car c1" />
-          <div className="v-car c2" />
-          <div className="v-bar-sign">Maslak · eski fabrika</div>
+        <div className="v-bar-wrap">
+          <div className="v-bar bortie">
+            <div className="v-bar-neon violet">BORTIE</div>
+            <div className="v-bar-door" />
+            <div className="v-bar-lamp" />
+            <div className="v-car c1" />
+            <div className="v-car c2" />
+          </div>
+          <div className="v-bar-sign">Maslak, eski fabrika</div>
         </div>
       );
     case "ladder3":
       return (
         <div className="v-ladder">
-          <div className="v-step done"><b>LOCA</b><span>Bebek · lüks kulüp</span></div>
+          <div className="v-step done"><b>Loca</b><span>Bebek, lüks kulüp</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step on"><b>BORTIE</b><span>Maslak · şehrin en büyüğü</span></div>
+          <div className="v-step on"><b>Bortie</b><span>Maslak, şehrin en büyüğü</span></div>
           <div className="v-arrow">▼</div>
-          <div className="v-step lock"><b>? ? ?</b><span>kimsenin adını anmadığı yer</span></div>
+          <div className="v-step lock"><b>?</b><span>kimsenin adını anmadığı yer</span></div>
         </div>
       );
     case "otopark":
@@ -183,7 +189,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "klinik":
       return (
         <div className="v-match">
-          <div className="v-match-box"><b>KLİNİK</b><span>Nişantaşı · yalnızca üyeler</span></div>
+          <div className="v-match-box"><b>KLİNİK</b><span>Nişantaşı, yalnızca üyeler</span></div>
         </div>
       );
     case "kartvizit":

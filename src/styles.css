@@ -10,8 +10,9 @@
   --red: #e04f3c;
   --green: #3fae6a;
   --muted: #9c93a8;
-  --display: "Rubik", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --display: "Barlow", system-ui, sans-serif;
+  --head: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --mono: "Barlow", system-ui, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; height: 100%; background: #0b0a0e; color: #f4eee6; font-family: var(--display); font-weight: 500; }
@@ -584,3 +585,71 @@ button { font-family: inherit; cursor: pointer; }
 .shop-item em { font-style: normal; font-size: 12px; opacity: .8; }
 .shop-item .tx b { color: #f4eee6; }
 .shop-item .tx span { color: #d9d0c4; }
+
+/* ---- v10: yazı, katmanlar, hizalar ---- */
+body { font-size: 15px; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+b, strong, .big-btn, .choice-btn { font-weight: 700; }
+.tnum, .hud-clock, .stat b, .rep-grid b, .idcard, .gate-row b { font-variant-numeric: tabular-nums; }
+
+/* üst bar her zaman kapı sahnesinin üstünde; ses menüsü hiçbir şeyin arkasında kalmaz */
+.hud { position: relative; z-index: 30; }
+.snd { z-index: 40; }
+.snd-menu { z-index: 41; }
+.snd-menu button { font-weight: 600; font-size: 15px; }
+
+/* başlıklar: dar, sakin; harf aralığı yok */
+.title-neon, .neon, .v-bar-neon, .night-intro b, .neon-mini, .stamp-label, .vip-pill, .v-step b, .v-match-box b, .card-front, .end-next b, .gate-head b { font-family: var(--head); font-weight: 700; }
+.title-neon { font-size: 112px; letter-spacing: .04em; line-height: .9; }
+.title-neon.small { font-size: 46px; letter-spacing: 0; line-height: 1; text-align: center; }
+.neon, .v-bar-neon { letter-spacing: .06em; }
+.door.loca .neon, .v-bar-neon.gold { letter-spacing: .18em; }
+.door.bortie .neon, .v-bar-neon.violet { letter-spacing: .14em; }
+
+.hud-title { gap: 2px; }
+.neon-mini { font-size: 20px; letter-spacing: .01em; line-height: 1; }
+.hud-date { font-size: 13px; font-family: var(--display); color: #b4abbf; }
+.hud-clock { font-family: var(--head); font-size: 24px; line-height: 1.25; padding: 1px 10px; }
+.stat span { font-size: 11.5px; text-transform: none; letter-spacing: 0; color: #a39aae; }
+.stat b { font-family: var(--head); font-size: 16px; font-weight: 600; }
+
+.scene-place { font-family: var(--display); font-size: 14px; letter-spacing: 0; color: var(--sodium); top: calc(22px + env(safe-area-inset-top)); line-height: 34px; }
+.scene-who { letter-spacing: 0; font-size: 15px; }
+.scene-text { font-size: 19px; }
+.scene-tap { font-family: var(--display); font-size: 13px; min-height: 18px; margin-top: 8px; opacity: .8; }
+
+.paper { font-size: 14.5px; line-height: 1.45; }
+.paper-head { font-family: var(--head); font-weight: 700; font-size: 19px; letter-spacing: 0; line-height: 1.1; }
+.rep-grid { font-size: 14px; gap: 5px 12px; }
+.today { font-family: var(--display); font-size: 13px; }
+
+.night-intro span { font-family: var(--display); letter-spacing: 0; font-size: 17px; color: #c9c0d3; }
+.night-intro b { font-size: 56px; letter-spacing: .03em; }
+.night-intro em { font-family: var(--display); font-size: 16px; }
+
+.nb-head b { letter-spacing: 0; font-family: var(--head); font-size: 22px; }
+.nb-body { font-family: var(--display); font-size: 14.5px; }
+.citation { font-family: var(--display); }
+.citation-head { letter-spacing: 0; font-family: var(--head); font-size: 17px; }
+.vip-pill { letter-spacing: .06em; }
+.v-step b { letter-spacing: 0; font-size: 24px; }
+.v-step span { font-family: var(--display); font-size: 13px; }
+.v-bar-sign, .v-row span, .gate-row b, .gate-head span, .phone-time, .phone-head span, .doc-empty, .save-info, .queue-more, .title-sub, .bribe-note span, .v-file-body { font-family: var(--display); }
+.v-match-box b { letter-spacing: .25em; }
+.v-match-box span { letter-spacing: 0; }
+.card-front { letter-spacing: .15em; }
+.ticket-ev { letter-spacing: 0; font-size: 11px; }
+.uv-btn { letter-spacing: 0; }
+.idcard-top { letter-spacing: 0; }
+.idcard-mrz { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.end-next b, .gate-head b { letter-spacing: 0; }
+.save-info { font-size: 14px; }
+
+/* telefon ekranı: içerik dikeyde ortada */
+.screen.phone-screen { justify-content: center; padding-top: 24px; }
+/* sahne görseli tabelası arabaların üstüne binmesin */
+.v-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.v-bar-wrap .v-bar-sign { position: static; font-size: 14px; color: var(--sodium); }
+.shop-item .ic { color: var(--sodium); }
+.shop-item .tx b { font-size: 16px; }
+.shop-item .tx span { font-size: 13.5px; }
+.end { justify-content: center; padding-top: 24px; }

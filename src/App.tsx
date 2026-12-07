@@ -32,12 +32,12 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 // Haftalık zorunlu giderler: her mekanın 3. ve 6. gecesinden sonra
 const BILLS: Record<string, { title: string; lines: BillLine[] }> = {
-  "arkasoda-3": { title: "1. HAFTA · EV HESABI", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }] },
-  "arkasoda-6": { title: "2. HAFTA · EV HESABI", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }, { label: "Defne'nin telefon faturası", amount: 500 }] },
-  "loca-3": { title: "3. HAFTA · EV HESABI", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }] },
-  "loca-6": { title: "4. HAFTA · EV HESABI", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }, { label: "Kombi tamiri", amount: 3500 }] },
-  "bortie-3": { title: "5. HAFTA · EV HESABI", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1600 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Annenin ilaçları", amount: 1800 }] },
-  "bortie-6": { title: "6. HAFTA · EV HESABI", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Yılbaşı, anneye hediye", amount: 2000 }] },
+  "arkasoda-3": { title: "Ev hesabı, 1. hafta", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }] },
+  "arkasoda-6": { title: "Ev hesabı, 2. hafta", lines: [{ label: "Kira payı", amount: 3000 }, { label: "Faturalar", amount: 1000 }, { label: "Mutfak", amount: 900 }, { label: "Yol", amount: 600 }, { label: "Defne'nin telefon faturası", amount: 500 }] },
+  "loca-3": { title: "Ev hesabı, 3. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }] },
+  "loca-6": { title: "Ev hesabı, 4. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1400 }, { label: "Mutfak", amount: 1100 }, { label: "Bebek'e taksi", amount: 3000 }, { label: "Telefon faturası", amount: 600 }, { label: "Kombi tamiri", amount: 3500 }] },
+  "bortie-3": { title: "Ev hesabı, 5. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar", amount: 1600 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Annenin ilaçları", amount: 1800 }] },
+  "bortie-6": { title: "Ev hesabı, 6. hafta", lines: [{ label: "Kira payı (zamlı)", amount: 4500 }, { label: "Faturalar (kış)", amount: 2400 }, { label: "Mutfak", amount: 1300 }, { label: "Maslak'a yol", amount: 2400 }, { label: "Yılbaşı, anneye hediye", amount: 2000 }] },
 };
 const KEREM: Lender = { key: "kerem", name: "Kerem Bey", line: "Süleyman yok artık, biliyorum. Avans olsun, maaşından keseriz." };
 
@@ -120,9 +120,9 @@ export function checkpointLabel(s: SaveData): string {
   const t = (v: VenueKey) => VENUES[v].title;
   switch (cp.at) {
     case "intro": return "Hikayenin başı";
-    case "night": return cp.extra ? `${t(cp.venue)} · ekstra vardiya ${cp.extra}` : `${t(cp.venue)} · ${cp.n}. gece`;
-    case "after": return cp.extra ? `${t(cp.venue)} · ekstra vardiya sonrası` : `${t(cp.venue)} · ${cp.n}. gecenin sonrası`;
-    case "gate": return `${t(cp.venue)} · ekstra vardiya`;
+    case "night": return cp.extra ? `${t(cp.venue)}, ekstra vardiya ${cp.extra}` : `${t(cp.venue)}, ${cp.n}. gece`;
+    case "after": return cp.extra ? `${t(cp.venue)}, ekstra vardiya sonrası` : `${t(cp.venue)}, ${cp.n}. gecenin sonrası`;
+    case "gate": return `${t(cp.venue)}, ekstra vardiya`;
     case "locaIntro": return "Loca'ya geçiş";
     case "bortieIntro": return "Bortie'ye geçiş";
     case "end": return "Prototip sonu";
@@ -312,7 +312,7 @@ export default function App() {
   const fresh = clues.length > nbSeen;
   const goalOf = (venue: VenueKey) => VENUES[venue];
   const label = (p: { n: number; extra: number; venue: VenueKey }) =>
-    p.extra ? `${VENUES[p.venue].title.toUpperCase()} · EKSTRA ${p.extra}` : `${VENUES[p.venue].title.toUpperCase()} · GECE ${p.n}`;
+    p.extra ? `${VENUES[p.venue].title}, ekstra vardiya ${p.extra}` : `${VENUES[p.venue].title}, ${p.n}. gece`;
 
   return (
     <div className="frame" onPointerDown={() => sound.unlock()}>

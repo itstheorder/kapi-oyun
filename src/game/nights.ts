@@ -148,7 +148,7 @@ const LOCA_F: Features = { ...ALL, dress: true, list: true };
 function base(venue: VenueKey, n: number, date: string, cap: number, parties: Party[], extra: Partial<NightConfig> = {}): NightConfig {
   const title = venue === "loca" ? "Loca" : venue === "bortie" ? "Bortie" : "Arka Soda";
   return {
-    n, venue, title, dateLabel: `Gece ${n} · ${date}`, stamp: `${title.toUpperCase()} ✦`,
+    n, venue, title, dateLabel: `${n}. gece, ${date}`, stamp: `${title.toUpperCase()} ✦`,
     capacity: cap, rules: full(cap), features: ALL, blacklist: ARKA_BL, guestList: [], parties, wage: venue === "loca" ? 3000 : venue === "bortie" ? 5000 : 1500,
     ...extra,
   };
@@ -552,9 +552,9 @@ export function buildExtra(venue: VenueKey, k: number, name: string): NightConfi
 }
 
 export const VENUES: Record<VenueKey, { nights: number; goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }> = {
-  arkasoda: { nights: 6, goalKasa: 58000, goalRep: 85, next: "LOCA", nextDesc: "Bebek · lüks kulüp", title: "Arka Soda" },
-  loca: { nights: 6, goalKasa: 120000, goalRep: 85, next: "BORTIE", nextDesc: "şehrin en büyük kulübü", title: "Loca" },
-  bortie: { nights: 6, goalKasa: 230000, goalRep: 85, next: "KLİNİK", nextDesc: "devamı yakında", title: "Bortie" },
+  arkasoda: { nights: 6, goalKasa: 58000, goalRep: 85, next: "Loca", nextDesc: "Bebek, lüks kulüp", title: "Arka Soda" },
+  loca: { nights: 6, goalKasa: 120000, goalRep: 85, next: "Bortie", nextDesc: "şehrin en büyük kulübü", title: "Loca" },
+  bortie: { nights: 6, goalKasa: 230000, goalRep: 85, next: "Klinik", nextDesc: "yakında", title: "Bortie" },
 };
 
 export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, flags: Flags = {}, g: Gender = "e"): NightConfig {

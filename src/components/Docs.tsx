@@ -38,7 +38,7 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
 export function RulesView({ rules, today }: { rules: string[]; today: string }) {
   return (
     <div className="paper rules">
-      <div className="paper-head">KAPI KURALLARI · RIZA BEY</div>
+      <div className="paper-head">Kapı kuralları</div>
       <ol>
         {rules.map((r) => (
           <li key={r}>{r}</li>
@@ -52,7 +52,7 @@ export function RulesView({ rules, today }: { rules: string[]; today: string }) 
 export function BlacklistView({ list }: { list: BlackEntry[] }) {
   return (
     <div className="paper blacklist">
-      <div className="paper-head red">KARA LİSTE</div>
+      <div className="paper-head red">Kara liste</div>
       <div className="bl-grid">
         {list.map((b) => (
           <div className="bl-item" key={b.name}>
@@ -94,7 +94,7 @@ export function SearchView({ members, done }: { members: Person[]; done: boolean
 export function GuestListView({ list, afterOne }: { list: { name: string; count: number }[]; afterOne: boolean }) {
   return (
     <div className="paper rules">
-      <div className="paper-head">REZERVASYON LİSTESİ</div>
+      <div className="paper-head">Rezervasyon listesi</div>
       <div className={`list-note ${afterOne ? "on" : ""}`}>{afterOne ? "Saat 01:00'i geçti: sadece listedekiler." : "01:00'e kadar herkes girebilir."}</div>
       <div className="glist">
         {list.map((g, i) => (
@@ -111,13 +111,13 @@ export function GuestListView({ list, afterOne }: { list: { name: string; count:
 export function TicketView({ members }: { members: Person[] }) {
   return (
     <div className="paper tickets">
-      <div className="paper-head">BİLETLER</div>
+      <div className="paper-head">Biletler</div>
       {members.map((m) => (
         <div key={m.key} className="ticket-row">
           <span className="search-face"><Avatar look={m.look} face /></span>
           {m.ticket ? (
             <div className="ticket">
-              <span className="ticket-ev">BORTIE · CANLI</span>
+              <span className="ticket-ev">Bortie, canlı konser</span>
               <b>{m.ticket.name}</b>
               <em>No {m.ticket.no}</em>
             </div>

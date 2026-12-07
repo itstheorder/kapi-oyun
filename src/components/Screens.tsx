@@ -27,14 +27,13 @@ export function Title({ save, onContinue, onStart }: { save: { name: string; lab
       <div className="wall" />
       <SoundButton className="corner" />
       <div className="title-neon">KAPI</div>
-      <div className="title-sub">çalışma adı · prototip</div>
       <div className="title-cast">
         <Avatar look={CAST.suleyman} />
       </div>
       {save ? (
         <>
           <button className="big-btn" onClick={onContinue}>Devam et</button>
-          <div className="save-info">{save.name} · {save.label}</div>
+          <div className="save-info">{save.name}, {save.label}</div>
           <button className={`link-btn ${sure ? "warn" : ""}`} onClick={() => (sure ? onStart() : setSure(true))}>
             {sure ? "Kayıt yeni oyunda silinecek. Emin misin?" : "Yeni oyun"}
           </button>
@@ -107,6 +106,12 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
   const look: Look | null =
     b.who === "anlati" ? null : b.who === "sen" ? player : b.who === "defne" || b.who === "anne" ? familyLook(b.who, player) : CAST[b.who];
   const waiting = !!b.choice && !picked[i];
+  // seçim anında sahne boş kalmasın: son konuşan kişi ya da son görsel ekranda kalır
+  let stageBeat: Beat = b;
+  if (b.choice && b.who === "anlati" && !b.visual)
+    for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; break; }
+  const stageLook: Look | null =
+    stageBeat === b ? look : stageBeat.who === "anlati" ? null : stageBeat.who === "sen" ? player : stageBeat.who === "defne" || stageBeat.who === "anne" ? familyLook(stageBeat.who, player) : CAST[stageBeat.who];
   const next = () => {
     if (waiting) return;
     sound.sfx("page");
@@ -127,14 +132,14 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
       <SoundButton className="corner" />
       <div className="scene-place" key={place}>{place}</div>
       <div className="scene-stage">
-        {b.visual ? (
-          <div className="scene-visual" key={b.visual}>
-            <SceneVisual v={b.visual} defne={familyLook("defne", player)} name={name} />
+        {stageBeat.visual ? (
+          <div className="scene-visual" key={stageBeat.visual}>
+            <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} />
           </div>
         ) : (
-          look && (
-            <div className={`scene-face ${b.who === "sen" ? "me" : ""}`} key={b.who}>
-              <Avatar look={look} />
+          stageLook && (
+            <div className={`scene-face ${stageBeat.who === "sen" ? "me" : ""}`} key={stageBeat.who}>
+              <Avatar look={stageLook} />
             </div>
           )
         )}
@@ -161,7 +166,7 @@ export function Scene({ def, name, player, onDone, onChoice }: { def: SceneDef; 
           </div>
         )}
       </div>
-      <div className="scene-tap">{waiting ? "seçimini yap" : `dokun ▸ ${i + 1}/${beats.length}`}</div>
+      <div className="scene-tap">{!waiting && i === 0 ? "Devam etmek için dokun" : ""}</div>
     </div>
   );
 }
@@ -176,14 +181,14 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
     <div className="screen summary">
       {notebook && <div className="corner-nb">{notebook}</div>}
       <div className="paper report">
-        <div className="paper-head">{label} · KAPANIŞ RAPORU</div>
+        <div className="paper-head">{label}, kapanış raporu</div>
         <div className="rep-grid">
           <span>İçeri alınan</span><b>{r.admittedCount} kişi ({r.women} K / {r.men} E)</b>
           <span>Ciro</span><b>₺{r.revenue.toLocaleString("tr-TR")}</b>
           <span>Cezalar ve zararlar</span><b className="neg">-₺{fines.toLocaleString("tr-TR")}</b>
           <span>Gecenin kasası</span><b>₺{kasa.toLocaleString("tr-TR")}</b>
-          <span>Haksız ret</span><b>{r.wrong} kişi · kaçan ₺{r.missed.toLocaleString("tr-TR")}{r.wrong ? ` · -${r.wrong}★` : ""}</b>
-          <span>Riskli misafir</span><b>{r.risky} · olay çıkan {r.incidents}</b>
+          <span>Haksız ret</span><b>{r.wrong ? `${r.wrong} kişi, kaçan ₺${r.missed.toLocaleString("tr-TR")}` : "Yok"}</b>
+          <span>Riskli misafir</span><b>{r.risky}, olay çıkan {r.incidents}</b>
           <span>Ortam dengesi</span><b className={r.balanceBonus > 0 ? "pos" : r.balanceBonus < 0 ? "neg" : ""}>{r.balanceBonus > 0 ? "Dengeli +3" : r.balanceBonus < 0 ? "Erkek ağırlıklı -4" : "Normal"}</b>
           <span>İtibar değişimi</span><b className={r.repDelta >= 0 ? "pos" : "neg"}>{r.repDelta >= 0 ? "+" : ""}{r.repDelta}</b>
         </div>
@@ -192,7 +197,7 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
             {r.violations.map((v, i) => (
               <div key={i} className="cite">
                 <span>{v.text}{v.who ? ` (${v.who})` : ""}</span>
-                <b>{v.money ? `-₺${v.money}` : ""} {v.rep ? `-${v.rep}★` : ""}</b>
+                <b>{[v.money ? `-₺${v.money.toLocaleString("tr-TR")}` : "", v.rep ? `-${v.rep} itibar` : ""].filter(Boolean).join(", ")}</b>
               </div>
             ))}
           </div>
@@ -208,7 +213,7 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
           </div>
         )}
         <div className="pay">
-          <span>Yevmiye ₺{r.wage.toLocaleString("tr-TR")} · Bahşiş ₺{r.tips.toLocaleString("tr-TR")}{r.bribes ? ` · Rüşvet ₺${r.bribes.toLocaleString("tr-TR")}` : ""}</span>
+          <span>Yevmiye ₺{r.wage.toLocaleString("tr-TR")}, bahşiş ₺{r.tips.toLocaleString("tr-TR")}{r.bribes ? `, rüşvet ₺${r.bribes.toLocaleString("tr-TR")}` : ""}</span>
           <b>Cebin: ₺{cep.toLocaleString("tr-TR")}</b>
         </div>
       </div>
@@ -239,9 +244,9 @@ export function ExtraGate({ kasa, rep, goal, onGo }: { kasa: number; rep: number
   const needR = Math.max(0, goal.goalRep - rep);
   return (
     <div className="screen extra">
-      <div className="title-neon small">EKSTRA VARDİYA</div>
+      <div className="title-neon small">Ekstra vardiya</div>
       <div className="paper report">
-        <div className="paper-head">{goal.title.toUpperCase()} · EKSİKLER</div>
+        <div className="paper-head">{goal.title}, eksikler</div>
         <div className="rep-grid">
           <span>Kasada eksik</span><b className={needK ? "neg" : "pos"}>{needK ? `₺${needK.toLocaleString("tr-TR")}` : "Tamam"}</b>
           <span>İtibarda eksik</span><b className={needR ? "neg" : "pos"}>{needR ? `${needR} puan` : "Tamam"}</b>
@@ -269,7 +274,7 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
   }, [shown]);
   return (
     <div className="screen phone-screen">
-      <div className="phone-time">04:12 · Eve dönüş yolu</div>
+      <div className="phone-time">04:12, eve dönüş yolu</div>
       <div className="phone">
         <div className="phone-head">
           <b>Bilinmeyen numara</b>
@@ -301,13 +306,13 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
 export function End({ cep, debt, profRejected, stats, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; onRestart: () => void }) {
   return (
     <div className="screen end">
-      <div className="title-neon small">PROTOTİP SONU</div>
+      <div className="title-neon small">Şimdilik bu kadar</div>
       <div className="paper report">
-        <div className="paper-head">KARİYERİN</div>
+        <div className="paper-head">Kariyerin</div>
         <div className="rep-grid">
           {stats.map((v) => (
             <Fragment key={v.title}>
-              <span>{v.title} · {v.nights} gece</span><b>₺{v.kasa.toLocaleString("tr-TR")} · {v.rep}★</b>
+              <span>{v.title}, {v.nights} gece</span><b>₺{v.kasa.toLocaleString("tr-TR")}, {v.rep} itibar</b>
             </Fragment>
           ))}
           <span>Cebin</span><b>₺{cep.toLocaleString("tr-TR")}</b>
@@ -375,7 +380,7 @@ export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string
   return (
     <div className="screen bills shop-screen">
       <div className="paper report">
-        <div className="paper-head">KAPI EKİPMANI</div>
+        <div className="paper-head">Kapı ekipmanı</div>
         <p className="end-note">Cebinde ₺{cep.toLocaleString("tr-TR")} var. Bir şey almak zorunda değilsin.</p>
       </div>
       <div className="shop">
@@ -383,7 +388,7 @@ export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string
           const has = owned.includes(g.id);
           return (
             <div key={g.id} className={`shop-item ${has ? "owned" : ""}`}>
-              <div className="ic">{g.icon}</div>
+              <div className="ic"><GearIcon id={g.id} /></div>
               <div className="tx">
                 <b>{g.title}</b>
                 <span>{g.desc}</span>
@@ -403,5 +408,31 @@ export function Shop({ cep, owned, onBuy, onDone }: { cep: number; owned: string
         <button className="big-btn" onClick={onDone}>Devam</button>
       </div>
     </div>
+  );
+}
+
+function GearIcon({ id }: { id: string }) {
+  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (id === "uv")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <rect x="3" y="9" width="11" height="6" rx="1.5" />
+        <path d="M14 8 L19 5 V19 L14 16 Z" />
+        <path d="M21 9 L23 8 M21 12 H23.5 M21 15 L23 16" />
+      </svg>
+    );
+  if (id === "dedektor")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <rect x="9.5" y="13" width="5" height="9" rx="2" />
+        <ellipse cx="12" cy="7.5" rx="5.5" ry="5.5" />
+        <ellipse cx="12" cy="7.5" rx="2.5" ry="2.5" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+      <path d="M8 3 L12 8 L16 3 L21 6 L19 21 H5 L3 6 Z" />
+      <path d="M12 8 V21 M10 11 L12 14 L14 11" />
+    </svg>
   );
 }

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { Look } from "../game/types";
 
 const INK = "#17131d";
@@ -23,18 +24,25 @@ function fit(rx: number, ry: number) {
   return `translate(100 100) scale(${rx / 54} ${ry / 62}) translate(-100 -100)`;
 }
 
-function curls(rx: number, ry: number, from: number, to: number, count: number, r: number) {
+// kare kafada bukleler de kafanın köşeli hattını izler (süperelips)
+function curls(rx: number, ry: number, from: number, to: number, count: number, r: number, sq = false) {
   const out: { x: number; y: number }[] = [];
+  const e = sq ? 2 / 5 : 1;
+  const pw = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
   for (let i = 0; i < count; i++) {
     const a = ((from + ((to - from) * i) / (count - 1)) * Math.PI) / 180;
-    out.push({ x: 100 + Math.cos(a) * (rx + 2), y: 100 + Math.sin(a) * (ry + 2) });
+    out.push({ x: 100 + pw(Math.cos(a)) * (rx + 2), y: 100 + pw(Math.sin(a)) * (ry + 2) });
   }
   return out.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} />);
 }
 
-function BackHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
+function BackHair({ l, rx: hrx, ry: hry }: { l: Look; rx: number; ry: number }) {
   const hc = l.hairColor;
   const p = { fill: hc, ...ink };
+  const sq = l.head === 3;
+  // kare kafada arka saç köşeleri de örtsün
+  const rx = sq ? hrx + 9 : hrx;
+  const ry = sq ? hry + 5 : hry;
   switch (l.hair) {
     case "uzun":
       return <path {...p} transform={fit(rx, ry)} d="M42,92 Q36,200 52,214 L148,214 Q164,200 158,92 Q150,40 100,36 Q50,40 42,92 Z" />;
@@ -47,16 +55,67 @@ function BackHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
     case "afro":
       return <ellipse {...p} cx={100} cy={86} rx={rx + 26} ry={ry + 14} />;
     case "kivircik":
-      return <g {...p}>{curls(rx, ry, 160, 380, 13, 16)}</g>;
+      return <g {...p}>{curls(hrx, hry, 160, 380, 13, 16, sq)}</g>;
     default:
       return null;
   }
+}
+
+const FRONT_D: Record<string, string> = {
+  kisa: "M46,98 Q42,38 100,34 Q158,38 154,98 Q148,68 128,62 Q100,72 72,60 Q52,68 46,98 Z",
+  kazinmis: "M48,86 Q50,42 100,38 Q150,42 152,86 Q140,60 100,57 Q60,60 48,86 Z",
+  uzun: "M46,110 Q40,34 100,32 Q160,34 156,110 Q150,64 112,58 Q86,72 62,66 Q50,82 46,110 Z",
+  topuz: "M48,96 Q46,40 100,37 Q154,40 152,96 Q146,60 100,57 Q54,60 48,96 Z",
+  kesik: "M44,118 Q40,34 100,32 Q160,34 156,118 L150,118 Q150,86 142,76 L58,76 Q50,86 50,118 Z",
+  yanayatik: "M46,98 Q44,34 106,33 Q158,40 154,92 Q150,58 116,56 Q92,58 70,50 Q50,66 46,98 Z",
+  afro: "M48,92 Q50,50 100,48 Q150,50 152,92 Q140,66 100,64 Q60,66 48,92 Z",
+  ibik: "M50,84 Q52,44 100,40 Q148,44 150,84 Q140,60 100,58 Q60,60 50,84 Z",
+};
+FRONT_D.atkuyrugu = FRONT_D.topuz;
+
+// Kare kafada ön saç: saç şekli dışa doğru büyütülür, dış hattı kafanın köşeli çizgisiyle kesilir,
+// sonra o köşeli hat saçın üstüne yeniden çizilir. Böylece saç da kafa gibi köşeli görünür.
+function SquareHair({ d, rx, ry, fill, opacity, stroke = true }: { d: string; rx: number; ry: number; fill: string; opacity?: number; stroke?: boolean }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const t = `${fit(rx, ry)} translate(100 66) scale(1.24 1.18) translate(-100 -66)`;
+  const box = { x: 100 - rx - 1, y: 100 - ry - 1, width: rx * 2 + 2, height: ry * 2 + 2, rx: 31 };
+  return (
+    <g opacity={opacity}>
+      <defs>
+        <clipPath id={`h${id}a`}><rect {...box} /></clipPath>
+        <clipPath id={`h${id}b`}><path d={d} transform={t} /></clipPath>
+      </defs>
+      <g clipPath={`url(#h${id}a)`}>
+        <path d={d} transform={t} fill={fill} {...(stroke ? ink : {})} />
+      </g>
+      {stroke && (
+        <g clipPath={`url(#h${id}b)`}>
+          <rect {...box} fill="none" {...ink} />
+        </g>
+      )}
+    </g>
+  );
 }
 
 function FrontHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
   const hc = l.hairColor;
   const p = { fill: hc, ...ink };
   const t = fit(rx, ry);
+  if (l.head === 3 && l.hair !== "kivircik" && l.hair !== "dazlak" && FRONT_D[l.hair]) {
+    if (l.hair === "ibik")
+      return (
+        <g>
+          <SquareHair d={FRONT_D.ibik} rx={rx} ry={ry} fill={hc} opacity={0.35} stroke={false} />
+          <path {...p} transform={t} d="M88,64 Q82,22 100,8 Q118,22 112,64 Z" />
+        </g>
+      );
+    return (
+      <g>
+        <SquareHair d={FRONT_D[l.hair]} rx={rx} ry={ry} fill={hc} opacity={l.hair === "kazinmis" ? 0.75 : undefined} />
+        {l.hair === "yanayatik" && <path transform={t} d="M70,50 Q84,44 96,40" stroke={shade(hc, 1.6)} strokeWidth={3} fill="none" strokeLinecap="round" />}
+      </g>
+    );
+  }
   switch (l.hair) {
     case "kisa":
       return <path {...p} transform={t} d="M46,98 Q42,38 100,34 Q158,38 154,98 Q148,68 128,62 Q100,72 72,60 Q52,68 46,98 Z" />;
@@ -86,7 +145,7 @@ function FrontHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
     case "afro":
       return <path {...p} transform={t} d="M48,92 Q50,50 100,48 Q150,50 152,92 Q140,66 100,64 Q60,66 48,92 Z" />;
     case "kivircik":
-      return <g {...p}>{curls(rx - 4, ry - 6, 200, 340, 8, 13)}</g>;
+      return <g {...p}>{curls(rx - 4, ry - 6, 200, 340, 8, 13, l.head === 3)}</g>;
     case "dazlak":
       return (
         <g>

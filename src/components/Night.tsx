@@ -222,11 +222,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       a.bribesCaught++;
       a.rep -= br.caught.rep;
       a.violations.push(br.caught);
-      msgs.push({ kind: "slip", lines: [`${br.caught.text} · -${br.caught.rep}★`] });
+      msgs.push({ kind: "slip", lines: [`${br.caught.text}. İtibar -${br.caught.rep}`] });
     }
 
-    if (out.violations.length) msgs.push({ kind: "slip", lines: out.violations.map((v) => `${v.text}${v.money ? ` · -₺${v.money}` : ""}`) });
-    if (out.rewards.length) msgs.push({ kind: "reward", lines: out.rewards.map((r) => `${r.text}${r.money ? ` · +₺${r.money}` : ""}${r.tip ? ` · cebine ₺${r.tip}` : ""}`) });
+    if (out.violations.length) msgs.push({ kind: "slip", lines: out.violations.map((v) => `${v.text}${v.money ? `, -₺${v.money.toLocaleString("tr-TR")}` : ""}`) });
+    if (out.rewards.length) msgs.push({ kind: "reward", lines: out.rewards.map((r) => `${r.text}${r.money ? `, +₺${r.money.toLocaleString("tr-TR")}` : ""}${r.tip ? `, cebine ₺${r.tip.toLocaleString("tr-TR")}` : ""}`) });
 
     // Süleyman: her risk türünü sadece ilk seferde, ilk 3 gece açıklar
     if (mentorHere && cfg.n <= 3 && !cfg.extra) {
@@ -520,9 +520,9 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         {toast && <div className="toast">{toast}</div>}
         {intro && (
           <div className="night-intro">
-            <span>{cfg.extra ? "EKSTRA VARDİYA" : `GECE ${cfg.n}`}</span>
-            <b>{cfg.title.toUpperCase()}</b>
-            <em>{cfg.dateLabel.split("·")[1]?.trim()}</em>
+            <span>{cfg.extra ? "Ekstra vardiya" : `${cfg.n}. gece`}</span>
+            <b>{cfg.title}</b>
+            {!cfg.extra && <em>{cfg.dateLabel.split(", ")[1]}</em>}
           </div>
         )}
       </section>
@@ -558,7 +558,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {tab === "kurallar" && (
             <RulesView
               rules={cfg.rules}
-              today={`Bugün: ${cfg.venue === "bortie" ? "Aralık" : cfg.venue === "loca" ? "Kasım" : "Ekim"} 2026 · ${(cfg.features.minAge ?? 18) === 21 ? "21 yaş sınırı: 2005 ve öncesi doğumlu" : "18 yaş sınırı: 2008 ve öncesi doğumlu"}`}
+              today={`Bugün: ${cfg.venue === "bortie" ? "Aralık" : cfg.venue === "loca" ? "Kasım" : "Ekim"} 2026. ${(cfg.features.minAge ?? 18) === 21 ? "21 yaş sınırı: 2005 ve öncesi doğumlu" : "18 yaş sınırı: 2008 ve öncesi doğumlu"}`}
             />
           )}
           {party && tab === "bilet" && <TicketView members={members} />}

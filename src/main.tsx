@@ -1,10 +1,12 @@
 import { createRoot } from "react-dom/client";
-import "@fontsource/rubik/latin-500.css";
-import "@fontsource/rubik/latin-ext-500.css";
-import "@fontsource/rubik/latin-800.css";
-import "@fontsource/rubik/latin-ext-800.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-ext-500.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-ext-500.css";
+import "@fontsource/barlow/latin-700.css";
+import "@fontsource/barlow/latin-ext-700.css";
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-ext-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/barlow-condensed/latin-ext-700.css";
 import "./styles.css";
 import App from "./App";
 import Gallery from "./components/Gallery";

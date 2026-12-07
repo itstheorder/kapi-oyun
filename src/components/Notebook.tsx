@@ -11,7 +11,7 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
     <div className="nb-wrap" onClick={onClose}>
       <div className="nb" onClick={(e) => e.stopPropagation()}>
         <div className="nb-head">
-          <b>DEFTER</b>
+          <b>Defter</b>
           <button className="nb-x" onClick={onClose} aria-label="Kapat">×</button>
         </div>
         <div className="nb-tabs">
