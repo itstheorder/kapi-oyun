@@ -1,8 +1,11 @@
 import Avatar from "./Avatar";
+import VenueArt from "./VenueArt";
+import CallVisual from "./CallVisual";
+import { CAST } from "../game/cast";
 import type { Look } from "../game/types";
 import type { Visual } from "../game/story";
 
-export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look; name: string }) {
+export default function SceneVisual({ v, defne, name, talkLook, time, callKey, text }: { v: Visual; defne: Look; name: string; talkLook?: Look | null; time?: string; callKey?: string; text?: string }) {
   switch (v) {
     case "defne":
       return (
@@ -56,12 +59,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "arkasoda":
       return (
         <div className="v-bar-wrap">
-          <div className="v-bar">
-            <div className="wall" />
-            <div className="v-bar-neon">ARKA SODA</div>
-            <div className="v-bar-door" />
-            <div className="v-bar-lamp" />
-          </div>
+          <VenueArt v="arkasoda" />
           <div className="v-bar-sign">Moda, Kadıköy</div>
         </div>
       );
@@ -106,13 +104,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "locadis":
       return (
         <div className="v-bar-wrap">
-          <div className="v-bar loca">
-            <div className="v-bar-neon gold">LOCA</div>
-            <div className="v-bar-door" />
-            <div className="v-bar-lamp" />
-            <div className="v-car c1" />
-            <div className="v-car c2" />
-          </div>
+          <VenueArt v="loca" />
           <div className="v-bar-sign">Bebek, Cevdet Paşa Cd.</div>
         </div>
       );
@@ -144,13 +136,7 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "bortiedis":
       return (
         <div className="v-bar-wrap">
-          <div className="v-bar bortie">
-            <div className="v-bar-neon violet">BORTIE</div>
-            <div className="v-bar-door" />
-            <div className="v-bar-lamp" />
-            <div className="v-car c1" />
-            <div className="v-car c2" />
-          </div>
+          <VenueArt v="bortie" />
           <div className="v-bar-sign">Maslak, eski fabrika</div>
         </div>
       );
@@ -193,13 +179,45 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
         </div>
       );
     case "arama":
+      return <CallVisual time={time} />;
+    case "gorusme":
+      return <CallVisual talk look={talkLook} time={time} callKey={callKey} />;
+    case "mesaj": {
+      const q = text?.match(/"([^"]+)"/)?.[1] ?? "";
+      const from = /Defne/.test(text ?? "") ? "Defne" : /Süleyman/.test(text ?? "") ? "Süleyman Ağabey" : "Bilinmeyen numara";
       return (
-        <div className="v-call">
-          <div className="v-call-ring"><span /><span /><span /></div>
-          <div className="v-call-face">?</div>
-          <b>Gizli numara</b>
-          <em>arıyor...</em>
-          <div className="v-call-btns"><i className="no" /><i className="yes" /></div>
+        <div className="v-lock">
+          <div className="v-lock-time">{time ?? "05:30"}</div>
+          <div className="v-lock-date">Perşembe</div>
+          <div className="v-lock-note">
+            <div className="v-lock-head"><i /> <b>Mesajlar</b><span>şimdi</span></div>
+            <b>{from}</b>
+            <p>{q}</p>
+          </div>
+        </div>
+      );
+    }
+    case "kurucular":
+      return (
+        <div className="v-file founders">
+          <div className="v-file-tab">KLİNİK, KURUCU ÜYELER</div>
+          <div className="v-file-body">
+            <div>1. Selim Gür</div>
+            <div>2. Haluk Bayrak</div>
+            <div className="blur">3. ████████ (yurt dışı)</div>
+            <div className="blur">4. ████████ (yurt dışı)</div>
+            <div className="hit">5. Öner Tüter</div>
+          </div>
+        </div>
+      );
+    case "oner":
+      return (
+        <div className="v-oner">
+          <div className="v-oner-photo">
+            <Avatar look={CAST.profesor} />
+          </div>
+          <div className="v-oner-name">ÖNER TÜTER</div>
+          <div className="v-oner-tag">Üye no: K-0001, kurucu</div>
         </div>
       );
     case "sokak":
@@ -249,13 +267,8 @@ export default function SceneVisual({ v, defne, name }: { v: Visual; defne: Look
     case "klinikdis":
       return (
         <div className="v-bar-wrap">
-          <div className="v-bar klinik">
-            <div className="v-bar-neon gold">KLİNİK</div>
-            <div className="v-bar-door" />
-            <div className="v-bar-lamp" />
-            <div className="v-car c1" />
-          </div>
-          <div className="v-bar-sign">Nişantaşı, üyelere özel</div>
+          <VenueArt v="klinik" />
+          <div className="v-bar-sign">Nişantaşı, tabelasız kapı</div>
         </div>
       );
     case "kartvizit":

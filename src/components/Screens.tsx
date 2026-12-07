@@ -5,7 +5,7 @@ import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, ROLES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
@@ -116,8 +116,28 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   // anlatı ekranında görsel yoksa yere göre ortam görseli
   if (stageBeat === b && b.who === "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: sceneVisualFor(place, b.text) };
   else if (stageBeat.who === "anlati" && !stageBeat.visual) stageBeat = { ...stageBeat, visual: sceneVisualFor(place, stageBeat.text) };
+  // gizli numaradan telefon görüşmesi: konuşulurken telefon ekranı kalır, süre işler
+  const lookOf = (w: Beat["who"]): Look | null =>
+    w === "anlati" ? null : w === "sen" ? player : w === "defne" || w === "anne" ? familyLook(w, player) : w === "nazli" && player.gender === "k" ? CAST.mesut : CAST[w];
+  let clock = "05:10";
+  for (let k = 0; k <= i; k++) {
+    const mt = beats[k].place?.match(/\d\d:\d\d/);
+    if (mt) clock = mt[0];
+  }
+  let talkLook: Look | null = null;
+  if (/gizli numara/i.test(place)) {
+    for (let k = i; k >= 0; k--) {
+      if (beats[k].who !== "sen" && beats[k].who !== "anlati") { talkLook = lookOf(beats[k].who); break; }
+      if (beats[k].place && !/gizli numara/i.test(beats[k].place!)) break;
+    }
+    if (b.who !== "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: "gorusme" };
+  }
   const stageLook: Look | null =
     stageBeat.who === b.who && stageBeat.text === b.text ? look : stageBeat.who === "anlati" ? null : stageBeat.who === "sen" ? player : stageBeat.who === "defne" || stageBeat.who === "anne" ? familyLook(stageBeat.who, player) : stageBeat.who === "nazli" && player.gender === "k" ? CAST.mesut : CAST[stageBeat.who];
+  // isim ortaya çıktığı an
+  useEffect(() => {
+    if (stageBeat.visual === "oner" && (i === 0 || beats[i - 1].visual !== "oner")) sound.sfx("bad");
+  }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => {
     if (waiting) return;
     sound.sfx("page");
@@ -133,6 +153,8 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     setI(i + 1);
   };
   const who = b.who === "sen" ? name : b.who === "anlati" ? "" : gtext(b.name ?? NAMES[b.who], player.gender);
+  // isimler akılda kalsın: kim olduğu adın yanında yazar (kimliği henüz bilinmiyorsa yazmaz)
+  const role = b.who !== "sen" && b.who !== "anlati" && !b.name ? ROLES[b.who] : undefined;
   return (
     <div className="screen scene" onClick={next}>
       <SoundButton className="corner" />
@@ -140,7 +162,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
       <div className="scene-stage">
         {stageBeat.visual ? (
           <div className="scene-visual" key={stageBeat.visual}>
-            <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} />
+            <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} talkLook={talkLook} time={clock} callKey={`${def.id}|${place}`} text={gtext(stageBeat.text, player.gender)} />
           </div>
         ) : (
           stageLook && (
@@ -159,6 +181,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
               </span>
             )}
             {who}
+            {role && <small className="scene-role">{role}</small>}
           </div>
         )}
         <div className="scene-text">
@@ -180,12 +203,12 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   );
 }
 
-export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook }: { r: NightResult; totalKasa: number; rep: number; cep: number; goal: Goal; label: string; onNext: () => void; notebook?: React.ReactNode }) {
+export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook, mentor, boss }: { r: NightResult; totalKasa: number; rep: number; cep: number; goal: Goal; label: string; onNext: () => void; notebook?: React.ReactNode; mentor: boolean; boss: string }) {
   const fines = r.violations.reduce((s, v) => s + v.money, 0);
   const kasa = r.revenue - fines;
   const bad = r.violations.filter((v) => v.risk > 0 || v.money > 0).length;
   const comment =
-    bad === 0 ? "Temiz iş. Baban görse gurur duyardı." : bad <= 2 ? "Fena değil. Ama gözünü dört aç." : "Böyle giderse Rıza Bey ikimizi de kapı dışarı eder.";
+    bad === 0 ? "Temiz iş. Baban görse gurur duyardı." : bad <= 2 ? "Fena değil. Ama gözünü dört aç." : `Böyle giderse ${boss} ikimizi de kapı dışarı eder.`;
   return (
     <div className="screen summary">
       {notebook && <div className="corner-nb">{notebook}</div>}
@@ -226,10 +249,12 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook 
           <b>Cebin: ₺{cep.toLocaleString("tr-TR")}</b>
         </div>
       </div>
-      <div className="coach static">
-        <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
-        <div className="coach-text"><b>Süleyman Ağabey</b><T text={comment} /></div>
-      </div>
+      {mentor && (
+        <div className="coach static">
+          <div className="coach-face"><Avatar look={CAST.suleyman} face /></div>
+          <div className="coach-text"><b>Süleyman Ağabey</b><T text={comment} /></div>
+        </div>
+      )}
       <Gate kasa={totalKasa} rep={rep} goal={goal} />
       <button className="big-btn" onClick={onNext}>Devam</button>
     </div>

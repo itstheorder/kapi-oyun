@@ -406,6 +406,9 @@ export default function App() {
               goal={goalOf(phase.venue)}
               label={label(phase)}
               onNext={afterSummary}
+              // Süleyman Bortie 4. gecenin sonunda gidiyor; sonraki özetlerde yok
+              mentor={phase.venue === "arkasoda" || phase.venue === "loca" || (phase.venue === "bortie" && !phase.extra && phase.n <= 4)}
+              boss={phase.venue === "arkasoda" ? "Rıza Bey" : phase.venue === "loca" ? "Selim Bey" : "Kerem Bey"}
               notebook={<NotebookButton fresh={fresh} onClick={openNb} />}
             />
           )}

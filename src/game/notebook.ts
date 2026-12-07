@@ -111,9 +111,9 @@ export const ENTRIES: Entry[] = [
   { id: "ip_ofis", kind: "ipucu", title: "Kerem'in odası", text: () => "Biri girip çıkmış. Giriş defterinde yok, kameralarda yok. Kameraların yerini bilen biri." },
   { id: "ip_klinik", kind: "ipucu", title: "Klinik", text: () => "Nişantaşı'nda üyelikle girilen bir kulüp. Doktor'un parasının izi oraya çıkıyor." },
   { id: "ip_sule_tel", kind: "ipucu", title: "Süleyman aradı", text: () => "Gizli numaradan aradı: \"Klinik'te kimseye güvenme. Kurucu üyelere hiç.\"" },
-  { id: "ip_senet", kind: "ipucu", title: "Babanın senedi", text: () => "Klinik'in kasasında babanın adına bir senet var, karşılığı annenin evi. Süleyman yıllarca taksidini ödemiş. Sahibini Leyla söylemiyor." },
+  { id: "ip_senet", kind: "ipucu", title: "Babanın senedi", text: () => "Klinik'in kasasında babanın adına bir senet var, karşılığı annenin evi. Süleyman yıllarca taksidini ödemiş. Sahibini Leyla Hanım söylemiyor." },
   { id: "ip_defne_k3", kind: "ipucu", title: "Defne'yle buluşma", text: () => "Doktor, Klinik'in kurucu üyelerinden biri. {nazlinin} ekibinde sızıntı var." },
-  { id: "ip_kurucular", kind: "ipucu", title: "Kurucu üyeler", text: () => "Selim Gür, Haluk Bayrak, yurt dışında iki ortak ve Öner Tüter. {nazli} Haluk'tan şüpheleniyor." },
+  { id: "ip_kurucular", kind: "ipucu", title: "Kurucu üyeler", text: () => "Selim Gür, Haluk Bayrak, yurt dışında iki ortak ve Öner Tüter. Öner Tüter, herkesin Ağabey dediği adam. {nazli} hâlâ Haluk'tan şüpheleniyor." },
   { id: "ip_anahtar", kind: "ipucu", title: "Üst kat", text: () => "Ağabey: \"Bu şehirde her kapının bir anahtarı vardır. Ben anahtarları toplarım.\"" },
   { id: "ip_doktor", kind: "ipucu", title: "Doktor", text: () => "Kulüpler üzerinden kara parayı yöneten adam. Herkes ona Doktor diyor. Yüzünü gören yok." },
 ];

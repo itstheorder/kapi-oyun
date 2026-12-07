@@ -678,7 +678,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
   const nazli = cast(r, { ...CAST.nazli, outfit: "elbise", outfitColor: "#1a1a24", mouth: "duz" }, "Nazlı Aral", 34, { spend: 1500, vibe: 1, items: ["Cüzdan", "Telefon", "Kulaklık"] });
   const parties = mix(r, [
     [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "ceket" } })], ["İyi seneler!"], { coach: "Yılbaşı gecesi. Kurucu üyeler toplantıda, yukarı kat kapalı. Kapıda tek hata istemiyorum." })],
-    [4, party([nazli], ["Üye kartım burada.", "Bu gece ne olursa olsun, kapıdan ayrılma."], { story: "nazli_k6", mustRead: true })],
+    [4, party([nazli], ["Üye kartım burada.", "Bu gece gözüm üstünde olacak. Kapıdan ayrılma."], { story: "nazli_k6", mustRead: true })],
     [8, party([npc.ozan(r), npc.duru(r)], ["Kanka iyi seneler! Gece yarısı dans var!"])],
     [12, party([prof()], ["İyi seneler kardeşim.", "Bu gece benim gecem. Kapanışta yukarıda olacağım."], { story: "profesor_k6", mustRead: true })],
   ], 15, o);

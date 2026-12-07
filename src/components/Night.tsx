@@ -63,7 +63,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const [queue, setQueue] = useState<Msg[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [anim, setAnim] = useState<null | "in" | "out">(null);
-  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [items, setItems] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [intro, setIntro] = useState(true);
@@ -77,8 +77,25 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     inside: 0, women: 0, men: 0, revenue: 0, tips: 0, rep: 0, risk: 0,
     violations: [] as Violation[], rewards: [] as Reward[], wrong: 0, missed: 0, profRejected: false, risky: 0, incidents: 0, bribes: 0, bribesCaught: 0,
   });
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean; d: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
+  const dxNow = useRef(0);
+  // sürükleme React yeniden çizimi olmadan, doğrudan stil değişkenleriyle akar
+  const paint = (d: number) => {
+    dxNow.current = d;
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.setProperty("--dx", `${d}px`);
+    el.style.setProperty("--rot", `${d / 18}deg`);
+    el.style.setProperty("--fade", `${Math.min(1, Math.abs(d) / 50)}`);
+    el.style.setProperty("--pin", `${Math.max(0, Math.min(1, d / 70))}`);
+    el.style.setProperty("--pout", `${Math.max(0, Math.min(1, -d / 70))}`);
+  };
+  const setDx = (d: number) => {
+    cancelAnimationFrame(raf.current);
+    paint(d);
+  };
   const [stage, setStage] = useState({ w: 390, h: 320 });
 
   useEffect(() => {
@@ -294,7 +311,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     } else if (s === "haluk_k2" && admitted.length) {
       msgs.push({ kind: "note", text: "Haluk bütün gece kapıya yakın bir masada oturdu. Her açılışta kapıya baktı." });
     } else if (s === "nazli_k6") {
-      msgs.push({ kind: "note", text: "{nazli} yanından geçerken kulağına eğildi: \"Kapanışta yukarı çıkma. Biz geleceğiz.\"" });
+      msgs.push({ kind: "note", text: "{nazli} yanından geçerken kulağına eğildi: \"Kapanışta seni yukarı çağıracaklar. Çıkmadan önce arka sokağa gel.\"" });
     } else if (s === "nazli_kapi") {
       msgs.push(
         admitted.length
@@ -395,20 +412,27 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   });
 
   function onDown(e: React.PointerEvent) {
-    drag.current = { x: e.clientX, y: e.clientY, moved: false };
+    if (anim) return;
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, d: 0 };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDragging(true);
   }
   function onMove(e: React.PointerEvent) {
     if (!drag.current) return;
     const d = e.clientX - drag.current.x;
     if (Math.abs(d) > 6) drag.current.moved = true;
-    setDx(d);
+    drag.current.d = d;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => paint(d));
   }
   function onUp(e: React.PointerEvent) {
     if (!drag.current) return;
     const d = e.clientX - drag.current.x;
     const moved = drag.current.moved;
     drag.current = null;
+    cancelAnimationFrame(raf.current);
+    paint(d);
+    setDragging(false);
     if (d > 90) decide(true);
     else if (d < -90) decide(false);
     else {
@@ -441,6 +465,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
   const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
   const spk = Math.max(0, members.findIndex((m) => m.key === lineWho));
+  const speaker = members[spk];
   const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size : 0;
   const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
@@ -509,7 +534,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           )}
         </div>
 
-        <div className="stage" ref={stageRef}>
+        <div className={`stage ${anim ? "flying" : ""}`} ref={stageRef}>
           {/* arkada bekleyen sıra: sonraki misafirler bulanık */}
           <div className="queue-bg">
             {cfg.parties.slice(idx + 1, idx + 4).flatMap((p) => p.members).slice(0, 5).map((m, i) => (
@@ -523,20 +548,20 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               <div
                 className={`bubble ${party.mustRead && line < party.lines.length - 1 ? "must" : ""} ${shake ? "shake" : ""}`}
                 key={`b${shake}`}
-                style={{ bottom: bubbleBottom, opacity: anim ? undefined : Math.max(0, 1 - Math.abs(dx) / 50), left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
+                style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
+                {speaker && <span className="bubble-name">{speaker.name}</span>}
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />
                 {line < party.lines.length - 1 && <span className="more">▸</span>}
               </div>
               <div
                 key={party.id}
-                className={`guest ${anim === "in" ? "fly-in" : anim === "out" ? "fly-out" : "enter"}`}
-                style={!anim ? { transform: `translateX(${dx}px) rotate(${dx / 18}deg)` } : undefined}
+                className={`guest ${anim === "in" ? "fly-in" : anim === "out" ? "fly-out" : "enter"} ${dragging ? "dragging" : ""}`}
                 onPointerDown={onDown}
                 onPointerMove={onMove}
                 onPointerUp={onUp}
-                onPointerCancel={() => { drag.current = null; setDx(0); }}
+                onPointerCancel={() => { drag.current = null; setDragging(false); setDx(0); }}
               >
                 <div className="members">
                   {members.map((m, i) => (
@@ -547,10 +572,10 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                   ))}
                 </div>
               </div>
-              {!anim && dx !== 0 && (
+              {!anim && (
                 <>
-                  <div className="swipe-stamp in" style={{ bottom: bubbleBottom, opacity: Math.max(0, Math.min(1, dx / 70)) }}>İÇERİ</div>
-                  <div className="swipe-stamp out" style={{ bottom: bubbleBottom, opacity: Math.max(0, Math.min(1, -dx / 70)) }}>RET</div>
+                  <div className="swipe-stamp in" style={{ bottom: bubbleBottom }}>İÇERİ</div>
+                  <div className="swipe-stamp out" style={{ bottom: bubbleBottom }}>RET</div>
                 </>
               )}
               <div className="rope" />
