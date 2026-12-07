@@ -5,7 +5,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "single": "vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
@@ -18,7 +20,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   },
   "private": true,
   "type": "module"

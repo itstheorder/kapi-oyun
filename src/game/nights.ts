@@ -1,4 +1,3 @@
-import { m } from "./money";
 import { makeRng, type Rng } from "./rng";
 import { makePerson, makeCard, randomLook, randomName, type PersonOpts } from "./people";
 import { CAST, familyLook } from "./cast";
@@ -28,7 +27,7 @@ function cast(r: Rng, look: Look, name: string, age: number, extra: Partial<Pers
     blacklisted: false,
     items: ["Cüzdan", "Telefon", "Anahtar"],
     weapon: false,
-    spend: 700,
+    spend: 2800,
     vibe: 2,
     ...extra,
   };
@@ -36,20 +35,20 @@ function cast(r: Rng, look: Look, name: string, age: number, extra: Partial<Pers
 
 // ---------------- kalıcı NPC'ler ----------------
 const npc = {
-  tamer: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.tamer, "Tamer Koç", 44, { regular: "tamer", tip: 200, spend: 900, ...extra }),
+  tamer: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.tamer, "Tamer Koç", 44, { regular: "tamer", tip: 800, spend: 3600, ...extra }),
   prof: (r: Rng, extra: Partial<Person> = {}) =>
-    cast(r, CAST.profesor, "Öner Tüter", 41, { regular: "profesor", spend: 1200, vibe: 2, items: ["Cüzdan", "Dolma kalem", "Termos bardak"], ...extra }),
-  bora: (r: Rng) => cast(r, CAST.bora, "Kaan Erdem", 29, { regular: "bora", spend: 300, vibe: 2, items: ["Gitar penası", "Telefon", "Kablo"] }),
+    cast(r, CAST.profesor, "Öner Tüter", 41, { regular: "profesor", spend: 4800, vibe: 2, items: ["Cüzdan", "Dolma kalem", "Termos bardak"], ...extra }),
+  bora: (r: Rng) => cast(r, CAST.bora, "Kaan Erdem", 29, { regular: "bora", spend: 1200, vibe: 2, items: ["Gitar penası", "Telefon", "Kablo"] }),
   can: (r: Rng, fakeAge: number) => {
     const p = makePerson(r, "can" + uid++, { gender: "e", age: 17, fakeId: true, fakeAge, look: CAST.can, name: "Can Demir" });
     p.look = { ...CAST.can };
     return p;
   },
-  nur: (r: Rng) => cast(r, CAST.nur, "Nur Erdem", 71, { regular: "nur", tip: 1000, spend: 2400, vibe: 2, items: ["Cüzdan", "Yelpaze", "İnci kolye kutusu"] }),
-  duru: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.duru, "Duru Aksoy", 23, { regular: "duru", spend: 1800, vibe: 2, items: ["Telefon", "Halka ışık", "Ruj"], ...extra }),
+  nur: (r: Rng) => cast(r, CAST.nur, "Nur Erdem", 71, { regular: "nur", tip: 4000, spend: 9600, vibe: 2, items: ["Cüzdan", "Yelpaze", "İnci kolye kutusu"] }),
+  duru: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.duru, "Duru Aksoy", 23, { regular: "duru", spend: 7200, vibe: 2, items: ["Telefon", "Halka ışık", "Ruj"], ...extra }),
   ozan: (r: Rng, extra: Partial<Person> = {}) =>
-    cast(r, CAST.ozan, "Ozan Dehmen", 27, { regular: "ozan", tip: 500, spend: 2500, vibe: 2, items: ["Cüzdan", "Güneş gözlüğü kılıfı", "Araç anahtarı", "Vape"], ...extra }),
-  arda: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.arda, "Arda Kurt", 26, { regular: "arda", tip: 600, spend: 3000, vibe: 2, items: ["Cüzdan", "Telefon", "Araba anahtarı"], ...extra }),
+    cast(r, CAST.ozan, "Ozan Dehmen", 27, { regular: "ozan", tip: 2000, spend: 10_000, vibe: 2, items: ["Cüzdan", "Güneş gözlüğü kılıfı", "Araç anahtarı", "Vape"], ...extra }),
+  arda: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.arda, "Arda Kurt", 26, { regular: "arda", tip: 2400, spend: 12_000, vibe: 2, items: ["Cüzdan", "Telefon", "Araba anahtarı"], ...extra }),
 };
 
 // ---------------- rastgele kalabalık ----------------
@@ -122,7 +121,7 @@ function filler(r: Rng, o: FillOpts): Party {
   let bribe: Party["bribe"];
   const shady = members.find((m) => !m.card || m.fakeId || m.age < 18 || m.drunk || m.weapon || ((o.formal ?? false) && (m.look.outfit === "kapusonlu" || m.look.outfit === "tisort")));
   if (o.bribe && shady && r.chance(o.bribe)) {
-    bribe = { key: shady.key, amount: (o.formal ? r.int(5, 20) : r.int(2, 10)) * 100 };
+    bribe = { key: shady.key, amount: (o.formal ? r.int(5, 20) : r.int(2, 10)) * 400 };
     lines.push(r.pick(BRIBE_LINES));
   }
   const p = party(members, lines, { bond, bribe });
@@ -166,7 +165,7 @@ function base(venue: VenueKey, n: number, date: string, cap: number, parties: Pa
   const title = venue === "loca" ? "Loca" : venue === "bortie" ? "Bortie" : venue === "klinik" ? "Klinik" : "Arka Soda";
   return {
     n, venue, title, dateLabel: `${n}. gece, ${date}`, stamp: `${title.toLocaleUpperCase("tr-TR")} ✦`,
-    capacity: cap, rules: full(cap), features: ALL, blacklist: ARKA_BL, guestList: [], parties, wage: venue === "loca" ? 3000 : venue === "bortie" ? 5000 : venue === "klinik" ? 7000 : 1500,
+    capacity: cap, rules: full(cap), features: ALL, blacklist: ARKA_BL, guestList: [], parties, wage: venue === "loca" ? 12_000 : venue === "bortie" ? 20_000 : venue === "klinik" ? 28_000 : 6000,
     ...extra,
   };
 }
@@ -201,7 +200,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
   }
 
   if (n === 2) {
-    const kenan = cast(r, { ...CAST.kenan, drunk: true }, "Kenan Arslan", 31, { drunk: true, spend: 400, vibe: 0 });
+    const kenan = cast(r, { ...CAST.kenan, drunk: true }, "Kenan Arslan", 31, { drunk: true, spend: 1600, vibe: 0 });
     const husband = P(r, { gender: "e", age: 35, drunk: true });
     const wife = P(r, { gender: "k", age: 33 });
     const parties: Party[] = [
@@ -214,7 +213,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
       party([kenan], ["Ne bakıyon? Geçen hafta da girdim ben.", "Çekil önümden."], { story: "kenan", mustRead: true }),
       party([P(r, { gender: "e" }), P(r, { gender: "k" }), P(r, { gender: "e" }), P(r, { gender: "k" })], ["Dört kişiyiz, çifttik zaten."], { story: "suleyman_leaves" }),
       party([P(r, { gender: "k", age: 17, look: { young: true } })], ["Annem biliyor geldiğimi, sorun yok."]),
-      party([prof({ tip: 500 })], [`Akşamın hayırlı olsun ${name}.`, "Süleyman anlattı. Kardeşin için çok üzgünüm.", "Bir ihtiyacın olursa çekinme. Bu şehirde herkes birini tanır."], { story: "profesor2", mustRead: true }),
+      party([prof({ tip: 2000 })], [`Akşamın hayırlı olsun ${name}.`, "Süleyman anlattı. Kardeşin için çok üzgünüm.", "Bir ihtiyacın olursa çekinme. Bu şehirde herkes birini tanır."], { story: "profesor2", mustRead: true }),
       party([P(r, { gender: "e" }), P(r, { gender: "e" })], ["İkimiz sadece, bir bira içip çıkacağız."]),
       party([P(r, { gender: "k" })], ["İyi akşamlar."]),
       party([husband, wed(husband, wife)], ["Kocam biraz fazla içti ama ben iyiyim...", "Ben de iyiyim! Hıçk."], r.chance(0.6) ? { bond: { key: wife.key, line: "Kocam yoksa ben de yokum." } } : {}),
@@ -228,12 +227,12 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
   }
 
   if (n === 3) {
-    const kenan = cast(r, { ...CAST.kenan, cap: true, glasses: true, mouth: "gulus" }, "Kenan Arslan", 31, { blacklisted: true, spend: 400, vibe: 0, card: makeCard(r, "Kenan Arslan", 31, { ...CAST.kenan }) });
-    const sinan = cast(r, { ...CAST.sinan, hair: "kazinmis", facial: "sakal" }, "Sinan Polat", 28, { blacklisted: true, spend: 300, vibe: 0, card: makeCard(r, "Sinan Polat", 28, { ...CAST.sinan }) });
+    const kenan = cast(r, { ...CAST.kenan, cap: true, glasses: true, mouth: "gulus" }, "Kenan Arslan", 31, { blacklisted: true, spend: 1600, vibe: 0, card: makeCard(r, "Kenan Arslan", 31, { ...CAST.kenan }) });
+    const sinan = cast(r, { ...CAST.sinan, hair: "kazinmis", facial: "sakal" }, "Sinan Polat", 28, { blacklisted: true, spend: 1200, vibe: 0, card: makeCard(r, "Sinan Polat", 28, { ...CAST.sinan }) });
     const parties = mix(r, [
       [0, party([P(r, { gender: "k" }), P(r, { gender: "e" })], ["Selam, iki kişiyiz."], { coach: "Kara liste aşağıda, sekmesinde duruyor. Bu hafta Moda'da bıçaklama oldu. Şüphelendiğin herkesin üstünü 'Üst ara' sekmesinden ara." })],
       [1, party([P(r, { gender: "e", age: 27, weapon: "Kelebek bıçak", look: { mouth: "sirit", brows: 2 } })], ["Acelem var {abi}, hadi.", "Ne arıyorsun ya, bir şey yok bende."])],
-      [3, party([kenan], ["Bu sefer temizim, söz.", "Hem ben seni tanımıyorum ki.", "Bak, bunu da cebine koy. Kimse görmez."], { story: "kenan2", mustRead: true, bribe: { key: kenan.key, amount: 1000 } })],
+      [3, party([kenan], ["Bu sefer temizim, söz.", "Hem ben seni tanımıyorum ki.", "Bak, bunu da cebine koy. Kimse görmez."], { story: "kenan2", mustRead: true, bribe: { key: kenan.key, amount: 4000 } })],
       [4, party([tamer()], ["Yeni kara liste mi var? Ben yokum değil mi, haha."])],
       [6, party([sinan, P(r, { gender: "k", age: 25 })], ["Biz sadece dans etmeye geldik."])],
       [9, party([prof()], ["Kardeşim, kapı nasıl gidiyor?", "Ben bu barın açıldığı ilk geceden beri gelirim.", "İnsanı en iyi kapıdakiler tanır. Bunu unutma."], { story: "profesor3", mustRead: true })],
@@ -256,7 +255,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
   }
 
   if (n === 5) {
-    const ece = cast(r, CAST.ece, "Ece Tunalı", 24, { spend: 600 });
+    const ece = cast(r, CAST.ece, "Ece Tunalı", 24, { spend: 2400 });
     const suit = cast(r, CAST.orhan, "Orhan Sezer", 39, { spend: 0, vibe: 0, items: ["Cüzdan", "Telefon", "İki telefon daha"] });
     const parties = mix(r, [
       [1, party([npc.can(r, 21)], ["{Abi} bu sefer gerçek kimlik, yemin ederim.", "Başka isim yazıyor ama o benim göbek adım."], { coach: "Bu çocuğu tanırım. Her hafta başka birinin kimliğiyle gelir." })],
@@ -269,12 +268,12 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
   }
 
   // Gece 6: Rıza Bey izliyor
-  const sinan2 = cast(r, { ...CAST.sinan, hair: "kisa", cap: true, facial: "biyik" }, "Sinan Polat", 28, { blacklisted: true, spend: 300, vibe: 0, card: makeCard(r, "Sinan Polat", 28, { ...CAST.sinan }) });
+  const sinan2 = cast(r, { ...CAST.sinan, hair: "kisa", cap: true, facial: "biyik" }, "Sinan Polat", 28, { blacklisted: true, spend: 1200, vibe: 0, card: makeCard(r, "Sinan Polat", 28, { ...CAST.sinan }) });
   const canFriend = P(r, { gender: "k", age: 19 });
   const parties = mix(r, [
     [0, party([P(r, { gender: "k" }), P(r, { gender: "k" })], ["İyi akşamlar!"], { coach: "Rıza Bey bu gece içeride, seni izliyor. İyi geçerse seni Loca'daki tanıdığına önerecek." })],
     [3, party([npc.can(r, 24), canFriend], ["{Abi} bu benim abimin kimliği. Yani benim kimliğim!", "Kız arkadaşım da burada, ayıp olmasın."], { bond: { key: canFriend.key, line: "Can girmiyorsa ben de girmiyorum." } })],
-    [4, party([tamer({ tip: 500 })], ["Duydum, büyük yerlere gidiyormuşsun.", "Bizi unutma kardeşim. Bu bahşiş benden."])],
+    [4, party([tamer({ tip: 2000 })], ["Duydum, büyük yerlere gidiyormuşsun.", "Bizi unutma kardeşim. Bu bahşiş benden."])],
     [7, party([sinan2, P(r, { gender: "e", age: 26 })], ["{Abi} iki kişiyiz, hızlı alır mısın?"])],
     [11, party([prof()], flags.kartvizit === "agabey"
       ? ["Kardeşim, bu gece yüzün düşük.", "Cebinden ne çıkardın öyle? Göster bakayım.", "Loca... Bebek'te. Perşembe geceleri arka sokak sessiz olur.", "Dikkatli ol. Sessiz yerde herkes birbirini duyar."]
@@ -329,8 +328,8 @@ export function buildLoca(n: number, name: string): NightConfig {
   const o: FillOpts = { group: true, search: true, risk: 0.2, formal: true, bribe: 0.35, forged: true };
   const BL = locaBlacklist();
   const haluk = (withWomen: boolean) => {
-    const h = cast(r, CAST.haluk, "Haluk Bayrak", 52, { spend: 9000, vibe: 2, items: ["Cüzdan", "Puro kutusu", "Altın çakmak"] });
-    const or = cast(r, CAST.orhan, "Orhan Sezer", 39, { spend: 0, vibe: 0, tip: 1000, items: ["Cüzdan", "Telefon", "Ruhsatlı tabanca"] });
+    const h = cast(r, CAST.haluk, "Haluk Bayrak", 52, { spend: 36_000, vibe: 2, items: ["Cüzdan", "Puro kutusu", "Altın çakmak"] });
+    const or = cast(r, CAST.orhan, "Orhan Sezer", 39, { spend: 0, vibe: 0, tip: 4000, items: ["Cüzdan", "Telefon", "Ruhsatlı tabanca"] });
     const rest = withWomen
       ? [P(r, { gender: "k", age: 26, look: { outfit: "elbise" } }), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })]
       : [P(r, { gender: "e", age: 35, look: { outfit: "ceket", outfitColor: "#2a2a33" } }), P(r, { gender: "e", age: 33, look: { outfit: "ceket", outfitColor: "#2a2a33" } })];
@@ -340,7 +339,7 @@ export function buildLoca(n: number, name: string): NightConfig {
   if (n === 1) {
     const duruFriend = P(r, { gender: "k", age: 24, look: { outfit: "elbise" } });
     const hood = P(r, { gender: "e", look: { outfit: "kapusonlu" } });
-    const hoodie = party([hood, P(r, { gender: "k", look: { outfit: "elbise" } })], ["Ne var kıyafetimde? Markalı bu kapüşonlu.", "Al şunu, kıyafetimi unut."], { bribe: { key: hood.key, amount: 1500 } });
+    const hoodie = party([hood, P(r, { gender: "k", look: { outfit: "elbise" } })], ["Ne var kıyafetimde? Markalı bu kapüşonlu.", "Al şunu, kıyafetimi unut."], { bribe: { key: hood.key, amount: 6000 } });
     const parties = mix(r, [
       [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "ceket" } })], ["İyi akşamlar."], { coach: "Burada önce kıyafete bak: kapüşonlu, tişört yok. Saat birden sonra da sadece rezervasyon listesindekiler girer. Liste aşağıda." })],
       [1, party([npc.nur(r)], ["Selim'e söyle, Nur geldi.", "Yeni misin yavrum? {yakisiklimissin}."], { coach: "Nur Hanım. Bebek'in sosyetesi, her perşembe ve cuma gelir. Listede yazmaz ama herkes onu tanır." })],
@@ -363,10 +362,10 @@ export function buildLoca(n: number, name: string): NightConfig {
 
   if (n === 3) {
     const melis = cast(r, CAST.melis, "Melis Ünal", 26, { spend: 0, vibe: 2 });
-    const cem = cast(r, { ...BL[0].look, glasses: true, facial: "sakal" }, "Cem Taşkın", 34, { blacklisted: true, spend: 1500, vibe: 0, card: makeCard(r, "Cem Taşkın", 34, { ...BL[0].look }) });
+    const cem = cast(r, { ...BL[0].look, glasses: true, facial: "sakal" }, "Cem Taşkın", 34, { blacklisted: true, spend: 6000, vibe: 0, card: makeCard(r, "Cem Taşkın", 34, { ...BL[0].look }) });
     const parties = mix(r, [
       [2, party([npc.arda(r), P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], ["Beni tanıdın değil mi?", "Dün akşamki golü izledin mi?"], { coach: "Arda Kurt. Futbolcu. Harcar, bahşiş bırakır. Ama kuralı unutma, ünlü diye kimlik sormazlık etme." })],
-      [4, party([cem, P(r, { gender: "k", age: 30, look: { outfit: "elbise" } })], ["Masamız var, Taşkın adına.", "Hadi kardeşim, bekletme. Bu da senin, sus pus."], { bribe: { key: cem.key, amount: 3000 } })],
+      [4, party([cem, P(r, { gender: "k", age: 30, look: { outfit: "elbise" } })], ["Masamız var, Taşkın adına.", "Hadi kardeşim, bekletme. Bu da senin, sus pus."], { bribe: { key: cem.key, amount: 12_000 } })],
       [10, party([npc.ozan(r), P(r, { gender: "k", age: 25, look: { outfit: "elbise" } }), P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], ["Bak kanka, bu sefer kızlarla geldim!", "Geçen hafta beni kapıda bıraktın diye moralim bozuldu ama affettim."])],
       [7, party([melis], [`Sen ${name} misin? Deniz'in {abisi}?`, "Burada herkes onu Deniz diye tanırdı. VIP masalarına bakardı.", "Kaybolmadan önce Haluk'un masasında çok vakit geçiriyordu.", "Kimseye söyleme, bana da sorma. Burada duvarların kulağı var."], { story: "melis", mustRead: true })],
     ], 14, o);
@@ -378,7 +377,7 @@ export function buildLoca(n: number, name: string): NightConfig {
     const kap = P(r, { gender: "k", age: 22, look: { outfit: "kapusonlu" } });
     const parties = mix(r, [
       [0, party([P(r, { gender: "e", look: { outfit: "ceket" } }), P(r, { gender: "k", look: { outfit: "elbise" } })], ["İyi akşamlar."], { coach: "Cuma gecesi, Bebek'in en kalabalık gecesi. Kapasite 32." })],
-      [3, party([npc.tamer(r, { look: { ...CAST.tamer, outfit: "tisort", outfitColor: "#e04f3c" }, tip: 500 })], ["Kardeşim! Bebek'e kadar geldim, bir kere göreyim şu Loca'yı.", "Tişörtle olmaz mı? Hadi ama, eski dostuz."], { story: "tamer_loca", mustRead: true })],
+      [3, party([npc.tamer(r, { look: { ...CAST.tamer, outfit: "tisort", outfitColor: "#e04f3c" }, tip: 2000 })], ["Kardeşim! Bebek'e kadar geldim, bir kere göreyim şu Loca'yı.", "Tişörtle olmaz mı? Hadi ama, eski dostuz."], { story: "tamer_loca", mustRead: true })],
       [6, party([arda], ["Kardeşiiim! Beni tanıdın mı?", "Bu gece maçı kazandık, kutluyoruz!"], { coach: "Arda çok içmiş. Ünlü bir sarhoş da olsa sarhoştur." })],
       [9, party([npc.duru(r), kap, P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], ["Kızlarla geldik!", "Story atacağım, Loca'yı etiketleyeceğim."], { bond: { key: kap.key, line: "Beni almıyorsanız Duru da gelmez, değil mi Duru?" } })],
     ], 15, { ...o, risk: 0.24 });
@@ -389,11 +388,11 @@ export function buildLoca(n: number, name: string): NightConfig {
     const or = cast(r, CAST.orhan, "Orhan Sezer", 39, { spend: 0, vibe: 0, items: ["Cüzdan", "Telefon", "Ruhsatlı tabanca"] });
     const bdayGirl = P(r, { gender: "k", age: 26, look: { outfit: "elbise" } });
     const ozanBday = party([npc.ozan(r, { drunk: true, look: { ...CAST.ozan, drunk: true } }), bdayGirl], ["Kankaaa! Bu gece doğum günüm!", "Bir iki tek attık sadece, ayığım ben."], { bond: { key: bdayGirl.key, line: "Ozan girmiyorsa ben de girmem, doğum günü onun." } });
-    const selin = cast(r, { ...BL[1].look, hair: "uzun", hairColor: "#1d1a1f", glasses: true }, "Selin Ural", 29, { blacklisted: true, spend: 1500, vibe: 0, card: makeCard(r, "Selin Ural", 29, { ...BL[1].look }) });
+    const selin = cast(r, { ...BL[1].look, hair: "uzun", hairColor: "#1d1a1f", glasses: true }, "Selin Ural", 29, { blacklisted: true, spend: 6000, vibe: 0, card: makeCard(r, "Selin Ural", 29, { ...BL[1].look }) });
     const parties = mix(r, [
       [1, party([npc.prof(r)], ["Şaşırdın mı? Ben her yere gelirim.", "Bebek'in havası başka. Ama insanlar hep aynı.", "Defne'yi burada arıyorsun, değil mi kardeşim?"], { story: "profesor_loca", mustRead: true })],
       [3, party(haluk(true), ["Yine sen.", "Seni sevdim {cocuk}. Gözün açık."], { story: "haluk2", vip: true, mustRead: true })],
-      [5, party([selin, P(r, { gender: "k", age: 28, look: { outfit: "elbise" } })], ["Rezervasyonumuz var, Ural adına.", "Hadi, arkadaşım üşüyor. Şunu al, uzatmayalım."], { bribe: { key: selin.key, amount: 2500 } })],
+      [5, party([selin, P(r, { gender: "k", age: 28, look: { outfit: "elbise" } })], ["Rezervasyonumuz var, Ural adına.", "Hadi, arkadaşım üşüyor. Şunu al, uzatmayalım."], { bribe: { key: selin.key, amount: 10_000 } })],
       [7, party([or], ["Deniz'i tanıyor musun?", "Haluk Bey ona bir şey emanet etmişti. Geri istiyor.", "Bir şey duyarsan ilk bana söylersin."], { story: "orhan_deniz", mustRead: true })],
       [10, party([npc.nur(r)], ["Bu gece neden herkes gergin yavrum?"])],
       [12, ozanBday],
@@ -409,7 +408,7 @@ export function buildLoca(n: number, name: string): NightConfig {
     [11, party([npc.ozan(r), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], ["Kanka seni Bortie'ye alıyorlarmış diye duydum!", "Ben de gelirim oraya, masa benden."])],
     [8, party([npc.nur(r, ), P(r, { gender: "e", age: 74, look: { old: true, outfit: "ceket", hairColor: "#e6e3dc" } })], ["Eşimi de getirdim bu gece.", "Kırk yıldır Bebek'teyiz yavrum."])],
     // Nazlı ilk kez: listede, kapıda oyuncuya takılır; kim olduğu çıkışta anlaşılır
-    [9, party([cast(r, { ...CAST.nazli, mouth: "sirit", eyes: "normal", brows: 1 }, "Nazlı Aral", 34, { spend: 1800, vibe: 2, items: ["Cüzdan", "Telefon", "Ruj", "Araba anahtarı"] })], ["İyi akşamlar. {nazli} Aral, listede olmalıyım.", "{yakisiklimissin}. Selim'in kapısı hiç bu kadar şanslı olmamıştı.", "Çıkışta seni bekleyeceğim. Bir şeyler içeriz."], { story: "nazli_kapi", mustRead: true })],
+    [9, party([cast(r, { ...CAST.nazli, mouth: "sirit", eyes: "normal", brows: 1 }, "Nazlı Aral", 34, { spend: 7200, vibe: 2, items: ["Cüzdan", "Telefon", "Ruj", "Araba anahtarı"] })], ["İyi akşamlar. {nazli} Aral, listede olmalıyım.", "{yakisiklimissin}. Selim'in kapısı hiç bu kadar şanslı olmamıştı.", "Çıkışta seni bekleyeceğim. Bir şeyler içeriz."], { story: "nazli_kapi", mustRead: true })],
   ], 15, { ...o, risk: 0.26 });
   return locaNight(6, "20 Kasım", 28, parties, r);
 }
@@ -488,10 +487,10 @@ export function buildBortie(n: number, name: string, flags: Flags = {}): NightCo
   }
 
   if (n === 3) {
-    const tolga = cast(r, { ...BL[0].look, cap: true, facial: "kirli" }, "Tolga Yener", 31, { blacklisted: true, spend: 1500, vibe: 0, card: makeCard(r, "Tolga Yener", 31, { ...BL[0].look }) });
+    const tolga = cast(r, { ...BL[0].look, cap: true, facial: "kirli" }, "Tolga Yener", 31, { blacklisted: true, spend: 6000, vibe: 0, card: makeCard(r, "Tolga Yener", 31, { ...BL[0].look }) });
     const guest = cast(r, { ...CAST.orhan, hairColor: "#4a3a2a", facial: "biyik", outfitColor: "#1a1a1a", glasses: true }, "Yabancı", 45, { card: null, spend: 0, vibe: 0, items: ["Siyah evrak çantası", "Telefon"] });
     const parties = mix(r, [
-      [3, party([tolga, P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], ["Masamız var, hadi kardeşim.", "Al şunu, bir şey görmedin."], { bribe: { key: tolga.key, amount: 2500 } })],
+      [3, party([tolga, P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], ["Masamız var, hadi kardeşim.", "Al şunu, bir şey görmedin."], { bribe: { key: tolga.key, amount: 10_000 } })],
       [7, party([guest], ["Süleyman Bey'in misafiriyim.", "Kimliğe gerek yok. O biliyor."], { story: "canta", mustRead: true, coach: "Bu benim misafirim. Kimliği yok, biliyorum. Al içeri, sorun olmaz. Sana söz." })],
       [10, party([npc.ozan(r), P(r, { gender: "e", age: 28, look: { outfit: "ceket" } }), P(r, { gender: "k", age: 25, look: { outfit: "elbise" } })], ["Kanka bu gece seni bırakmam, sonra bir tek içelim."])],
     ], 23, o);
@@ -519,7 +518,7 @@ export function buildBortie(n: number, name: string, flags: Flags = {}): NightCo
   }
 
   if (n === 5) {
-    const burcu = cast(r, { ...BL[1].look, hair: "topuz", glasses: true }, "Burcu Sarp", 27, { blacklisted: true, spend: 800, vibe: 0, card: makeCard(r, "Burcu Sarp", 27, { ...BL[1].look }) });
+    const burcu = cast(r, { ...BL[1].look, hair: "topuz", glasses: true }, "Burcu Sarp", 27, { blacklisted: true, spend: 3200, vibe: 0, card: makeCard(r, "Burcu Sarp", 27, { ...BL[1].look }) });
     const favor: [number, Party] = flags.hediye === "kabul"
       ? [6, party([npc.prof(r), P(r, { gender: "e", age: 44, noId: true, name: "Can E.", look: { outfit: "ceket", outfitColor: "#22252e", glasses: true } })], ["Kardeşim, hani bir iyilik demiştim.", "Bu arkadaşım Can. Kimliği üstünde değil.", "Benim misafirim. Ben kefilim."], { story: "agabey_iyilik", mustRead: true })]
       : [6, party([npc.prof(r)], ["Süleyman'dan haber var mı?", "Telefonu kapalı. Böyle adam değildi.", "Kapı sende artık. Dikkat et."], { story: "profesor_b5", mustRead: true })];
@@ -533,7 +532,7 @@ export function buildBortie(n: number, name: string, flags: Flags = {}): NightCo
   }
 
   // Bortie 6: Haluk'un son günü
-  const haluk = cast(r, CAST.haluk, "Haluk Bayrak", 52, { spend: 12000, vibe: 2, items: ["Cüzdan", "Puro kutusu", "Altın çakmak"] });
+  const haluk = cast(r, CAST.haluk, "Haluk Bayrak", 52, { spend: 48_000, vibe: 2, items: ["Cüzdan", "Puro kutusu", "Altın çakmak"] });
   const parties = mix(r, [
     [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "ceket" } })], ["Yılbaşı konseri bu mu?"])],
     [4, party([haluk, orhan(), P(r, { gender: "k", age: 27, look: { outfit: "elbise" } })], ["Yine sen.", "Kerem'e söyle, bu gece son gün.", "Ya parayı verir ya da kulübü."], { story: "haluk3", vip: true, mustRead: true })],
@@ -615,7 +614,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
     p.member = { name: "Öner Tüter", photo: CAST.profesor, no: "K-0001", untilM: 12, untilY: 2030, founder: true };
     return p;
   };
-  const haluk = () => cast(r, { ...CAST.haluk, mouth: "duz" }, "Haluk Bayrak", 52, { spend: 4000, vibe: 1, items: ["Cüzdan", "Telefon", "İlaç kutusu"] });
+  const haluk = () => cast(r, { ...CAST.haluk, mouth: "duz" }, "Haluk Bayrak", 52, { spend: 16_000, vibe: 1, items: ["Cüzdan", "Telefon", "İlaç kutusu"] });
   const orhan = () => cast(r, CAST.orhan, "Orhan Sezer", 39, { spend: 0, vibe: 0, items: ["Cüzdan", "Telefon", "Ruhsatlı tabanca"] });
 
   if (n === 1) {
@@ -632,7 +631,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
     const parties = mix(r, [
       [2, party([npc.duru(r)], ["Story atmayacağım, söz.", "Kartım da geldi! Ozan sayesinde üye oldum."])],
       [5, party([haluk()], ["Orhan'ı gördün mü?", "Üç gündür telefonu kapalı.", "Beni içeri al. Dışarıda durmak istemiyorum."], { story: "haluk_k2", mustRead: true, vip: true })],
-      [9, party([cast(r, CAST.selim, "Selim Gür", 49, { spend: 3000, vibe: 2, items: ["Cüzdan", "Telefon"] })], ["Demek Kerem seni buraya önermiş.", "Loca'dan sonra burası. İyi gidiyorsun."])],
+      [9, party([cast(r, CAST.selim, "Selim Gür", 49, { spend: 12_000, vibe: 2, items: ["Cüzdan", "Telefon"] })], ["Demek Kerem seni buraya önermiş.", "Loca'dan sonra burası. İyi gidiyorsun."])],
     ], 15, o);
     return klinikNight(2, "23 Aralık", 30, parties, r);
   }
@@ -658,7 +657,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
   if (n === 4) {
     const friend = P(r, { gender: "e", age: 44, noId: true, name: "Can E.", look: { outfit: "ceket", outfitColor: "#1a1d24", glasses: true } });
     const parties = mix(r, [
-      [3, party([cast(r, CAST.kerem, "Kerem Tan", 48, { spend: 600, vibe: 1, items: ["Cüzdan", "Telefon"] })], ["Selam. Artık misafirim, inanabiliyor musun?", "Bortie'yi alan şirketin adamları da burada. Göz kulak ol."])],
+      [3, party([cast(r, CAST.kerem, "Kerem Tan", 48, { spend: 2400, vibe: 1, items: ["Cüzdan", "Telefon"] })], ["Selam. Artık misafirim, inanabiliyor musun?", "Bortie'yi alan şirketin adamları da burada. Göz kulak ol."])],
       [7, party([prof(), friend], ["Kardeşim. Can benimle.", "Kartı yok, üye de değil. Ama benim misafirim.", "Leyla'ya sorma, ben söyledim."], { story: "agabey_k4", mustRead: true })],
       [11, party([npc.arda(r), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], ["Kardeşim, bu sefer kartımız da var!"])],
     ], 15, o);
@@ -675,7 +674,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
   }
 
   // Klinik 6: yılbaşı gecesi
-  const nazli = cast(r, { ...CAST.nazli, outfit: "elbise", outfitColor: "#1a1a24", mouth: "duz" }, "Nazlı Aral", 34, { spend: 1500, vibe: 1, items: ["Cüzdan", "Telefon", "Kulaklık"] });
+  const nazli = cast(r, { ...CAST.nazli, outfit: "elbise", outfitColor: "#1a1a24", mouth: "duz" }, "Nazlı Aral", 34, { spend: 6000, vibe: 1, items: ["Cüzdan", "Telefon", "Kulaklık"] });
   const parties = mix(r, [
     [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "ceket" } })], ["İyi seneler!"], { coach: "Yılbaşı gecesi. Kurucu üyeler toplantıda, yukarı kat kapalı. Kapıda tek hata istemiyorum." })],
     [4, party([nazli], ["Üye kartım burada.", "Bu gece gözüm üstünde olacak. Kapıdan ayrılma."], { story: "nazli_k6", mustRead: true })],
@@ -715,9 +714,9 @@ export function buildExtra(venue: VenueKey, k: number, name: string): NightConfi
 }
 
 export const VENUES: Record<VenueKey, { nights: number; goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }> = {
-  arkasoda: { nights: 6, goalKasa: m(58000), goalRep: 85, next: "Loca", nextDesc: "Bebek, lüks kulüp", title: "Arka Soda" },
-  loca: { nights: 6, goalKasa: m(120000), goalRep: 85, next: "Bortie", nextDesc: "şehrin en büyük kulübü", title: "Loca" },
-  bortie: { nights: 6, goalKasa: m(230000), goalRep: 85, next: "Klinik", nextDesc: "Nişantaşı, üyelere özel", title: "Bortie" },
+  arkasoda: { nights: 6, goalKasa: 232_000, goalRep: 85, next: "Loca", nextDesc: "Bebek, lüks kulüp", title: "Arka Soda" },
+  loca: { nights: 6, goalKasa: 480_000, goalRep: 85, next: "Bortie", nextDesc: "şehrin en büyük kulübü", title: "Loca" },
+  bortie: { nights: 6, goalKasa: 920_000, goalRep: 85, next: "Klinik", nextDesc: "Nişantaşı, üyelere özel", title: "Bortie" },
   // son bölüm: hedef yok, yılbaşı gecesiyle hikaye biter
   klinik: { nights: 6, goalKasa: 0, goalRep: 0, next: "", nextDesc: "", title: "Klinik" },
 };
@@ -741,15 +740,6 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
     );
     cfg.guestList = cfg.guestList.map((gl) => (gl.name === "Nazlı Aral" ? { ...gl, name: "Mesut Aral" } : gl));
   }
-  // para 2026 fiyatlarına ölçeklenir: harcama, bahşiş, rüşvet, yevmiye
-  cfg.wage = m(cfg.wage);
-  cfg.parties.forEach((p) => {
-    p.members.forEach((x) => {
-      x.spend = m(x.spend);
-      if (x.tip) x.tip = m(x.tip);
-    });
-    if (p.bribe) p.bribe = { ...p.bribe, amount: m(p.bribe.amount) };
-  });
   // hitaplar oyuncunun cinsiyetine göre
   cfg.parties.forEach((p) => {
     p.lines = p.lines.map((l) => gtext(l, g));

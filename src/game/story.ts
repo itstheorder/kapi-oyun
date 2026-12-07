@@ -1,4 +1,3 @@
-import { m } from "./money";
 import type { CastKey } from "./cast";
 
 export type Visual = "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
@@ -332,7 +331,7 @@ export function afterLoca5(): SceneDef {
             {
               key: "soyle",
               label: "Melis'in anlattıklarını söyle",
-              cep: m(10000),
+              cep: 40_000,
               beats: [
                 { who: "sen", text: "Deniz'in Haluk'un masasında çok vakit geçirdiğini söyledi. O kadar." },
                 { who: "orhan", text: "Bu kadarı yeter." },
@@ -649,8 +648,8 @@ export function afterKlinik2(): SceneDef {
             {
               key: "odedi",
               label: "Şimdi öde",
-              needCep: m(30000),
-              cep: -m(30000),
+              needCep: 120_000,
+              cep: -120_000,
               gear: "senet",
               beats: [
                 { who: "leyla", text: "Makbuzun. Bundan sonraki taksitler de gecikmesin." },
@@ -777,7 +776,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
             {
               key: "kabul",
               label: "Zarfı al",
-              cep: m(15000),
+              cep: 60_000,
               beats: [
                 { who: "sen", text: "Sağ ol Ağabey." },
                 { who: "profesor", text: "Ben sağ olayım. Baban da böyle derdi." },
@@ -799,7 +798,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
 }
 
 // ---- final: seçimlerin ve paranın sona etkisi ----
-export const ESCAPE_COST = m(25000);
+export const ESCAPE_COST = 100_000;
 export interface FinalCtx { cep: number; gear: string[]; bribeTotal: number }
 
 // Nazlı'nın güveni: sadece onun gördüğü ya da öğrendiği kararlar sayılır, nedenleri finalde kendisi söyler
@@ -817,7 +816,7 @@ export function trustOf(f: Flags, c: FinalCtx) {
   if (f.iyilik === "evet") minus.push("Ağabey'in kimliksiz arkadaşını Bortie'ye sen soktun. Kerem'in odasına giren oydu.");
   if (f.k4 === "al") minus.push("Burada da Ağabey'in kartsız misafirini yukarı saldın.");
   if (f.teklif === "kabul") minus.push("Dün gece üst kattan bir zarfla indin. Kameralar Leyla Hanım'ın, ama görüntüler bizde.");
-  if (c.bribeTotal >= m(8000)) minus.push("Kapıda cebine giren paraların hesabını ben de tuttum.");
+  if (c.bribeTotal >= 32_000) minus.push("Kapıda cebine giren paraların hesabını ben de tuttum.");
   return { plus, minus, ok: plus.length >= minus.length };
 }
 

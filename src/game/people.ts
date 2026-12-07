@@ -125,7 +125,7 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
     blacklisted: false,
     items,
     weapon: !!o.weapon,
-    spend: r.int(3, 9) * 100,
+    spend: r.int(3, 9) * 400,
     vibe: r.int(0, 2),
   };
 }

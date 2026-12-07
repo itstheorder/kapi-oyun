@@ -1,3 +1,4 @@
+import type { BillLine, Lender } from "../game/flow";
 import { gearFor } from "../game/gear";
 import type { VenueKey } from "../game/types";
 import { Fragment, useEffect, useState } from "react";
@@ -449,9 +450,7 @@ export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep
   );
 }
 
-export interface BillLine { label: string; amount: number }
 
-export interface Lender { key: "suleyman" | "kerem" | "leyla"; name: string; line: string }
 const SULEYMAN: Lender = { key: "suleyman", name: "Süleyman Ağabey", line: "Dert etme. Babanın hakkı var üstümde. Sonra ödersin." };
 
 export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void; lender?: Lender }) {
