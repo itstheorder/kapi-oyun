@@ -69,3 +69,29 @@ describe("Nazlı'nın güveni", () => {
     expect(trustOf({}, { ...ctx, bribeTotal: 32_000 }).minus).toHaveLength(1);
   });
 });
+
+describe("tek gecelik kurallar ve sıra sabrı", () => {
+  test("Arka Soda 5: şapkayla girilmez, birkaç misafir şapkalı gelir", () => {
+    const c = buildNight("arkasoda", 5, "Emir", 0, {}, "e");
+    expect(c.special).toBeTruthy();
+    expect(c.rules[0]).toBe(c.special);
+    const capped = c.parties.flatMap((p) => p.members).filter((m) => m.look.cap);
+    expect(capped.length).toBeGreaterThan(1);
+    expect(issuesOf(capped[0], c)).toContain("sapka");
+    // ertesi gece kural yok
+    expect(issuesOf(capped[0], buildNight("arkasoda", 6, "Emir", 0, {}, "e"))).not.toContain("sapka");
+  });
+  test("Loca 3 listesi 00:00'da, Bortie 3 25 yaş", () => {
+    expect(buildNight("loca", 3, "E", 0, {}, "e").listFrom).toBe(60);
+    expect(buildNight("loca", 4, "E", 0, {}, "e").listFrom).toBeUndefined();
+    const b = buildNight("bortie", 3, "E", 0, {}, "e");
+    expect(b.features.minAge).toBe(25);
+    const p = { ...b.parties[0].members[0], age: 23 };
+    expect(issuesOf(p, b)).toContain("yas");
+  });
+  test("ilk gece süre yok, sonrakilerde var; ekstra vardiyada özel kural yok", () => {
+    expect(buildNight("arkasoda", 1, "E", 0, {}, "e").patience).toBe(false);
+    expect(buildNight("arkasoda", 2, "E", 0, {}, "e").patience).toBe(true);
+    expect(buildNight("arkasoda", 0, "E", 1, {}, "e").special).toBeUndefined();
+  });
+});

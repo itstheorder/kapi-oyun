@@ -107,6 +107,7 @@ export interface Features {
   ticket?: boolean; // konser gecesi: biletteki isim kimlikle aynı olmalı
   member?: boolean; // Klinik: herkesin kendi, süresi geçmemiş üye kartı olmalı
   minAge?: number; // varsayılan 18
+  noCap?: boolean; // tek gecelik kural: şapkayla girilmez
 }
 
 export interface NightConfig {
@@ -126,6 +127,9 @@ export interface NightConfig {
   noMentor?: boolean; // Süleyman kapıda yok
   bribeCatch?: number; // rüşvette görülme ihtimali (varsayılanı mekan belirler)
   mentor?: "suleyman" | "leyla"; // kapıda ipucu veren kişi
+  listFrom?: number; // rezervasyon listesinin başladığı an, 23:00'ten sonra dakika (varsayılan 120: 01:00)
+  patience?: boolean; // sıra sabrı: misafir uzun bekletilirse itibar düşer
+  special?: string; // bu geceye özel kural (kurallarda en üstte, Süleyman gece başında söyler)
 }
 
 export interface Violation {

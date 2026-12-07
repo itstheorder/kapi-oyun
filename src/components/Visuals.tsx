@@ -42,7 +42,7 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
             <div>{t("ui.Visuals.SceneVisual.13")}{name}{t("ui.Visuals.SceneVisual.14")}</div>
             <div>{t("ui.Visuals.SceneVisual.15")}</div>
             <div>{t("ui.Visuals.SceneVisual.16")}</div>
-            <div className="v-file-stamp">BEKLEMEDE</div>
+            <div className="v-file-stamp">{t("ui.Visuals.pending")}</div>
           </div>
         </div>
       );
@@ -53,8 +53,8 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
             <span className="v-door-knob" />
             <span className="v-door-eye" />
           </div>
-          <div className="v-knock k1">TAK</div>
-          <div className="v-knock k2">TAK</div>
+          <div className="v-knock k1">{t("ui.Visuals.knock")}</div>
+          <div className="v-knock k2">{t("ui.Visuals.knock")}</div>
         </div>
       );
     case "arkasoda":

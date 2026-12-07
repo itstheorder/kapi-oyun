@@ -470,12 +470,12 @@ export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep
         <div className="rep-grid">
           {stats.map((v) => (
             <Fragment key={v.title}>
-              <span>{v.title}, {v.nights} gece</span><b>{t("ui.Screens.SaveCard.3")}{v.kasa.toLocaleString("tr-TR")}, {v.rep} itibar</b>
+              <span>{t("ui.Screens.End.nights", { title: v.title, n: v.nights })}</span><b>{t("ui.Screens.End.stat", { kasa: v.kasa.toLocaleString("tr-TR"), rep: v.rep })}</b>
             </Fragment>
           ))}
           <span>{t("ui.Screens.End.3")}</span><b>{t("ui.Screens.SaveCard.3")}{cep.toLocaleString("tr-TR")}</b>
           {debt > 0 && (<><span>{t("ui.Screens.End.4")}</span><b className="neg">{t("ui.Screens.SaveCard.3")}{debt.toLocaleString("tr-TR")}</b></>)}
-          <span>{t("ui.Screens.End.5")}</span><b>{profRejected} kez</b>
+          <span>{t("ui.Screens.End.5")}</span><b>{t("ui.Screens.End.times", { n: profRejected })}</b>
         </div>
         <p className="end-note">
           <T text={e ? e.text : t("ui.Screens.End.6")} />

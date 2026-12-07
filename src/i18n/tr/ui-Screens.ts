@@ -98,4 +98,7 @@ export default {
   "ui.Screens.Shop.4": "Sende",
   "ui.Screens.Bills.10": "den avans istedin",
   "ui.Screens.Bills.11": "i aradın",
+  "ui.Screens.End.nights": "{title}, {n} gece",
+  "ui.Screens.End.stat": "₺{kasa}, {rep} itibar",
+  "ui.Screens.End.times": "{n} kez",
 } as Record<string, string>;

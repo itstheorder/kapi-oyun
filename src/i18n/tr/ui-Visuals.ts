@@ -65,4 +65,6 @@ export default {
   "ui.Visuals.SceneVisual.63": "TAKSİ",
   "ui.Visuals.SceneVisual.64": "Nişantaşı, tabelasız kapı",
   "ui.Visuals.SceneVisual.65": "Bebek",
+  "ui.Visuals.pending": "BEKLEMEDE",
+  "ui.Visuals.knock": "TAK",
 } as Record<string, string>;

@@ -1,8 +1,7 @@
 import { t } from "../i18n";
-import { ITEM } from "../game/save";
+import { storyReaction, type Msg } from "../game/reactions";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
-import { IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "./Docs";
 import { FRIEND_BOND, ALONE_LINE } from "../game/nights";
 import { T } from "./Text";
 import { CAST } from "../game/cast";
@@ -12,16 +11,13 @@ import { STORY_CLUES } from "../game/notebook";
 import { gtext } from "../game/gender";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
+import MessageBar from "./night/MessageBar";
+import Patience from "./night/Patience";
+import DocsPanel, { type Tab } from "./night/DocsPanel";
 import { NotebookButton } from "./Notebook";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
-type Tab = "kimlik" | "kurallar" | "liste" | "arama" | "rez" | "bilet" | "uye";
 
-type Msg =
-  | { kind: "slip"; lines: string[] }
-  | { kind: "reward"; lines: string[] }
-  | { kind: "say"; look: Look; name: string; text: string; accent?: boolean; hold?: boolean }
-  | { kind: "note"; text: string; hold?: boolean };
 
 interface Props {
   cfg: NightConfig;
@@ -36,6 +32,7 @@ interface Props {
   onNotebook: () => void;
   gear: string[];
   onFlag: (id: string, v: string) => void;
+  paused?: boolean; // defter açıkken süre durur
 }
 
 function clock(min: number) {
@@ -46,7 +43,7 @@ function clock(min: number) {
 
 const first = (p: Person) => p.name.split(" ")[0];
 
-export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onClue, notebookFresh, onNotebook, gear, onFlag }: Props) {
+export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onClue, notebookFresh, onNotebook, gear, onFlag, paused = false }: Props) {
   const [idx, setIdx] = useState(0);
   const [line, setLine] = useState(0);
   const [sel, setSel] = useState<boolean[]>([]);
@@ -77,7 +74,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   const acc = useRef({
     inside: 0, women: 0, men: 0, revenue: 0, tips: 0, rep: 0, risk: 0,
-    violations: [] as Violation[], rewards: [] as Reward[], wrong: 0, missed: 0, profRejected: false, risky: 0, incidents: 0, bribes: 0, bribesCaught: 0,
+    violations: [] as Violation[], rewards: [] as Reward[], wrong: 0, missed: 0, profRejected: false, risky: 0, incidents: 0, bribes: 0, bribesCaught: 0, waitLoss: 0,
   });
   const drag = useRef<{ x: number; y: number; moved: boolean; d: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -118,6 +115,9 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const party = waiting ? undefined : cfg.parties[idx];
   const done = idx >= cfg.parties.length;
   const minutesPer = 300 / cfg.parties.length;
+  // rezervasyon listesinin başladığı an (çoğu gece 01:00)
+  const listFrom = cfg.listFrom ?? 120;
+  const afterOne = idx * minutesPer >= listFrom;
 
   useEffect(() => {
     const p = cfg.parties[idx];
@@ -178,13 +178,14 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       if (ratio >= 0.4 && ratio <= 0.6) balanceBonus = 3;
       else if (ratio < 0.3) balanceBonus = -4;
     }
+    if (a.waitLoss) a.violations.push({ code: "bekleme", text: t("ui.Night.wait.slip"), money: 0, rep: a.waitLoss, risk: 0 });
     const tm = setTimeout(() => {
       onEnd(
         {
           n: cfg.n, revenue: a.revenue, tips: a.tips, wage: cfg.wage, violations: a.violations,
           repDelta: a.rep + balanceBonus, risk: a.risk, admittedCount: total, women: a.women, men: a.men,
           rejectedProfesor: a.profRejected, balanceBonus, wrong: a.wrong, missed: a.missed,
-          rewards: a.rewards, risky: a.risky, incidents: a.violations.filter((v) => v.code !== "muda" && v.code !== "arama" && v.code !== "rusvet").length,
+          rewards: a.rewards, risky: a.risky, incidents: a.violations.filter((v) => v.code !== "muda" && v.code !== "arama" && v.code !== "rusvet" && v.code !== "bekleme").length,
           bribes: a.bribes, bribesCaught: a.bribesCaught,
         },
         items,
@@ -227,7 +228,6 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       }
     }
 
-    const afterOne = idx * minutesPer >= 120;
     const out = evaluate(cfg, admitted, rejected, voluntary, searched, acc.current.inside, { afterOne, listed: !!party.listed, vip: !!party.vip });
     const a = acc.current;
     a.inside += admitted.length;
@@ -282,97 +282,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
     const s = party.story;
     if (s && STORY_CLUES[s]) onClue(STORY_CLUES[s]);
-    let leave = false;
-    if (s?.startsWith("profesor") && out.rejectedProfesor) {
-      msgs.push(
-        mentorHere
-          ? sule(mentor === "leyla" ? t("ui.Night.decide.9") : t("ui.Night.decide.10"))
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.11") },
-      );
-    } else if (s === "profesor4" && admitted.length && mentorHere) {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.12") });
-    } else if (s === "kenan" && rejected.length) {
-      msgs.push({ kind: "say", look: CAST.kenan, name: t("ui.Night.decide.13"), text: t("ui.Night.decide.14") });
-    } else if (s === "defne_kapi") {
-      onFlag("defne_kapi", admitted.length ? "al" : "ret");
-      msgs.push(
-        admitted.length
-          ? { kind: "note", text: t("ui.Night.decide.15") }
-          : { kind: "note", text: t("ui.Night.decide.16") },
-      );
-    } else if (s === "agabey_k4") {
-      const friendIn = admitted.some((m) => m.regular !== "profesor");
-      onFlag("k4", friendIn ? "al" : "ret");
-      msgs.push(
-        friendIn
-          ? { kind: "note", text: t("ui.Night.decide.17") }
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.18") },
-      );
-    } else if (s === "orhan_k3") {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.19") });
-    } else if (s === "haluk_k2" && admitted.length) {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.20") });
-    } else if (s === "nazli_k6") {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.21") });
-    } else if (s === "nazli_kapi") {
-      msgs.push(
-        admitted.length
-          ? { kind: "note", text: t("ui.Night.decide.22") }
-          : { kind: "say", look: g === "k" ? CAST.mesut : CAST.nazli, name: gtext("{nazli}", g), text: t("ui.Night.decide.23") },
-      );
-    } else if (s === "kenan2" && rejected.length) {
-      msgs.push({ kind: "say", look: CAST.kenan, name: t("ui.Night.decide.13"), text: t("ui.Night.decide.24") });
-    } else if (s === "ece") {
-      setItems((it) => [...it, ITEM.kartvizit]);
-      setToast(t("ui.Night.decide.26"));
-      if (rejected.length) msgs.push({ kind: "say", look: CAST.ece, name: t("ui.Night.decide.27"), text: t("ui.Night.decide.28") });
-    } else if (s === "takim") {
-      const look = (party.members.find((m) => m.key === party.speaker) ?? party.members[0]).look;
-      msgs.push(
-        admitted.length
-          ? { kind: "note", text: t("ui.Night.decide.29") }
-          : { kind: "say", look, name: t("ui.Night.decide.30"), text: t("ui.Night.decide.31") },
-      );
-    } else if (s === "haluk" || s === "haluk2") {
-      if (rejected.length) {
-        msgs.push({ kind: "say", look: CAST.selim, name: NAMES.selim, text: t("ui.Night.decide.32") });
-        msgs.push({ kind: "say", look: CAST.haluk, name: NAMES.haluk, text: t("ui.Night.decide.33") });
-      } else if (s === "haluk") {
-        msgs.push({ kind: "say", look: CAST.orhan, name: NAMES.orhan, text: t("ui.Night.decide.34") });
-      }
-    } else if (s === "melis") {
-      setItems((it) => [...it, ITEM.deniz]);
-      setToast(t("ui.Night.decide.36"));
-    } else if (s === "tamer_loca") {
-      msgs.push(
-        rejected.length
-          ? { kind: "say", look: CAST.tamer, name: t("ui.Night.decide.37"), text: t("ui.Night.decide.38") }
-          : { kind: "say", look: CAST.tamer, name: t("ui.Night.decide.37"), text: t("ui.Night.decide.39") },
-      );
-    } else if (s === "orhan_deniz") {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.40") });
-    } else if (s === "canta") {
-      onFlag("canta", admitted.length ? "al" : "ret");
-      msgs.push(
-        admitted.length
-          ? { kind: "note", text: t("ui.Night.decide.41") }
-          : sule(t("ui.Night.decide.42")),
-      );
-    } else if (s === "agabey_iyilik") {
-      onFlag("iyilik", admitted.some((m) => m.regular !== "profesor") ? "evet" : "hayir");
-      msgs.push(
-        admitted.some((m) => m.regular !== "profesor")
-          ? { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.43") }
-          : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.44") },
-      );
-    } else if (s === "orhan_kerem") {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.45") });
-    } else if (s === "kerem_b5") {
-      msgs.push({ kind: "note", text: t("ui.Night.decide.46") });
-    } else if (s === "suleyman_leaves") {
-      leave = true;
-      msgs.push(sule(t("ui.Night.decide.47", { name })));
-    }
+    const re = storyReaction({ party, admitted, rejected, rejectedProfesor: out.rejectedProfesor, mentorHere, mentor, g, name });
+    msgs.push(...re.msgs);
+    re.flags.forEach(([id, v]) => onFlag(id, v));
+    if (re.item) setItems((it) => [...it, re.item!]);
+    if (re.toast) setToast(re.toast);
+    const leave = !!re.leave;
     if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips }));
 
     sound.sfx(admitted.length ? "stamp" : "reject");
@@ -457,7 +372,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   // test ve hata ayıklama için anlık durum
   useEffect(() => {
-    (window as unknown as { __kapi: unknown }).__kapi = { party, inside: acc.current.inside, cap: cfg.capacity, features: cfg.features, line, queue: queue.length, anim, intro, afterOne: idx * minutesPer >= 120 };
+    (window as unknown as { __kapi: unknown }).__kapi = { party, inside: acc.current.inside, cap: cfg.capacity, features: cfg.features, line, queue: queue.length, anim, intro, afterOne };
   });
 
   const members = party?.members ?? [];
@@ -482,6 +397,18 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const person = members[Math.min(idTab, Math.max(0, members.length - 1))];
   const msg = queue[0];
   const nextMsg = () => setQueue((q) => q.slice(1));
+  // sıra sabrı sadece kapıda gerçekten karar beklenirken işler
+  const patienceOn = !!(cfg.patience && party && !party.story && !party.mustRead && !intro && !anim && !waiting && !queue.length && !(coach && mentorHere) && !tutorial && !paused);
+  const onOverdue = (k: number) => {
+    if (k === 0) {
+      setToast(t("ui.Night.wait.grumble"));
+      return;
+    }
+    acc.current.rep -= 1;
+    acc.current.waitLoss += 1;
+    sound.sfx("bad");
+    setToast(t("ui.Night.wait.rep"));
+  };
 
   return (
     <div className="night">
@@ -504,45 +431,13 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
             <span>{t("ui.Night.Night.6")}</span>
             <b>{a.inside}<small>/{cfg.capacity}</small></b>
           </div>
-          <div className="stat mix"><span>{a.women}{" "}{t("ui.Night.Night.7")}</span><span>{a.men} erkek</span></div>
+          <div className="stat mix"><span>{t("ui.Night.women", { n: a.women })}</span><span>{t("ui.Night.men", { n: a.men })}</span></div>
         </div>
       </header>
 
       <section className={`door ${cfg.venue}`} onClick={() => { if (queue.length && !party) nextMsg(); }}>
         <div className="wall" />
-        <div className={`door-top ${msg || (coach && mentorHere && party) ? "busy" : ""}`}>
-          <div className="neon">{cfg.title.toLocaleUpperCase("tr-TR")}</div>
-          {msg ? (
-            msg.kind === "slip" || msg.kind === "reward" ? (
-              <div className={`citation ${msg.kind === "reward" ? "good" : ""}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
-                <div className="citation-head">{msg.kind === "reward" ? t("ui.Night.Night.8") : t("ui.Night.Night.9")}</div>
-                {msg.lines.map((l, i) => (
-                  <div key={i} className="citation-line"><T text={l} /></div>
-                ))}
-                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-              </div>
-            ) : msg.kind === "note" ? (
-              <div className="coach note" onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
-                <div className="coach-text"><T text={gtext(msg.text, g)} /></div>
-                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-              </div>
-            ) : (
-              <div className={`coach ${msg.accent ? "" : "reaction"}`} onClick={(e) => { e.stopPropagation(); nextMsg(); }} key={queue.length}>
-                <div className="coach-face"><Avatar look={msg.look} face /></div>
-                <div className="coach-text"><b>{msg.name}</b><T text={gtext(msg.text, g)} /></div>
-                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-              </div>
-            )
-          ) : (
-            coach && mentorHere && party && (
-              <div className="coach" onClick={() => setCoach(null)}>
-                <div className="coach-face"><Avatar look={CAST[mentor]} face /></div>
-                <div className="coach-text"><b>{NAMES[mentor]}</b><T text={coach} /></div>
-                <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-              </div>
-            )
-          )}
-        </div>
+        <MessageBar k={queue.length} title={cfg.title} msg={msg} coach={coach && mentorHere && party ? coach : null} mentor={mentor} g={g} onNext={nextMsg} onCloseCoach={() => setCoach(null)} />
 
         <div className={`stage ${anim ? "flying" : ""}`} ref={stageRef}>
           {/* arkada bekleyen sıra: sonraki misafirler bulanık */}
@@ -586,10 +481,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               {!anim && (
                 <>
                   <div className="swipe-stamp in" style={{ bottom: bubbleBottom }}>{t("ui.Night.Night.10")}</div>
-                  <div className="swipe-stamp out" style={{ bottom: bubbleBottom }}>RET</div>
+                  <div className="swipe-stamp out" style={{ bottom: bubbleBottom }}>{t("ui.Night.reject")}</div>
                 </>
               )}
               <div className="rope" />
+              {cfg.patience && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} />}
               {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && !anim && (
@@ -623,77 +519,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         )}
       </section>
 
-      <section className="docs">
-        <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.member, cfg.features.search].filter(Boolean).length}`}>
-          <button className={tab === "kimlik" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kimlik"); }}>{t("ui.Night.Night.18")}</button>
-          <button className={tab === "kurallar" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("kurallar"); }}>{t("ui.Night.Night.19")}</button>
-          {cfg.features.blacklist && <button className={tab === "liste" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("liste"); }}>{t("ui.Night.Night.20")}</button>}
-          {cfg.features.list && <button className={tab === "rez" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("rez"); }}>{t("ui.Night.Night.21")}</button>}
-          {cfg.features.member && <button className={tab === "uye" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("uye"); }}>{t("ui.Night.Night.22")}</button>}
-          {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>{t("ui.Night.Night.23")}</button>}
-          {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>{t("ui.Night.Night.24")}</button>}
-        </div>
-        <div className="doc-body" ref={docRef}>
-          {party && tab === "kimlik" && person && (
-            <div className="id-wrap">
-              {members.length > 1 && (
-                <div className="who-tabs">
-                  {members.map((m, i) => (
-                    <button key={m.key} className={idTab === i ? "on" : ""} onClick={() => setIdTab(i)}>
-                      <Avatar look={m.look} face />
-                    </button>
-                  ))}
-                </div>
-              )}
-              <IdCardView p={person} uv={uv} />
-              {gear.includes("uv") && person.card && (
-                <button className={`uv-btn ${uv ? "on" : ""}`} onClick={() => { sound.sfx("tap"); setUv((v) => !v); }}>UV</button>
-              )}
-            </div>
-          )}
-          {!party && tab === "kimlik" && <div className="doc-empty" onClick={() => queue.length && nextMsg()}>{t("ui.Night.Night.25")}</div>}
-          {tab === "kurallar" && (
-            <RulesView
-              rules={cfg.rules}
-              today={`Bugün: ${cfg.venue === "bortie" ? "Aralık" : cfg.venue === "loca" ? "Kasım" : "Ekim"} 2026. ${(cfg.features.minAge ?? 18) === 21 ? "21 yaş sınırı: 2005 ve öncesi doğumlu" : "18 yaş sınırı: 2008 ve öncesi doğumlu"}`}
-            />
-          )}
-          {party && tab === "bilet" && <TicketView members={members} />}
-          {party && tab === "uye" && <MemberView members={members} />}
-          {tab === "liste" && <BlacklistView list={cfg.blacklist} />}
-          {tab === "rez" && <GuestListView list={cfg.guestList} afterOne={idx * minutesPer >= 120} />}
-          {party && tab === "arama" && (
-            <div className="paper search">
-              {gear.includes("dedektor") && !searched && (
-                scanned ? (
-                  <div className="scan">
-                    {members.map((m) => (
-                      <div key={m.key} className={`scan-row ${m.weapon ? "bip" : ""}`}>
-                        <span className="search-face"><Avatar look={m.look} face /></span>
-                        <b>{m.weapon ? t("ui.Night.Night.26") : t("ui.Night.Night.27")}</b>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <button className="search-btn det" onClick={() => { sound.sfx("tap"); setScanned(true); }}>{t("ui.Night.Night.28")}</button>
-                )
-              )}
-              {!searched ? (
-                <button className="search-btn" onClick={() => setSearched(true)}>{t("ui.Night.Night.29")}</button>
-              ) : (
-                members.map((m) => (
-                  <div key={m.key} className="search-row">
-                    <span className="search-face"><Avatar look={m.look} face /></span>
-                    <div className="search-items">
-                      {m.items.map((it) => <span key={it} className="chip">{it}</span>)}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <DocsPanel
+        cfg={cfg} party={party} members={members} person={person} gear={gear} docRef={docRef}
+        tab={tab} setTab={setTab} idTab={idTab} setIdTab={setIdTab} uv={uv} setUv={setUv}
+        searched={searched} setSearched={setSearched} scanned={scanned} setScanned={setScanned}
+        afterOne={afterOne} listFrom={listFrom} onEmpty={() => queue.length && nextMsg()}
+      />
     </div>
   );
 }

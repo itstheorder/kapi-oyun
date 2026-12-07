@@ -92,11 +92,11 @@ export function SearchView({ members, done }: { members: Person[]; done: boolean
   );
 }
 
-export function GuestListView({ list, afterOne }: { list: { name: string; count: number }[]; afterOne: boolean }) {
+export function GuestListView({ list, afterOne, midnight = false }: { list: { name: string; count: number }[]; afterOne: boolean; midnight?: boolean }) {
   return (
     <div className="paper rules">
       <div className="paper-head">{t("ui.Docs.GuestListView.1")}</div>
-      <div className={`list-note ${afterOne ? "on" : ""}`}>{afterOne ? t("ui.Docs.GuestListView.2") : t("ui.Docs.GuestListView.3")}</div>
+      <div className={`list-note ${afterOne ? "on" : ""}`}>{midnight ? (afterOne ? t("ui.Docs.GuestListView.after0") : t("ui.Docs.GuestListView.before0")) : afterOne ? t("ui.Docs.GuestListView.2") : t("ui.Docs.GuestListView.3")}</div>
       <div className="glist">
         {list.map((g, i) => (
           <div key={i} className="glist-row">

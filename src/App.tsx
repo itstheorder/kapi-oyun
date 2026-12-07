@@ -230,6 +230,7 @@ export default function App() {
               onNotebook={openNb}
               gear={g.gear}
               onFlag={(id, v) => upd((s) => ({ flags: { ...s.flags, [id]: v } }))}
+              paused={nbOpen}
             />
           )}
           {phase.k === "summary" && (

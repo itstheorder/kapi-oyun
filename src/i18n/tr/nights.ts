@@ -403,4 +403,8 @@ export default {
   "nights.kerem.2": "İki telefon",
   "nights.buildBortie.52": "Siyah evrak çantası",
   "nights.buildKlinik.51": "İlaç kutusu",
+  "nights.special.cap": "Bu gece: şapkayla girilmez. Rıza Bey kameradan yüzleri görmek istiyor.",
+  "nights.special.list": "Bu gece: rezervasyon listesi 00:00'da başlıyor.",
+  "nights.special.age": "Bu gece: 25 yaş sınırı. Kerem Bey'in özel davetlileri var.",
+  "nights.special.coach": "Bugün yeni bir kural var. {rule}",
 } as Record<string, string>;

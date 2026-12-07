@@ -1,7 +1,7 @@
 import { t } from "../i18n";
 import type { NightConfig, Person, Reward, Violation } from "./types";
 
-export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet" | "uye";
+export type Issue = "kimliksiz" | "sahte" | "resit" | "yas" | "sarhos" | "karaliste" | "bicak" | "kiyafet" | "liste" | "bilet" | "uye" | "sapka";
 
 export interface Ctx {
   afterOne: boolean; // saat 01:00'i geçti mi
@@ -34,6 +34,7 @@ export function issuesOf(p: Person, cfg: NightConfig, ctx: Ctx = NO_CTX): Issue[
   if (cfg.features.list && ctx.afterOne && !ctx.listed) out.push("liste");
   if (cfg.features.ticket && (!p.ticket || !p.card || p.ticket.name !== p.card.name)) out.push("bilet");
   if (cfg.features.member && !memberOk(p)) out.push("uye");
+  if (cfg.features.noCap && p.look.cap) out.push("sapka");
   return out;
 }
 
@@ -50,6 +51,7 @@ const ODDS: Record<RiskCode, { olay: number; odul: number }> = {
   kiyafet: { olay: 0.35, odul: 0.05 },
   liste: { olay: 0.3, odul: 0.1 },
   yas: { olay: 0.3, odul: 0 },
+  sapka: { olay: 0.35, odul: 0 },
   bilet: { olay: 0.3, odul: 0.05 },
   uye: { olay: 0.35, odul: 0 },
 };
@@ -67,6 +69,7 @@ const OLAY: Record<RiskCode, (p?: Person) => Violation> = {
   erkekgrup: () => ({ code: "erkekgrup", text: t("rules.OLAY.9"), money: 0, rep: 5, risk: 0 }),
   kiyafet: (p) => ({ code: "kiyafet", text: t("rules.OLAY.10"), money: 0, rep: 4, risk: 0, who: p?.name }),
   liste: (p) => ({ code: "liste", text: t("rules.OLAY.11"), money: 2400, rep: 4, risk: 1, who: p?.name }),
+  sapka: (p) => ({ code: "sapka", text: t("rules.OLAY.sapka"), money: 0, rep: 4, risk: 0, who: p?.name }),
   yas: (p) => ({ code: "yas", text: t("rules.OLAY.12", { age: p?.age }), money: 3200, rep: 4, risk: 1, who: p?.name }),
   bilet: (p) => ({ code: "bilet", text: t("rules.OLAY.13"), money: 2000, rep: 3, risk: 0, who: p?.name }),
   uye: (p) => ({ code: "uye", text: t("rules.OLAY.14"), money: 3200, rep: 4, risk: 0, who: p?.name }),
@@ -93,6 +96,7 @@ export const RISK_LABEL: Record<RiskCode, string> = {
   kiyafet: t("rules.RISK_LABEL.9"),
   liste: t("rules.RISK_LABEL.10"),
   yas: t("rules.RISK_LABEL.11"),
+  sapka: t("rules.RISK_LABEL.sapka"),
   bilet: t("rules.RISK_LABEL.12"),
   uye: t("rules.RISK_LABEL.13"),
 };
@@ -109,6 +113,7 @@ export const RISK_ADVICE: Record<RiskCode, string> = {
   kiyafet: t("rules.RISK_ADVICE.9"),
   liste: t("rules.RISK_ADVICE.10"),
   yas: t("rules.RISK_ADVICE.11"),
+  sapka: t("rules.RISK_ADVICE.sapka"),
   bilet: t("rules.RISK_ADVICE.12"),
   uye: t("rules.RISK_ADVICE.13"),
 };
@@ -174,7 +179,7 @@ export function evaluate(
     tips += p.tip ?? 0;
     if (iss.length === 0) repGain += p.regular ? 2 : p.vibe >= 2 ? 1 : 0;
     // en ağır sorun belirleyici: reşit değilse sahte kimlik ayrıca sayılmaz
-    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "yas", "sarhos", "liste", "bilet", "uye", "kiyafet"];
+    const order: Issue[] = ["bicak", "karaliste", "resit", "sahte", "kimliksiz", "yas", "sarhos", "liste", "bilet", "uye", "kiyafet", "sapka"];
     const main = order.find((x) => iss.includes(x));
     if (main) roll(main, p);
     if (insideBefore + i + 1 > cfg.capacity) roll("kapasite", p);

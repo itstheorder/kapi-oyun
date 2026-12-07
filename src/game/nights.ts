@@ -757,5 +757,32 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
       p.members = [...rest.slice(0, mid), lead, ...rest.slice(mid)];
     }
   });
+  // sıra sabrı: oyunun ilk gecesi hariç her gece
+  cfg.patience = !(venue === "arkasoda" && n === 1 && !extra);
+  if (!extra) addSpecial(cfg);
   return cfg;
+}
+
+// Bu geceye özel tek kural: ertesi gece kalkar, kurallar birikmez
+function addSpecial(cfg: NightConfig) {
+  const key = `${cfg.venue}-${cfg.n}`;
+  if (key === "arkasoda-5") {
+    cfg.features = { ...cfg.features, noCap: true };
+    cfg.special = t("nights.special.cap");
+    // birkaç sıradan misafir şapkayla gelir (rastgele sayı kullanılmaz, kalabalık aynı kalır)
+    cfg.parties.forEach((p, i) => {
+      const m = p.members[0];
+      if (i % 4 === 1 && !p.story && !p.vip && m && !m.regular) m.look = { ...m.look, cap: true };
+    });
+  } else if (key === "loca-3") {
+    cfg.listFrom = 60;
+    cfg.special = t("nights.special.list");
+  } else if (key === "bortie-3") {
+    cfg.features = { ...cfg.features, minAge: 25 };
+    cfg.special = t("nights.special.age");
+  }
+  if (!cfg.special) return;
+  cfg.rules = [cfg.special, ...cfg.rules];
+  const first = cfg.parties[0];
+  if (first) first.coach = first.coach ? `${t("nights.special.coach", { rule: cfg.special })} ${first.coach}` : t("nights.special.coach", { rule: cfg.special });
 }
