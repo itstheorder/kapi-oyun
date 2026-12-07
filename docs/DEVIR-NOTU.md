@@ -144,6 +144,11 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - Dükkan: her gecenin sonunda (alınacak bir şey varsa). UV lamba ₺10.000, metal dedektör ₺12.000 (müdavimi küstürmeden arar), takım elbise ₺18.000 (+5 itibar, sonraki mekanlara 60 itibarla başlama), ses kayıt cihazı ₺24.000 (Bortie ve Klinik), senedin taksitleri ₺120.000 (sadece Leyla Hanım söyledikten sonra). 
 - Sıra sabrı (v17): her misafirin yaklaşık 25 sn sabrı var, ipin üstünde ince çubuk. Bitince sıra söylenir, sonra her 10 sn'de itibar -1; gece sonunda "bekleme" satırı. Hikaye sahnesi, Süleyman notu ve açık defter süreyi durdurur. Oyunun ilk gecesinde (Arka Soda 1) süre yok. Ekstra vardiyada var.
 - Tek gecelik kurallar (v17, ekstra vardiyada yok): Arka Soda 5 şapka yasak (`sapka`), Loca 3 liste 01:00 yerine 00:00'dan sonra, Bortie 3 yaş sınırı 25. Kural notlarda ve ilk misafirde "Bugün yeni bir kural var" diye söylenir.
+- Belge ipuçları (v17): belgedeki alan (isim, doğum tarihi, bilet adı, üye kartı, liste satırı, üst arama eşyası) basılı tutulunca daire içine alınır (`Mark`, `src/components/Docs.tsx`). Doğru alansa ipucu deftere, bayrak kayda yazılır; yanlışın cezası yok. İpucu olan ilk gecede mentor bir kez öğretir (`warned: "isaret"`). Yerleri `nights.ts` `addDocClues`, karşılıkları `DOC_CLUES`:
+  - Arka Soda 5, üst arama: takım elbiseli adamın "İki telefon daha"sı → `telefon`, Loca 2 sonrası bir satır.
+  - Loca 4, rezervasyon: "Orhan Sezer, Bayrak Danışmanlık" → `bayrak`, Bortie 1'de Nazlı'ya anlatılır.
+  - Bortie 2, bilet: "Deniz Aksel" adına bilet → `aksel`, Klinik 3'te Defne bileti kendisinin aldığını söyler.
+  - Klinik 2, üye kartı: Selim Gür kurucu üye (K-0003) → `selim`, Klinik 4'te Nazlı'ya söylenir, güven +1.
 - Hikayeyi etkileyen notlar dokunulmadan geçmez, o sırada misafir gelmez. Süleyman/Leyla mesajlarının sağ altında kapatma oku.
 - Defter: kişiler, ipuçları ve seçimler hikaye ilerledikçe açılır.
 - Hikaye sahneleri: anlatı ekranlarında yere göre görsel (`sceneVisualFor`): gizli numara → görüşme ekranı (süre sayar, arayanın yüzü); "telefon çaldı" → gelen arama (titrer, halkalar); tırnaklı mesaj → kilit ekranı bildirimi; sokak, sahil, taksi, ev, ofis, mekan dışları.
