@@ -56,6 +56,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 - Para: bütün miktarlar kodda oyundaki değeriyle yazılı (eski `money.ts`/`m()` kaldırıldı). `save.ts` içindeki yerel `m` sadece v5 öncesi kayıtları çevirmek için.
 - `src/game/gender.ts`: `gtext` cinsiyet sözcükleri: `{abi}` `{Abi}` `{cocuk}` `{adam}` `{yakisiklimissin}` `{nazli}` `{nazlinin}` `{nazliya}` `{karsi}`. Kadın oyuncuda Nazlı yerine Mesut gelir.
 - `src/game/notebook.ts`: defter kişileri ve ipuçları.
+- `src/game/arcs.ts`: NPC yolları (v19). Müdavim hafızası bayraklarda: `m_<kişi>` son karar, `m_<kişi>_<mekan><n>` o gecenin kararı (al/ret), `t_<kişi>` görülen son an. Defterin "Tanıdıklar" sekmesi (`knownPeople`) ve finaldeki "Sonra" kağıdı (`epilogue`, en fazla 6 satır) buradan. Anların gecelere yerleşmesi `nights.ts` `addArcs`, metinler `src/i18n/tr/arcs.ts`.
 - `src/game/chatter.ts`: rastgele kalabalığın cümleleri. Havuzlar `src/i18n/tr/crowd.ts` içinde, her anahtar `|` ile ayrılmış cümleler; ortak havuz + mekan havuzu (Arka Soda sokak ağzı, Loca orta halli şık, Bortie züppe, Klinik çok zengin). Seçim karılmış deste gibi: deste bitmeden aynı cümle gelmez, gece numarasıyla kayar, aynı gece hep aynı. Selamda mizaç (`vibe` 0 ters, 2 sıcak), saat (açılış, 02:00 sonrası) ve gecenin havası etkili.
 - `src/game/save.ts`: kayıt, `SAVE_VERSION = 6`, `migrate()`, `GameState`, `newGame()`, `ITEM` (eşya kimlikleri, çevrilmez). `applied`: her seçimin uygulanmış cep/eşya etkisi (seçim tekrarlanınca para iki kez eklenmesin diye).
 - `src/game/reactions.ts`: kapıda hikaye misafirine verilen tepkiler (`storyReaction`).
@@ -126,11 +127,11 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 - Para üç yere çekilir: ses kayıt cihazı (₺24.000, Bortie ve Klinik dükkanı), senet (₺120.000), kaçış parası (₺100.000). Ağabey'in zarfı parayı artırır ama güveni düşürür.
 
 ### Bayraklar (flags)
-`kartvizit` (suleyman/agabey/kimse), `zarf` (soyle/sus), `hediye` (kabul/ret), `canta` (al/ret), `nazli` (anlat/sakla), `iyilik` (evet/hayir), `senet_k2` (simdi/sonra), `defne_plan` (nazli/sakla), `k4` (al/ret), `teklif` (kabul/ret), `son`. Ayrıca `warned` listesi (bir kerelik uyarılar, ör. "swipe").
+`kartvizit` (suleyman/agabey/kimse), `zarf` (soyle/sus), `hediye` (kabul/ret), `canta` (al/ret), `nazli` (anlat/sakla), `iyilik` (evet/hayir), `senet_k2` (simdi/sonra), `defne_plan` (nazli/sakla), `k4` (al/ret), `teklif` (kabul/ret), `son`. v19: `m_*` ve `t_*` NPC hafızası (bkz. `arcs.ts`). Ayrıca `warned` listesi (bir kerelik uyarılar, ör. "swipe").
 
 ### Karakterler ve roller (sahnede adın yanında yazar)
 Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza Bey: Arka Soda'nın sahibi · Selim Bey: Loca'nın müdürü · Haluk Bey: Tefeci · Orhan: Haluk'un adamı · Melis: Loca'da hostes · Komiser Nazlı/Mesut: Mali Şube · Kerem Bey: Bortie'nin sahibi · Leyla Hanım: Klinik'in müdürü · Defne: Kardeşin · Ece: Defne'nin iş arkadaşı · Tamer: Mahalleden. Kimliği henüz açılmamış karakterde rol yazmaz.
-- Kalıcı NPC'ler: Arka Soda: Tamer (bahşiş), Kaan Erdem (müzisyen), Can (başkasının kimliğiyle gelen öğrenci). Loca: Nur Hanım, Duru (influencer), Alperen Coşkun (futbolcu, beyaz tenli, boyalı sarı saç), Ozan Dehmen (ortamcı).
+- Kalıcı NPC'ler: Arka Soda: Tamer (bahşiş), Kaan Erdem (müzisyen), Cem Delik (başkasının kimliğiyle gelen öğrenci; eski adı Can Demir). Loca: Nur Hanım, Duru (influencer), Alperen Coşkun (futbolcu, beyaz tenli, boyalı sarı saç), Ozan Dehmen (ortamcı).
 
 ## 7. Mekanikler
 - Kaydır: sağa İÇERİ, sola RET, buton yok. İÇERİ/RET damgası kaydırılan tarafta, balonun hizasında belirir; balon kaydırırken solar. Bırakınca misafir atıldığı yönde devam edip orada solar. Sürükleme React çizimi olmadan CSS değişkenleriyle (`--dx`, `--rot`, `--fade`, `--pin`, `--pout`), 60 fps. Kaydırma öğretimi oyunda bir kez.
@@ -148,6 +149,7 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - Kalabalık (v18, `chatter.ts`): sorunu belgeden anlaşılan misafir (reşit değil, sahte kimlik, bıçak) cümlesiyle ele vermez, %45 belirsiz cümle kurar, temiz misafirlerin %7'si de aynı belirsiz cümleleri kurar. Rüşvetlerin üçte biri (`bribe.late`) ancak geri çevrilince uzatılır; misafir tekrar karar bekler, kabul edersen içeri girer. Toplam teklif sayısı değişmedi.
 - Karar sonrası tepki (v18): kalabalık misafirlerin yaklaşık %40'ı İÇERİ/RET sonrası 2,3 sn'lik küçük balon bırakır (kapının üst köşesi), arka arkaya en fazla 2, sırayı bekletmez; mesaj ya da Süleyman notu varken çıkmaz.
 - Olaylar (v18, kasa ve itibar hesabını değiştirmez): gecenin havası (`cfg.mood`, gecelerin yarısı, gece kartında, selamlara karışır; tek gecelik kural gecelerinde, Arka Soda 1 ve Klinik 6'da yok), kapı önü anı (`cfg.moment`, gecelerin yarısında bir not), riskli kabulün sonucu (olay ya da ödül çıkınca %60 ihtimalle 2-3 misafir sonra isimli not, gecede en fazla 1), geri dönen misafir (`party.comeback`, ~3 gecede bir, tek kişilik kalabalık misafir tamamen reddedilirse 3 misafir sonra düzelmiş ya da düzelmiş gibi gelir: kimlik getirmiş (yarısı başkasının), ayılmış (yarısı değil), ceket giymiş (yarısı hâlâ kapüşonlu), reşit değilse başkasının kimliği).
+- NPC yolları (v19, kırpılmış plan, gece başına en fazla bir yeni an): Hasan (AS2, AS4 kapı önü), Selin ve Mert (AS5, Loca 4 listede, Bortie 1 ayrı ayrı), Kaan (AS6 kapı önü: Rıza Bey cumaları kaldırıyor, mekan kâğıtta başkasının; Bortie 6 ön grup), Cem (AS6 çevrilirse "buradan dinleriz"; Bortie 6'da 17.12.2008 doğumlu kendi kimliği ve biletiyle), Volkan (Loca 2 kapı önü, Loca 5 uğrar, Klinik 5 üst katın kapısında), Nur (Loca 5 ve Klinik 1'de Öner'i anar; daha önce çevrildiyse susar), Alperen (Bortie 3 koltuk değneği, Loca 4 kararına göre), Ozan (Bortie 3 hesabı Orhan öder ya da Orhan onu sorar; Klinik 6 evlenme teklifi), Duru (Klinik 2 Ozan'ın borcu), Tamer (Bortie 5 taksi, uğrar), Sevgi Hanım (Klinik 1 kapı önü; denetim notlarında adıyla). Uğrayan (`party.visit`) hangi kararda olursa olsun girmez ve sayılmaz. Karar sonrası satır `party.after`, an kaydı `party.beats` / `cfg.moment.beat`. Yeni misafirler temiz bir kalabalık grubunun yerine geçer; her gecede ihlalli kişi ve rüşvet sayısı aynı (test: `arcs.test.ts`).
 - Tek gecelik kurallar (v17, ekstra vardiyada yok): Arka Soda 5 şapka yasak (`sapka`), Loca 3 liste 01:00 yerine 00:00'dan sonra, Bortie 3 yaş sınırı 25. Kural notlarda ve ilk misafirde "Bugün yeni bir kural var" diye söylenir.
 - Belge ipuçları (v17): belgedeki alan (isim, doğum tarihi, bilet adı, üye kartı, liste satırı, üst arama eşyası) basılı tutulunca daire içine alınır (`Mark`, `src/components/Docs.tsx`). Doğru alansa ipucu deftere, bayrak kayda yazılır; yanlışın cezası yok. İpucu olan ilk gecede mentor bir kez öğretir (`warned: "isaret"`). Yerleri `nights.ts` `addDocClues`, karşılıkları `DOC_CLUES`:
   - Arka Soda 5, üst arama: takım elbiseli adamın "İki telefon daha"sı → `telefon`, Loca 2 sonrası bir satır.
@@ -192,11 +194,12 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - v15: akıcı kaydırma, isim etiketi, mekan görselleri, telefon ekranları, Öner Tüter anı, genişletilmiş final ve görünür güven nedenleri, roller, Süleyman'sız özet.
 - v15.1: isim etiketi balonun dışında ve küçük; kalabalık yumuşak ve kapı arkasında, kapı efekti, Kalabalık anahtarı.
 - v16: neon açılış ekranı, devam kartı.
+- v19: NPC yolları (kırpılmış plan), defterde Tanıdıklar, finalde Sonra, Can Demir'in adı Cem Delik. Kayıt yapısı değişmedi (hafıza bayraklarda).
 - v18: kalabalık cümle havuzları (mekana göre), ipucu vermeyen cümleler, retten sonra rüşvet, karar sonrası tepkiler, gecenin havası, kapı önü anları, risk sonucu notları, geri dönen misafir. Kayıt değişmedi.
 - v17: kayıtta seçim parası iki kez eklenme hatası (save v6), akış tablosu (`flow.ts`), tek state, metinler i18n'e, Night bölündü, birim testleri ve CI, sıra sabrı, tek gecelik kurallar, küçük ekran çakışması, woff2 yazı tipi, CSS temizliği.
 
 ## 11. Bekleyenler
-- Kalıcı NPC mini hikayeleri: Emir çok önemli dedi ama şimdilik sadece fikir istiyor, oyuna eklenmeyecek. Fikirler Claude Doc "Kapı: NPC olay ve diyalog önerileri" içinde.
+- NPC yolları v19'da oyunda (Claude Doc "Kapı: NPC olay ve diyalog önerileri", "Uygulanan plan" bölümü). Emir'in oynayıp vereceği geri bildirim bekleniyor.
 - Emir'in yeni kalabalık sesine geri bildirimi (örnek: kalabalik-yeni.mp3 gönderildi).
 - Belgeyle çözülen ipucu misafirleri (ör. Orhan'ın kimlik adresi Haluk'un şirketi: deftere ipucu, Nazlı güveni). 3-4 örnek yazılıp uygulamadan önce Emir'e gösterilecek; Emir'in cevabı bekleniyor.
 - Emir'in Klinik 5-6 ve yeni finali oynayıp yazacağı geri bildirim.

@@ -18,6 +18,7 @@ import { MarkCtx } from "./Docs";
 import { DOC_CLUES } from "../game/nights";
 import { NotebookButton } from "./Notebook";
 import { afterNote, reactionLine, backLines } from "../game/chatter";
+import { memoryFlags } from "../game/arcs";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
 
@@ -264,6 +265,15 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     const msgs: Msg[] = [];
     const voluntary: Person[] = [];
 
+    // sadece uğrayan: hangi karar verilirse verilsin girmez, sayılmaz
+    if (party.visit) {
+      admitted = [];
+      rejected = [...party.members];
+      voluntary.push(...party.members);
+      const who = party.members.find((m) => m.key === party.speaker) ?? party.members[0];
+      msgs.push({ kind: "say", look: who.look, name: first(who), text: party.visit });
+    }
+
     // gruptan biri alınmayınca, ona bağlı olan da girmez
     if (party.bond && admitted.length && rejected.length) {
       const b = admitted.find((m) => m.key === party.bond!.key);
@@ -348,7 +358,20 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (re.item) setItems((it) => [...it, re.item!]);
     if (re.toast) setToast(re.toast);
     const leave = !!re.leave;
-    const crowd = !party.story && !party.mustRead && !party.vip && !party.members.some((m) => m.regular);
+    const crowd = !party.story && !party.mustRead && !party.vip && !party.visit && !party.beats && !party.after && !party.members.some((m) => m.regular || m.mem);
+
+    // NPC yolları: karar sonrası satır, deftere düşen an, müdavim hafızası
+    const beat = (b?: [string, string]) => b && onFlag(`t_${b[0]}`, b[1]);
+    party.beats?.forEach(beat);
+    if (party.after) {
+      const who = party.members.find((m) => m.key === party.after!.key);
+      const al = party.after[who && admitted.includes(who) ? "in" : "out"];
+      if (al && who) {
+        msgs.push(al.say ? { kind: "say", look: who.look, name: first(who), text: gtext(al.text, g) } : { kind: "note", text: gtext(al.text, g) });
+        beat(al.beat);
+      }
+    }
+    if (!party.visit) memoryFlags(party.members, admitted, cfg.venue, cfg.n, !!cfg.extra).forEach(([id, v]) => onFlag(id, v));
 
     // geri çevrilen misafir birkaç kişi sonra yeni haliyle gelir
     if (party.comeback && admitted.length === 0) {
@@ -375,7 +398,10 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       afterUsed.current = true;
     }
     // kapı önü anı
-    if (momentId.current && party.id === momentId.current && cfg.moment) msgs.push({ kind: "note", text: cfg.moment.text });
+    if (momentId.current && party.id === momentId.current && cfg.moment) {
+      msgs.push({ kind: "note", text: cfg.moment.text });
+      beat(cfg.moment.beat);
+    }
 
     // karar sonrası kısa tepki: herkes vermez, arka arkaya ikiden fazla olmaz
     if (crowd && !msgs.length && reactStreak.current < 2 && Math.random() < 0.4) {

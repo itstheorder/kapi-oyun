@@ -10,6 +10,7 @@ import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
 import { NAMES, ROLES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
+import { epilogue } from "../game/arcs";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
 import type { Look, NightResult } from "../game/types";
@@ -428,8 +429,9 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
   );
 }
 
-export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; ending?: string; onRestart: () => void }) {
+export function End({ cep, debt, profRejected, stats, ending, flags = {}, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; ending?: string; flags?: Record<string, string>; onRestart: () => void }) {
   const e = ENDINGS[ending ?? ""];
+  const later = epilogue(flags);
   return (
     <div className={`screen end ${e ? e.kind : ""}`}>
       <div className="title-neon small">{e ? e.title : t("ui.Screens.End.1")}</div>
@@ -449,6 +451,12 @@ export function End({ cep, debt, profRejected, stats, ending, onRestart }: { cep
           <T text={e ? e.text : t("ui.Screens.End.6")} />
         </p>
       </div>
+      {later.length > 0 && (
+        <div className="paper report end-later">
+          <div className="paper-head">{t("arcs.after")}</div>
+          {later.map((l) => <p key={l} className="end-note">{l}</p>)}
+        </div>
+      )}
       <button className="big-btn" onClick={onRestart}>{t("ui.Screens.End.7")}</button>
     </div>
   );

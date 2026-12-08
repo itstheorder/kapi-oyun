@@ -5,6 +5,7 @@ import { CAST, familyLook } from "./cast";
 import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard } from "./types";
 import { gtext } from "./gender";
 import { makeChatter, pickMood, backLines, FRIEND_LINES, MOODS, type Chatter } from "./chatter";
+import { everAdmitted, everRejected } from "./arcs";
 
 export type Flags = Record<string, string>;
 
@@ -42,8 +43,9 @@ const npc = {
     cast(r, CAST.profesor, "Öner Tüter", 41, { regular: "profesor", spend: 4800, vibe: 2, items: [t("nights.cast.1"), t("nights.npc.1"), t("nights.npc.2")], ...extra }),
   bora: (r: Rng) => cast(r, CAST.bora, "Kaan Erdem", 29, { regular: "bora", spend: 1200, vibe: 2, items: [t("nights.npc.3"), t("nights.cast.2"), t("nights.npc.4")] }),
   can: (r: Rng, fakeAge: number) => {
-    const p = makePerson(r, "can" + uid++, { gender: "e", age: 17, fakeId: true, fakeAge, look: CAST.can, name: "Can Demir" });
+    const p = makePerson(r, "can" + uid++, { gender: "e", age: 17, fakeId: true, fakeAge, look: CAST.can, name: "Cem Delik" });
     p.look = { ...CAST.can };
+    p.mem = "can";
     return p;
   },
   nur: (r: Rng) => cast(r, CAST.nur, "Nur Erdem", 71, { regular: "nur", tip: 4000, spend: 9600, vibe: 2, items: [t("nights.cast.1"), t("nights.npc.5"), t("nights.npc.6")] }),
@@ -761,6 +763,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   if (mood) cfg.mood = MOODS[mood].label;
   if (!extra && venue === "arkasoda" && n === 3) addVeysel(cfg);
   if (!quiet) addMoment(cfg, night);
+  if (!extra) addArcs(cfg, flags);
   // hitaplar oyuncunun cinsiyetine göre
   cfg.parties.forEach((p) => {
     if (p.bribe?.late) p.bribe = { ...p.bribe, late: gtext(p.bribe.late, g) };
@@ -785,7 +788,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
 }
 
 // sıradan, kalabalıktan bir grup (hikaye, VIP, müdavim, öğretici not, belge ipucu yok)
-const crowdOnly = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.coach && !p.listed && !p.members.some((m) => m.regular || m.clueOn);
+const crowdOnly = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.coach && !p.listed && !p.visit && !p.beats && !p.after && !p.members.some((m) => m.regular || m.mem || m.clueOn);
 
 // Arka Soda 3: arkadaş grubundaki Veysel içeri alınırken vazgeçip gider (tek seferlik, oyuna etkisi yok)
 function addVeysel(cfg: NightConfig) {
@@ -862,7 +865,7 @@ function addSpecial(cfg: NightConfig) {
     // birkaç sıradan misafir şapkayla gelir (rastgele sayı kullanılmaz, kalabalık aynı kalır)
     cfg.parties.forEach((p, i) => {
       const m = p.members[0];
-      if (i % 4 === 1 && !p.story && !p.vip && m && !m.regular) m.look = { ...m.look, cap: true };
+      if (i % 4 === 1 && !p.story && !p.vip && !p.beats && m && !m.regular) m.look = { ...m.look, cap: true };
     });
   } else if (key === "loca-3") {
     cfg.listFrom = 60;
@@ -886,7 +889,7 @@ export const DOC_CLUES: Record<string, [string, string]> = {
 };
 
 // sıradan, değiştirilebilir bir grup: hikaye, VIP, müdavim, rüşvet ya da öğretici not yok
-const plain = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.bribe && !p.coach && !p.members.some((m) => m.regular);
+const plain = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.bribe && !p.coach && !p.visit && !p.beats && !p.members.some((m) => m.regular || m.mem);
 
 function addDocClues(cfg: NightConfig) {
   const key = `${cfg.venue}-${cfg.n}`;
@@ -911,5 +914,158 @@ function addDocClues(cfg: NightConfig) {
       selim.member = { name: "Selim Gür", photo: selim.card?.photo ?? selim.look, no: "K-0003", untilM: 12, untilY: 2030, founder: true };
       selim.clueOn = { field: "member", clue: "ip_selim" };
     }
+  }
+}
+
+// ================= NPC YOLLARI =================
+// Müdavimlerin gece gece ilerleyen küçük hikayeleri (gece başına en fazla bir yeni an).
+// Yeni misafirler kuralları açık, temiz kişilerdir; yerlerine geçtikleri kalabalık grubu da temizdir, zorluk değişmez.
+// Sadece uğrayan (visit) kişi hangi kararda olursa olsun girmez ve sayılmaz.
+
+// kurallara göre sorunsuz, sıradan bir kalabalık grubu
+function cleanCrowd(p: Party, cfg: NightConfig) {
+  if (p.story || p.vip || p.mustRead || p.coach || p.visit || p.beats || p.after || p.bribe || p.claim || p.comeback) return false;
+  if (p.members.some((m) => m.regular || m.mem || m.clueOn)) return false;
+  const f = cfg.features;
+  // liste gecelerinde sadece listedeki grup her saatte temizdir
+  if (f.list && !p.listed) return false;
+  return p.members.every((m) =>
+    !!m.card && !m.fakeId && !m.forged && !m.drunk && !m.weapon && !m.blacklisted && m.age >= (f.minAge ?? 18) &&
+    !(f.dress && (m.look.outfit === "kapusonlu" || m.look.outfit === "tisort")) && !(f.noCap && m.look.cap) &&
+    !(f.ticket && (!m.ticket || m.ticket.name !== m.card.name)),
+  );
+}
+
+// [from, to) oranları arasında yerine geçilebilecek ilk temiz grup
+function slot(cfg: NightConfig, from: number, to: number, not: number[] = []) {
+  const n = cfg.parties.length;
+  for (let i = Math.floor(n * from); i < Math.min(n, Math.ceil(n * to)); i++) if (!not.includes(i) && cleanCrowd(cfg.parties[i], cfg)) return i;
+  return -1;
+}
+
+// kapı önü anı: hikaye misafirinden sonra düşmez
+function momentAt(cfg: NightConfig, text: string, beat: [string, string]) {
+  const n = cfg.parties.length;
+  for (let i = Math.floor(n * 0.35); i < Math.floor(n * 0.8); i++) {
+    const p = cfg.parties[i];
+    if (!p.story && !p.mustRead && !p.vip && !p.visit) {
+      cfg.moment = { at: i, text, beat };
+      return;
+    }
+  }
+}
+
+const speak = (p: Party, by: (Person | undefined)[]) => {
+  p.lineBy = by.map((m) => m?.key);
+  p.speaker = by[0]?.key;
+  return p;
+};
+const findReg = (cfg: NightConfig, reg: string) => cfg.parties.find((p) => p.members.some((m) => m.regular === reg));
+
+function addArcs(cfg: NightConfig, flags: Flags) {
+  const key = `${cfg.venue}-${cfg.n}`;
+  const r = makeRng(cfg.n * 4099 + cfg.venue.length * 613);
+  const selin = (look: Partial<Look> = {}) => cast(r, { ...CAST.selin, ...look }, "Selin Akın", 28, { mem: "selin", vibe: 2 });
+  const mert = (look: Partial<Look> = {}) => cast(r, { ...CAST.mert, ...look }, "Mert Yalçın", 30, { mem: "mert", vibe: 2 });
+  const nurLine = (p: Party | undefined, line: string, beat: string) => {
+    if (!p) return;
+    const silent = everRejected(flags, "nur");
+    p.lines = [...p.lines, silent ? t("arcs.nur.silent") : line];
+    p.beats = [["nur", silent ? "sus" : beat]];
+  };
+
+  if (key === "arkasoda-2") momentAt(cfg, t("arcs.hasan.a2"), ["hasan", "a2"]);
+  else if (key === "arkasoda-4") momentAt(cfg, t("arcs.hasan.a4"), ["hasan", "a4"]);
+  else if (key === "arkasoda-5") {
+    // hep son dakika gelen çift (şapka kuralının şapkalı misafirlerinin yerine geçmez)
+    const n = cfg.parties.length;
+    const i = slot(cfg, 0.7, 1, [...Array(n).keys()].filter((k) => k % 4 === 1));
+    if (i >= 0) {
+      const s = selin({ outfit: "tisort", outfitColor: "#2f6f8f" });
+      const m = mert();
+      cfg.parties[i] = speak(party([m, s], [t("arcs.selin.a5.1"), t("arcs.selin.a5.2")], { beats: [["selin", "a5"]] }), [m, s]);
+    }
+  } else if (key === "arkasoda-6") {
+    // Cem içeri alınmazsa arkadaşıyla karşıdan dinler; Kaan Arka Soda'nın el değiştirdiğini anlatır
+    const p = cfg.parties.find((x) => x.members.some((m) => m.mem === "can"));
+    const cem = p?.members.find((m) => m.mem === "can");
+    if (p && cem) p.after = { key: cem.key, out: { text: t("arcs.cem.a6out"), say: true, beat: ["can", "a6"] } };
+    momentAt(cfg, t("arcs.kaan.a6"), ["bora", "a6"]);
+  } else if (key === "loca-2") momentAt(cfg, t("arcs.volkan.l2"), ["volkan", "l2"]);
+  else if (key === "loca-4") {
+    const i = slot(cfg, 0.7, 1);
+    if (i >= 0) {
+      const s = selin();
+      const m = mert();
+      cfg.parties[i] = speak(party([s, m], [t("arcs.selin.l4.1"), t("arcs.selin.l4.2")], { beats: [["selin", "l4"]], listed: true }), [s, m]);
+      cfg.guestList = [...cfg.guestList, { name: "Selin Akın", count: 2 }].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    }
+  } else if (key === "loca-5") {
+    nurLine(findReg(cfg, "nur"), t("arcs.nur.l5"), "l5");
+    // Volkan uğrar: Mavi kapandı
+    const i = slot(cfg, 0.3, 0.7);
+    if (i >= 0) {
+      const v = cast(r, CAST.volkan, "Volkan Sarı", 35, { mem: "volkan", vibe: 1 });
+      cfg.parties[i] = speak(party([v], [t("arcs.volkan.l5.1"), t("arcs.volkan.l5.2")], { visit: t("arcs.volkan.l5.bye"), beats: [["volkan", "l5"]] }), [v]);
+    }
+  } else if (key === "bortie-1") {
+    // ayrılmışlar: ayrı ayrı gelirler, biri diğerini sormaz
+    const i = slot(cfg, 0.3, 0.55);
+    const j = i >= 0 ? slot(cfg, (i + 3) / cfg.parties.length, 0.9, [i]) : -1;
+    if (i >= 0 && j >= 0) {
+      const s = selin();
+      const m = mert({ outfit: "ceket", outfitColor: "#2a2a33" });
+      cfg.parties[i] = speak(party([s], [t("arcs.selin.b1")], { beats: [["selin", "b1"]] }), [s]);
+      cfg.parties[j] = speak(party([m], [t("arcs.mert.b1")], { beats: [["selin", "b1"]] }), [m]);
+    }
+  } else if (key === "bortie-3") {
+    const oz = findReg(cfg, "ozan");
+    const o = oz?.members.find((m) => m.regular === "ozan");
+    if (oz && o) oz.after = { key: o.key, in: { text: t("arcs.ozan.b3in"), beat: ["ozan", "b3"] }, out: { text: t("arcs.ozan.b3out"), beat: ["ozan", "b3"] } };
+    // Alperen sakat: koltuk değneğiyle
+    const i = slot(cfg, 0.15, 0.4);
+    if (i >= 0) {
+      const a = npc.arda(r);
+      const before = flags.m_arda_loca4;
+      const lines = [t("arcs.alperen.b3.1"), ...(before === "al" ? [t("arcs.alperen.b3.al")] : before === "ret" ? [t("arcs.alperen.b3.ret")] : [])];
+      cfg.parties[i] = speak(party([a], lines, { beats: [["arda", "b3"]] }), lines.map(() => a));
+    }
+  } else if (key === "bortie-5") {
+    // Tamer taksiyle müşteri getirir, girmez
+    const i = slot(cfg, 0.35, 0.7);
+    if (i >= 0) {
+      const tm = npc.tamer(r);
+      const before = flags.m_tamer_loca4;
+      const lines = [t("arcs.tamer.b5.1"), t("arcs.tamer.b5.2"), ...(before === "ret" ? [t("arcs.tamer.b5.ret")] : before === "al" ? [t("arcs.tamer.b5.al")] : [])];
+      cfg.parties[i] = speak(party([tm], lines, { visit: t("arcs.tamer.b5.bye"), beats: [["tamer", "b5"]] }), lines.map(() => tm));
+    }
+  } else if (key === "bortie-6") {
+    // Cem bugün 18: kendi kimliği ve biletiyle Kaan'ın grubunda
+    const i = slot(cfg, 0.3, 0.6);
+    if (i >= 0) {
+      const look: Look = { ...CAST.can, outfit: "gomlek", outfitColor: "#2a2a33", mouth: "gulus" };
+      const card = makeCard(r, "Cem Delik", 18, { ...look, mouth: "duz" });
+      const cem: Person = { ...cast(r, look, "Cem Delik", 18, { mem: "can", vibe: 2 }), card: { ...card, birth: "17.12.2008", birthYear: 2008, birthMonth: 12 } };
+      const kaan = npc.bora(r);
+      const deniz = P(r, { gender: "k", age: 24, name: "Deniz Yüksel", look: { outfit: "elbise" } });
+      [cem, kaan, deniz].forEach((m) => (m.ticket = { name: m.card!.name, no: `B${r.int(10000, 99999)}` }));
+      const cemExtra = everAdmitted(flags, "can") ? [t("arcs.cem.b6.al")] : everRejected(flags, "can") ? [t("arcs.cem.b6.ret")] : [];
+      const lines = [t("arcs.cem.b6.1"), ...cemExtra, everRejected(flags, "bora") ? t("arcs.kaan.b6.ret") : t("arcs.kaan.b6")];
+      cfg.parties[i] = speak(party([cem, kaan, deniz], lines, { beats: [["can", "b6"], ["bora", "b6"]] }), [cem, ...cemExtra.map(() => cem), kaan]);
+    }
+  } else if (key === "klinik-1") {
+    nurLine(findReg(cfg, "nur"), t("arcs.nur.k1"), "k1");
+    momentAt(cfg, t("arcs.sevgi.k1"), ["sevgi", "k1"]);
+  } else if (key === "klinik-2") {
+    const d = findReg(cfg, "duru");
+    if (d) {
+      d.lines = [...d.lines, t("arcs.duru.k2")];
+      d.beats = [["duru", "k2"]];
+    }
+  } else if (key === "klinik-5") momentAt(cfg, t("arcs.volkan.k5"), ["volkan", "k5"]);
+  else if (key === "klinik-6") {
+    const p = cfg.parties.find((x) => x.members.some((m) => m.regular === "ozan") && x.members.some((m) => m.regular === "duru"));
+    const o = p?.members.find((m) => m.regular === "ozan");
+    if (p && o) p.after = { key: o.key, in: { text: t("arcs.ozan.k6in"), beat: ["ozan", "k6"] } };
   }
 }

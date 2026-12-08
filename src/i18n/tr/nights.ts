@@ -120,7 +120,7 @@ export default {
   "nights.buildArka.84": "Rıza Bey bu gece içeride, seni izliyor. İyi geçerse seni Loca'daki tanıdığına önerecek.",
   "nights.buildArka.85": "{Abi} bu benim abimin kimliği. Yani benim kimliğim!",
   "nights.buildArka.86": "Kız arkadaşım da burada, ayıp olmasın.",
-  "nights.buildArka.87": "Can girmiyorsa ben de girmiyorum.",
+  "nights.buildArka.87": "Cem girmiyorsa ben de girmiyorum.",
   "nights.buildArka.88": "Duydum, büyük yerlere gidiyormuşsun.",
   "nights.buildArka.89": "Bizi unutma kardeşim. Bu bahşiş benden.",
   "nights.buildArka.90": "{Abi} iki kişiyiz, hızlı alır mısın?",

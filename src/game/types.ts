@@ -73,7 +73,11 @@ export interface Person {
   member?: MemberCard | null; // Klinik: üye kartı; null = kartı yok
   clueOn?: DocClue; // belgede fark edilirse deftere düşen ipucu
   leaves?: string; // içeri alınırken bu cümleyle vazgeçip gider (ret sayılmaz)
+  mem?: string; // müdavim hafızası anahtarı (regular yoksa): kapıdaki karar kayda yazılır
 }
+
+// Karar sonrası tek satır: say ise o kişi söyler, değilse kapı notu; beat: deftere düşen an
+export interface AfterLine { text: string; say?: boolean; beat?: [string, string] }
 
 // Belgede basılı tutularak işaretlenen alan. Doğru alan işaretlenirse ipucu deftere yazılır.
 export interface DocClue {
@@ -97,6 +101,9 @@ export interface Party {
   comeback?: Party; // geri çevrilirse birkaç misafir sonra bu haliyle tekrar gelir
   speaker?: string; // konuşan kişi; kalabalık grupta ortada durur, balon onun üstünde
   lineBy?: (string | undefined)[]; // satır satır konuşan kişi (yoksa speaker)
+  visit?: string; // sadece uğrayan: hangi karar verilirse verilsin girmez, sayılmaz; giderken bu cümleyi söyler
+  after?: { key: string; in?: AfterLine; out?: AfterLine }; // key'deki kişi alınınca in, alınmayınca out
+  beats?: [string, string][]; // NPC yolunda bu anlar görüldü: [kişi, an] deftere düşer
 }
 
 export interface BlackEntry {
@@ -141,7 +148,7 @@ export interface NightConfig {
   patience?: boolean; // sıra sabrı: misafir uzun bekletilirse itibar düşer
   special?: string; // bu geceye özel kural (kurallarda en üstte, Süleyman gece başında söyler)
   mood?: string; // gecenin havası: gece kartında tek satır, kural değişmez
-  moment?: { at: number; text: string }; // kapı önü anı: bu sıradaki misafirden sonra kısa not
+  moment?: { at: number; text: string; beat?: [string, string] }; // kapı önü anı: bu sıradaki misafirden sonra kısa not
 }
 
 export interface Violation {
