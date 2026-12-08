@@ -122,6 +122,10 @@ export const ENTRIES: Entry[] = [
   { id: "ip_bayrak", kind: "ipucu", title: t("notebook.doc.bayrak.t"), text: () => t("notebook.doc.bayrak") },
   { id: "ip_aksel", kind: "ipucu", title: t("notebook.doc.aksel.t"), text: () => t("notebook.doc.aksel") },
   { id: "ip_selim", kind: "ipucu", title: t("notebook.doc.selim.t"), text: () => t("notebook.doc.selim") },
+  { id: "ip_dolma", kind: "ipucu", title: t("notebook.doc.dolma.t"), text: () => t("notebook.doc.dolma") },
+  { id: "ip_onal", kind: "ipucu", title: t("notebook.doc.onal.t"), text: () => t("notebook.doc.onal") },
+  { id: "ip_dogum", kind: "ipucu", title: t("notebook.doc.dogum.t"), text: () => t("notebook.doc.dogum") },
+  { id: "ip_erdogan", kind: "ipucu", title: t("notebook.doc.erdogan.t"), text: () => t("notebook.doc.erdogan") },
 ];
 
 export const SCENE_CLUES: Record<string, string[]> = {

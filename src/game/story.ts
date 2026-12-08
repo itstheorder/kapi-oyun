@@ -121,6 +121,7 @@ export function afterNight4(name: string): SceneDef {
       { place: t("story.introScene.1"), who: "anne", text: t("story.afterNight4.3", { name }) },
       { who: "sen", text: t("story.afterNight4.4") },
       { who: "anne", text: t("story.afterNight4.5") },
+      { who: "anne", text: t("story.afterNight4.5b") },
       { who: "anne", text: t("story.afterNight4.6") },
     ],
   };
@@ -614,7 +615,7 @@ export function bortieVerdict(pass: boolean, name: string, extra: number, flags:
 }
 
 // ================= KLİNİK =================
-export function klinikIntro(name: string): SceneDef {
+export function klinikIntro(name: string, flags: Flags = {}): SceneDef {
   return {
     id: "klinikintro",
     beats: [
@@ -622,6 +623,7 @@ export function klinikIntro(name: string): SceneDef {
       { who: "nazli", text: t("story.klinikIntro.3", { name }) },
       { who: "nazli", text: t("story.klinikIntro.4") },
       { place: t("story.klinikIntro.5"), who: "leyla", text: t("story.klinikIntro.6") },
+      ...(flags.onal ? ([{ who: "anlati", text: t("story.clue.onal.1") }] as Beat[]) : []),
       { who: "leyla", text: t("story.klinikIntro.7") },
       { who: "leyla", text: t("story.klinikIntro.8") },
     ],
@@ -699,6 +701,12 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
             { who: "defne", text: t("story.clue.aksel.2") },
           ] as Beat[])
         : []),
+      ...(flags.dogum
+        ? ([
+            { who: "sen", text: t("story.clue.dogum.1") },
+            { who: "defne", text: t("story.clue.dogum.2") },
+          ] as Beat[])
+        : []),
       {
         who: "anlati",
         text: t("story.afterKlinik3.8"),
@@ -752,11 +760,11 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
         visual: "oner",
         text: flags.hediye === "kabul" ? t("story.afterKlinik4.11") : t("story.afterKlinik4.12"),
       },
-      {
-        who: "anlati",
-        visual: "oner",
-        text: flags.iyilik === "evet" ? t("story.afterKlinik4.13") : t("story.afterKlinik4.14"),
-      },
+      // Bortie 5'te arkadaşını getirmediyse (hediye reddedildiyse) bu anı yok
+      ...(flags.iyilik
+        ? ([{ who: "anlati", visual: "oner", text: flags.iyilik === "evet" ? t("story.afterKlinik4.13") : t("story.afterKlinik4.14") }] as Beat[])
+        : []),
+      ...(flags.kalem ? ([{ who: "anlati", visual: "oner", text: t("story.clue.kalem.1") }] as Beat[]) : []),
       { who: "anlati", visual: "oner", text: t("story.afterKlinik4.15") },
       { who: "sen", text: t("story.afterKlinik4.16") },
       { who: "nazli", text: t("story.afterKlinik4.17") },
@@ -764,6 +772,12 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
       { who: "nazli", text: t("story.afterKlinik4.19") },
       { who: "sen", text: t("story.afterKlinik4.20") },
       { who: "anlati", text: t("story.afterKlinik4.21") },
+      ...(flags.erdogan
+        ? ([
+            { who: "sen", text: t("story.clue.erdogan.1") },
+            { who: "nazli", text: t("story.clue.erdogan.2") },
+          ] as Beat[])
+        : []),
       { who: "nazli", text: t("story.afterKlinik4.22") },
       { who: "nazli", text: t("story.afterKlinik4.23") },
       { who: "nazli", text: t("story.afterKlinik4.24") },
@@ -837,6 +851,7 @@ export function trustOf(f: Flags, c: FinalCtx) {
   if (f.defne_plan === "nazli") plus.push(t("story.trustOf.5"));
   if (f.k4 === "ret") plus.push(t("story.trustOf.6"));
   if (f.selim) plus.push(t("story.clue.selim.trust"));
+  if (f.erdogan) plus.push(t("story.clue.erdogan.trust"));
   if (f.zarf === "soyle") minus.push(t("story.trustOf.7"));
   if (f.canta === "al") minus.push(t("story.trustOf.8"));
   if (f.iyilik === "evet") minus.push(t("story.trustOf.9"));

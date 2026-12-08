@@ -96,4 +96,12 @@ export default {
   "notebook.doc.aksel": "Bortie'de bir kız Deniz Aksel adına alınmış biletle geldi. \"Arkadaşım aldı\" dedi. Deniz, Defne'nin Loca'daki adıydı.",
   "notebook.doc.selim.t": "Kurucu üye kartı",
   "notebook.doc.selim": "Selim Bey Klinik'e kurucu üye kartıyla geldi. Loca'nın müdürü, Klinik'in kurucularından.",
+  "notebook.doc.dolma.t": "Dolma kalem",
+  "notebook.doc.dolma": "Bortie'de Ağabey'in üstünü aradın. Cebinden altın uçlu bir dolma kalem çıktı. Bu devirde dolma kalem taşıyan pek kalmadı.",
+  "notebook.doc.onal.t": "Leyla Önal",
+  "notebook.doc.onal": "Otopark gecesi Bortie'nin kapısından gözlüklü, topuzlu bir kadın geçti. Kimliğinde Leyla Önal yazıyordu. Uzun kalmayacağını söyledi.",
+  "notebook.doc.dogum.t": "29 Ekim",
+  "notebook.doc.dogum": "Klinik'e Deniz Aksel kimliğiyle gelen kızın doğum günü 29 Ekim. Defne'nin doğum günü.",
+  "notebook.doc.erdogan.t": "Can Erdoğan",
+  "notebook.doc.erdogan": "Ağabey'in kartsız arkadaşı Klinik'e kimliğiyle geldi. Kimliğinde Can Erdoğan yazıyordu.",
 } as Record<string, string>;
