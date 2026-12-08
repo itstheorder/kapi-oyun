@@ -476,6 +476,9 @@ button { font-family: inherit; cursor: pointer; }
 .snd-menu button.on i::after { transform: translateX(14px); background: var(--ink); }
 .corner-nb { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 5; }
 .summary { padding-top: 56px; }
+/* rapor dikeyde ortada; ekrana sığmazsa yukarıdan başlar (auto margin taşmada kırpmaz) */
+.summary > .report { margin-top: auto; }
+.summary > .big-btn:last-child { margin-bottom: auto; }
 
 .nb-wrap { position: absolute; inset: 0; z-index: 40; background: rgba(8,6,10,.6); display: flex; align-items: flex-end; }
 @keyframes fade { from { opacity: 0; } }

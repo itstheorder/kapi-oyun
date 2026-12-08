@@ -164,6 +164,10 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     setTab("kimlik");
     setDx(0);
     if (p.coach && mentorHere) setCoach(p.coach);
+    else if (p.coachElse && !mentorHere) {
+      const ce = p.coachElse;
+      setQueue((q) => [...q, { kind: "say", look: CAST[ce.who as keyof typeof CAST], name: NAMES[ce.who] ?? ce.who, text: ce.text }]);
+    }
     else if (p.bribe && !p.bribe.late && mentorHere && !warnedRef.current.has("rusvet")) {
       warnedRef.current.add("rusvet");
       onWarned("rusvet");
@@ -400,7 +404,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       const who = admitted[0] ?? rejected.find((m) => m.key === party.speaker) ?? rejected[0];
       if (who) {
         reactStreak.current++;
-        setReact({ text: gtext(reactionLine(cfg.venue, admitted.length > 0), g), name: first(who), side: admitted.length ? "in" : "out", k: Date.now() });
+        setReact({ text: gtext(reactionLine(cfg.venue, admitted.length > 0, Math.random, admitted.length ? admitted.length > 1 : rejected.length > 1), g), name: first(who), side: admitted.length ? "in" : "out", k: Date.now() });
       }
     } else reactStreak.current = 0;
     if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips.toLocaleString("tr-TR") }));

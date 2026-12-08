@@ -60,7 +60,7 @@ describe("NPC yolları", () => {
     const line = (f: Record<string, string>) => buildNight("bortie", 3, "Emir", 0, f).parties.find((p) => p.beats?.some((b) => b[0] === "arda"))!.lines;
     expect(line({ m_arda_loca4: "al" }).join(" ")).toContain("kavga");
     expect(line({ m_arda_loca4: "ret" }).join(" ")).toContain("gol");
-    expect(line({})).toHaveLength(1);
+    expect(line({})).toHaveLength(2); // sakatlık + saç sorusu
   });
 
   test("kapıda çevrilen Nur Hanım sonra bir şey anlatmaz", () => {

@@ -182,10 +182,11 @@ export function afterNote(code: string, name: string, odul: boolean, rnd: () => 
   return map[code] ?? null;
 }
 
-// karar sonrası kısa tepki
-export function reactionLine(venue: VenueKey, admit: boolean, rnd: () => number = Math.random): string {
+// karar sonrası kısa tepki. "çoğul~tekil" yazılan satırda, tek kişi girdiyse ya da tek kişi çevrildiyse tekil hali söylenir
+export function reactionLine(venue: VenueKey, admit: boolean, rnd: () => number = Math.random, plural = true): string {
   const l = POOLS[admit ? "in" : "out"][venue];
-  return l[Math.floor(rnd() * l.length)];
+  const [pl, sg] = l[Math.floor(rnd() * l.length)].split("~");
+  return plural || !sg ? pl : sg;
 }
 
 export const backLines = {

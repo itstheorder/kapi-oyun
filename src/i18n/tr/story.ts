@@ -59,7 +59,7 @@ export default {
   "story.afterNight4.4": "Aramadı anne. Aramayacaklar da.",
   "story.afterNight4.5": "O zaman sen bul onu.",
   "story.afterNight4.5b": "Bu ayın yirmi dokuzunda doğum günü. Cumhuriyet Bayramı'nda doğdu diye baban ona bayram kızı derdi.",
-  "story.afterNight4.6": "Baban da bir ara birine borçlanmıştı. Doktor derlerdi adamına. Allah korusun, Defne de öyle birine bulaşmasın.",
+  "story.afterNight4.6": "Baban da bir ara birine borçlanmıştı. Doktor derlerdi adama. Allah korusun, Defne de öyle birine bulaşmasın.",
   "story.afterNight5.1": "Rıza Bey cuma günü seni izleyecek {name}. İyi iş çıkarırsan seni Bebek'teki Loca'ya önerir.",
   "story.afterNight5.2": "Abi, o takım elbiseli adam kimdi?",
   "story.afterNight5.3": "O adamı daha önce hiç görmedim. Uzak dur ondan.",
