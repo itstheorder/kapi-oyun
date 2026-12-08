@@ -13,7 +13,7 @@ const LIPS = ["#c2304a", "#a8325e", "#d4505a", "#8a2a3c"];
 // hikaye karakterlerinin adları rastgele kalabalıkta çıkmasın (Selin, Mert, Kaan, Cem, Arda, Ozan, Volkan; Erdem, Koç, Aksoy)
 const F_NAMES = ["Elif", "Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "Ezgi", "Damla", "Gizem", "Pınar", "Seda", "Gül", "Ayça", "Derin", "Aslı", "Tuğçe", "Ebru", "Sena", "Yasemin"];
 const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Berk", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Eren", "Oğuz", "Yiğit", "Koray", "Kutay", "Hakan", "Murat", "Efe", "Doruk", "Batu"];
-const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
+export const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
 
 const F_HAIR: HairStyle[] = ["uzun", "uzun", "uzun", "topuz", "atkuyrugu", "kesik", "kesik", "afro"];
 const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa"];

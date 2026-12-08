@@ -87,4 +87,15 @@ describe("belge ipuçları", () => {
     const ctx = { bribeTotal: 0 } as Parameters<typeof trustOf>[1];
     expect(trustOf({ selim: "gordu" }, ctx).plus.length).toBe(trustOf({}, ctx).plus.length + 1);
   });
+
+  test("Klinik'in ünlü misafirleri kurallara uyar, kalabalık sayısı aynı kalır", () => {
+    const names = ["Hakan Ünal", "Ajda ", "Ali "];
+    for (let n = 1; n <= 6; n++) {
+      const c = buildNight("klinik", n, "Emir");
+      const vip = c.parties.find((p) => names.some((x) => p.members[0]?.name.startsWith(x)));
+      expect(vip).toBeTruthy();
+      for (const m of vip!.members) expect(issuesOf(m, c)).toHaveLength(0);
+      expect(c.parties).toHaveLength(buildNight("klinik", n, "Emir", 0).parties.length);
+    }
+  });
 });

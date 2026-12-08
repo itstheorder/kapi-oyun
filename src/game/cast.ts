@@ -39,6 +39,10 @@ export const CAST = {
   mert: L({ head: 2, hair: "kisa", hairColor: "#3b2a20", facial: "kirli", outfit: "gomlek", outfitColor: "#e9e4d8", nose: 1, brows: 1, mouth: "gulus", skin: "#eebf98" }),
   sevgi: L({ gender: "k", head: 1, hair: "topuz", hairColor: "#4a3a2a", outfit: "ceket", outfitColor: "#4a5a3a", nose: 2, brows: 2, mouth: "duz", glasses: true, earrings: true, skin: "#e8b991" }),
   polis: L({ head: 1, hair: "kisa", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#5b7fa6", nose: 0, brows: 0, mouth: "duz", facial: "biyik", eyes: "uykulu", skin: "#eebf98" }),
+  // Klinik'in olaysız ünlü misafirleri
+  hakan: L({ head: 1, hair: "kazinmis", hairColor: "#1a1512", outfit: "deri", outfitColor: "#151518", nose: 1, brows: 2, mouth: "sirit", facial: "kirli", chain: true, skin: "#d9a272", eyes: "kisik" }),
+  ajda: L({ gender: "k", head: 2, hair: "topuz", hairColor: "#e8cf8a", outfit: "elbise", outfitColor: "#5b1428", nose: 2, brows: 2, mouth: "duz", earrings: true, makeup: true, lip: "#8e1d32", chain: true, old: true, skin: "#f3d0b0", shades: true }),
+  ali: L({ head: 3, hair: "kisa", hairColor: "#8a8580", outfit: "ceket", outfitColor: "#1c2230", nose: 4, brows: 1, mouth: "duz", facial: "biyik", glasses: true, old: true, skin: "#e8b48a" }),
 };
 export type CastKey = keyof typeof CAST;
 
