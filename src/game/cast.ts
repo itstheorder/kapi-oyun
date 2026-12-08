@@ -25,7 +25,7 @@ export const CAST = {
   nazli: L({ gender: "k", head: 2, hair: "atkuyrugu", hairColor: "#3b2a20", outfit: "deri", outfitColor: "#3a3a44", nose: 1, brows: 2, mouth: "duz", eyes: "kisik", skin: "#eebf98", makeup: true, lip: "#8a2a3c", earrings: true }),
   nur: L({ gender: "k", head: 0, hair: "kesik", hairColor: "#e6e3dc", old: true, outfit: "ceket", outfitColor: "#8e4fa0", nose: 2, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#a8325e", chain: true, skin: "#f3c9a5" }),
   duru: L({ gender: "k", head: 2, hair: "uzun", hairColor: "#d96a9a", outfit: "elbise", outfitColor: "#f2b134", nose: 3, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#d4505a", eyes: "iri", skin: "#eebf98" }),
-  arda: L({ head: 0, hair: "ibik", hairColor: "#d9b05a", outfit: "ceket", outfitColor: "#3c5fa8", nose: 1, brows: 1, mouth: "sirit", chain: true, facial: "kirli", skin: "#d9a272" }),
+  arda: L({ head: 0, hair: "ibik", hairColor: "#f4d23c", outfit: "ceket", outfitColor: "#3c5fa8", nose: 1, brows: 1, mouth: "sirit", chain: true, facial: "kirli", skin: "#f6d3b3" }),
   bora: L({ head: 2, hair: "uzun", hairColor: "#3b2a20", outfit: "deri", outfitColor: "#2a2a33", nose: 2, brows: 3, mouth: "gulus", facial: "sakal", skin: "#eebf98" }),
   ozan: L({ head: 2, hair: "yanayatik", hairColor: "#1d1a1f", outfit: "deri", outfitColor: "#5a2a2a", nose: 1, brows: 0, mouth: "sirit", chain: true, glasses: true, shades: true, facial: "kirli", skin: "#d9a272" }),
   can: L({ head: 0, hair: "kivircik", hairColor: "#6b4428", outfit: "kapusonlu", outfitColor: "#ef7f2e", nose: 3, brows: 3, mouth: "acik", young: true, skin: "#f6d3b3" }),

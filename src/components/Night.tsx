@@ -279,6 +279,15 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       }
     }
 
+    // içeri alınırken vazgeçip giden misafir (ret sayılmaz)
+    const goer = admitted.find((m) => m.leaves);
+    if (goer) {
+      admitted = admitted.filter((m) => m !== goer);
+      rejected = [...rejected, goer];
+      voluntary.push(goer);
+      msgs.push({ kind: "say", look: goer.look, name: goer.name, text: goer.leaves! });
+    }
+
     const out = evaluate(cfg, admitted, rejected, voluntary, searched, acc.current.inside, { afterOne, listed: !!party.listed, vip: !!party.vip });
     const a = acc.current;
     a.inside += admitted.length;

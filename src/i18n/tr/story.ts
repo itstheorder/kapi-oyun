@@ -503,7 +503,7 @@ export default {
   "story.NAMES.15": "Komiser {nazli}",
   "story.NAMES.16": "Nur Hanım",
   "story.NAMES.17": "Duru",
-  "story.NAMES.18": "Arda",
+  "story.NAMES.18": "Alperen",
   "story.NAMES.19": "Ozan",
   "story.NAMES.20": "Kaan",
   "story.NAMES.21": "Can",
