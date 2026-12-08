@@ -8,7 +8,7 @@ import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, ROLES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, roleOf, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { epilogue } from "../game/arcs";
 import { DEMO } from "../edition";
@@ -253,7 +253,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   };
   const who = b.who === "sen" ? name : b.who === "anlati" ? "" : gtext(b.name ?? NAMES[b.who], player.gender);
   // isimler akılda kalsın: kim olduğu adın yanında yazar (kimliği henüz bilinmiyorsa yazmaz)
-  const role = b.who !== "sen" && b.who !== "anlati" && !b.name ? ROLES[b.who] : undefined;
+  const role = b.who !== "sen" && b.who !== "anlati" && !b.name ? roleOf(b.who, def.id, beats.slice(0, i + 1)) : undefined;
   return (
     <div className="screen scene" onClick={next}>
       <SoundButton className="corner" />

@@ -263,6 +263,22 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
           <div className="v-home-sofa" />
         </div>
       );
+    case "bar":
+      // kulübün içi, kapanıştan sonra: raf, şişeler, tezgah, boş tabureler
+      return (
+        <div className="v-scene v-barin">
+          <div className="v-barin-shelf">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ height: 18 + ((k * 7) % 12), background: ["#3f7d5a", "#a8742f", "#6b2a3c", "#c9c2b0", "#2f5f8f"][k % 5] }} />)}</div>
+          <div className="v-barin-shelf two">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ height: 16 + ((k * 5) % 10), background: ["#a8742f", "#2f5f8f", "#c9c2b0", "#6b2a3c"][k % 4] }} />)}</div>
+          <div className="v-barin-lamp l1" />
+          <div className="v-barin-lamp l2" />
+          <div className="v-barin-top" />
+          <div className="v-barin-counter" />
+          <div className="v-barin-glass" />
+          <div className="v-barin-stool s1" />
+          <div className="v-barin-stool s2" />
+          <div className="v-barin-stool s3" />
+        </div>
+      );
     case "ofis":
       return (
         <div className="v-scene v-office">

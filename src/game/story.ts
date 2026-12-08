@@ -1,7 +1,7 @@
 import { t, srcText } from "../i18n";
 import type { CastKey } from "./cast";
 
-export type Visual = "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
+export type Visual = "bar" | "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
 
 export interface ChoiceOption {
   key: string;
@@ -294,7 +294,8 @@ export function afterLoca5(): SceneDef {
     id: "l5",
     beats: [
       { place: t("story.afterLoca2.7"), who: "suleyman", text: t("story.afterLoca5.2") },
-      { place: t("story.afterLoca5.3"), who: "profesor", text: t("story.afterLoca5.4") },
+      { place: t("story.afterLoca5.3"), who: "anlati", text: t("story.afterLoca5.bar") },
+      { who: "profesor", text: t("story.afterLoca5.4") },
       { who: "profesor", text: t("story.afterLoca5.5") },
       { who: "profesor", text: t("story.afterLoca5.6") },
       {
@@ -1059,6 +1060,15 @@ export const ROLES: Partial<Record<string, string>> = {
   tamer: t("story.ROLES.14"),
 };
 
+// Ağabey'in rolü hikayeyle değişir: Klinik 5'te kurucu üye, finalde "Bana Doktor derler" dedikten sonra Doktor
+export function roleOf(who: Beat["who"], sceneId: string, beatsSoFar: Beat[]): string | undefined {
+  if (who === "profesor") {
+    if (sceneId === "final" && beatsSoFar.some((x) => x.text === t("story.finaleScene.55"))) return t("story.ROLES.doktor");
+    if (sceneId === "k5" || sceneId === "final") return t("story.ROLES.kurucu");
+  }
+  return ROLES[who];
+}
+
 // Görseli olmayan anlatı ekranında üst kısım boş kalmasın: yere ve metne göre uygun görsel
 export function sceneVisualFor(place: string, text: string): Visual {
   // dil ne olursa olsun Türkçe aslına bakılır
@@ -1076,6 +1086,7 @@ export function sceneVisualFor(place: string, text: string): Visual {
   if (p.includes("edirne")) return "taksi";
   if (p.includes("otel")) return "ev";
   if (p.includes("ofis") || p.includes("üst kat")) return "ofis";
+  if (/(^|, )bar(,|$)/.test(p)) return "bar";
   if (p.includes("ev")) return "ev";
   if (p.includes("gün sonra")) return "takvim";
   if (p.includes("arka soda")) return "arkasoda";
