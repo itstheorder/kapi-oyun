@@ -1,4 +1,5 @@
 import type { VenueKey } from "./types";
+import { DEMO } from "../edition";
 // v5 öncesi kayıtlarda paralar 2025 fiyatlarıyla tutuluyordu; açılırken 4 ile çarpılır
 const m = (v: number) => Math.round(v * 4);
 
@@ -52,7 +53,8 @@ export function newGame(name = "", look = 0): GameState {
   };
 }
 
-const KEY = "kapi-save";
+// demo kaydı tam oyunun kaydına karışmaz
+const KEY = DEMO ? "kapi-demo-save" : "kapi-save";
 export const SAVE_VERSION = 6;
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.

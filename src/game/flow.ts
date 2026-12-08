@@ -10,6 +10,7 @@ import {
 } from "./story";
 import type { Checkpoint, GameState } from "./save";
 import type { NightResult, VenueKey } from "./types";
+import { DEMO } from "../edition";
 
 // Oyunun akışı: hangi geceden sonra ne gelir. Yeni bir mekan ya da mod eklemek CHAPTERS'a bir satır eklemektir.
 
@@ -93,6 +94,16 @@ export const BILLS: Record<string, { title: string; lines: BillLine[] }> = {
   "klinik-6": { title: t("flow.BILLS.22"), lines: [{ label: t("flow.BILLS.9"), amount: 18_000 }, { label: t("flow.BILLS.18"), amount: 9600 }, { label: t("flow.BILLS.4"), amount: 5600 }, { label: t("flow.BILLS.21"), amount: 12_800 }, { label: t("flow.BILLS.23"), amount: 6000 }] },
 };
 
+// Sıradaki zorunlu gider: kaç gece sonra ve toplam ne kadar (gece sonu raporunda gösterilir)
+export function upcomingBill(venue: VenueKey, n: number, extra: number, paid: string[]): { in: number; total: number } | null {
+  if (extra) return null;
+  for (const at of [3, 6]) {
+    const id = `${venue}-${at}`;
+    if (n <= at && BILLS[id] && !paid.includes(id)) return { in: at - n, total: BILLS[id].lines.reduce((x, l) => x + l.amount, 0) };
+  }
+  return null;
+}
+
 export const night = (venue: VenueKey, n: number): Phase => ({ k: "night", venue, n, extra: 0 });
 
 export function introPhase(name: string): Phase {
@@ -122,7 +133,9 @@ function closeVenue(c: Run, venue: VenueKey): Phase {
   if (!ch.next || !ch.verdict) return { k: "final" };
   const passed = passedOf(c, venue);
   const def = ch.verdict(c, passed);
-  return { k: "scene", def, next: passed ? venueIntroPhase(ch.next, c.name) : { k: "gate", venue } };
+  // demo Arka Soda kapanınca biter
+  const onward: Phase = DEMO ? { k: "end" } : venueIntroPhase(ch.next, c.name);
+  return { k: "scene", def, next: passed ? onward : { k: "gate", venue } };
 }
 
 function coreAfter(c: Run, venue: VenueKey, n: number, extra: number): Phase {

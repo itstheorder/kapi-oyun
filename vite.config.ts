@@ -10,5 +10,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: mode === "single" ? "dist-single" : "dist",
     assetsInlineLimit: mode === "single" ? 100_000_000 : 4096,
+    // demo.html: sadece Arka Soda (src/edition.ts). Tek dosyalık sürümde sadece tam oyun.
+    rollupOptions: mode === "single" ? undefined : { input: { main: "index.html", demo: "demo.html" } },
   },
 }));

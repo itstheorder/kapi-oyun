@@ -9,10 +9,11 @@ import { PLAYER_LOOKS } from "./game/cast";
 import { SCENE_CLUES, choiceClues, sceneExtraClues } from "./game/notebook";
 import { loadSave, writeSave, clearSave, newGame, type GameState, type SaveData } from "./game/save";
 import {
-  phaseAfter, phaseFromCheckpoint, checkpointLabel, introPhase, venueOfIntro, introCheckpoint, choiceIds, applyChoice, VENUE_ORDER,
+  phaseAfter, phaseFromCheckpoint, upcomingBill, checkpointLabel, introPhase, venueOfIntro, introCheckpoint, choiceIds, applyChoice, VENUE_ORDER,
   type Phase, type Run,
 } from "./game/flow";
 import { sound } from "./audio";
+import { DEMO } from "./edition";
 import type { NightResult, VenueKey } from "./game/types";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -140,9 +141,9 @@ export default function App() {
     } else if (p.k === "gate") {
       upd(() => ({ cp: { at: "gate", venue: p.venue } }));
     } else if (p.k === "end") {
-      const last = VENUES.klinik;
+      const last = DEMO ? VENUES.arkasoda : VENUES.klinik;
       upd((s) => ({
-        history: s.history.some((x) => x.title === last.title) ? s.history : [...s.history, { title: last.title, kasa: s.kasa, rep: s.rep, nights: last.nights }],
+        history: s.history.some((x) => x.title === last.title) ? s.history : [...s.history, { title: last.title, kasa: s.kasa, rep: s.rep, nights: last.nights + (DEMO ? s.ext : 0) }],
         cp: { at: "end" },
       }));
     }
@@ -239,6 +240,7 @@ export default function App() {
               totalKasa={g.kasa}
               rep={g.rep}
               cep={g.cep}
+              bill={upcomingBill(phase.venue, phase.n, phase.extra, g.paid)}
               goal={VENUES[phase.venue]}
               label={label(phase)}
               onNext={afterSummary}
@@ -277,7 +279,7 @@ export default function App() {
             />
           )}
           {phase.k === "phone" && <Phone items={g.items} onDone={() => enterPhase(phase.next)} />}
-          {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} onRestart={restart} />}
+          {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} demo={DEMO} onRestart={restart} />}
         </div>
         {nbOpen && <Notebook clues={g.clues} flags={g.flags} debt={g.debt} player={player} onClose={() => setNbOpen(false)} />}
       </div>

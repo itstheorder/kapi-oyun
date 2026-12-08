@@ -67,6 +67,8 @@ export function briefing(name: string): SceneDef {
       { who: "suleyman", visual: "sonuc", text: t("story.briefing.4") },
       { who: "suleyman", visual: "sonuc", text: t("story.briefing.5") },
       { who: "suleyman", visual: "hud", text: t("story.briefing.6") },
+      { who: "suleyman", text: t("story.briefing.money") },
+      { who: "suleyman", text: t("story.briefing.bills") },
       { who: "suleyman", visual: "loca", text: t("story.briefing.7") },
       { who: "suleyman", visual: "loca", text: t("story.briefing.8") },
       { who: "suleyman", text: t("story.briefing.9") },
@@ -104,7 +106,7 @@ export function afterNight3(): SceneDef {
     id: "n3",
     beats: [
       { place: t("story.afterNight3.1"), who: "anlati", visual: "takvim3", text: t("story.afterNight3.2") },
-      { who: "anlati", text: t("story.afterNight3.3") },
+      { who: "anlati", visual: "ev", text: t("story.afterNight3.3") },
       { place: t("story.afterNight2.5"), who: "suleyman", text: t("story.afterNight3.4") },
       { who: "suleyman", text: t("story.afterNight3.5") },
     ],
@@ -977,8 +979,8 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
                 ...(mic ? ([{ who: "anlati", text: t("story.finaleScene.88") }] as Beat[]) : []),
                 { place: t("story.finaleScene.89"), who: "anlati", text: t("story.finaleScene.90") },
                 { who: "anlati", text: t("story.finaleScene.91") },
-                { who: "anlati", text: t("story.finaleScene.92") },
-                { who: "anlati", text: t("story.finaleScene.93") },
+                { who: "anlati", visual: "ev", text: t("story.finaleScene.92") },
+                { who: "anlati", visual: "klinikdis", text: t("story.finaleScene.93") },
               ],
             },
             {
@@ -994,7 +996,7 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
                       { place: t("story.finaleScene.98"), who: "nazli", text: t("story.finaleScene.99") },
                       { who: "nazli", text: t("story.finaleScene.100") },
                     ] as Beat[])),
-                { who: "anlati", text: t("story.finaleScene.101") },
+                { who: "anlati", visual: "klinikdis", text: t("story.finaleScene.101") },
               ],
             },
           ],
@@ -1065,7 +1067,7 @@ export function sceneVisualFor(place: string, text: string): Visual {
   const lt = src.toLocaleLowerCase("tr-TR");
   if (p.includes("gizli numara")) return "gorusme";
   if (/mesaj/.test(lt) && /"/.test(src)) return "mesaj";
-  if (p.startsWith("telefon") || /telefon(un|a)? (çaldı|titredi)|mesaj|gizli numara|aradı/.test(lt)) return "arama";
+  if (p.startsWith("telefon") || /telefon(un|a)? (çaldı|titredi)|gizli numara|aradı/.test(lt)) return "arama";
   if (p.includes("otopark")) return "otopark";
   if (p.includes("taksi") || p.includes("yolu")) return p.includes("sahil") ? "sahil" : "taksi";
   if (p.includes("sahil")) return "sahil";
