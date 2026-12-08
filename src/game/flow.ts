@@ -69,7 +69,7 @@ export const CHAPTERS: Record<VenueKey, Chapter> = {
   },
   bortie: {
     intro: bortieIntro,
-    after: (c) => [afterBortie1(c.flags), afterBortie2(), afterBortie3(c.flags), afterBortie4(c.name, c.flags), afterBortie5(c.flags)],
+    after: (c) => [afterBortie1(c.flags), afterBortie2(c.flags), afterBortie3(c.flags), afterBortie4(c.name, c.flags), afterBortie5(c.flags)],
     verdict: (c, p) => bortieVerdict(p, c.name, c.ext, c.flags),
     next: "klinik",
     lender: (n) => (n === 6 ? KEREM : undefined),

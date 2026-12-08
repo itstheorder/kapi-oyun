@@ -45,6 +45,7 @@ export default {
   "ui.Night.decide.43": "Sağ ol. Ödeştik sayılmaz ama yaklaştık.",
   "ui.Night.decide.44": "Peki. Kural kuraldır. Yine de hatırlayacağım.",
   "ui.Night.decide.45": "Orhan içeri girdi, yarım saat sonra Kerem Bey'in odasından çıktı. Kerem Bey'in yüzü bembeyazdı.",
+  "ui.Night.decide.45ret": "Orhan kapıda beklemedi. Telefonu açtı, iki dakika sonra Kerem Bey inip onu kendisi içeri aldı. Yüzü bembeyazdı.",
   "ui.Night.decide.46": "Kerem Bey bu gece kapıya üç kez çıktı. Her seferinde telefonuna baktı.",
   "ui.Night.decide.47": "Benim bir işim çıktı, çıkıyorum. Kapı sende {name}. Kuralları biliyorsun.",
   "ui.Night.decide.48": "Bahşiş: ₺{tips}",

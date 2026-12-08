@@ -122,7 +122,9 @@ export function storyReaction(c: ReactionCtx): Reaction {
         : { kind: "say", look: CAST.profesor, name: NAMES.profesor, text: t("ui.Night.decide.44") },
     );
   } else if (s === "orhan_kerem") {
-    msgs.push({ kind: "note", text: t("ui.Night.decide.45") });
+    // Orhan çevrilse de Kerem Bey onu kendisi içeri alır; sonraki sahne buna göre konuşur
+    flag("orhan_b2", admitted.length ? "al" : "ret");
+    msgs.push({ kind: "note", text: admitted.length ? t("ui.Night.decide.45") : t("ui.Night.decide.45ret") });
   } else if (s === "kerem_b5") {
     msgs.push({ kind: "note", text: t("ui.Night.decide.46") });
   } else if (s === "suleyman_leaves") {

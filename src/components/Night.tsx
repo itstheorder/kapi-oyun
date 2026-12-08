@@ -402,7 +402,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         setReact({ text: gtext(reactionLine(cfg.venue, admitted.length > 0), g), name: first(who), side: admitted.length ? "in" : "out", k: Date.now() });
       }
     } else reactStreak.current = 0;
-    if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips }));
+    if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips.toLocaleString("tr-TR") }));
 
     sound.sfx(admitted.length ? "stamp" : "reject");
     if (admitted.length) sound.door();
