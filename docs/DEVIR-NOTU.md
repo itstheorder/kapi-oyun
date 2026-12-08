@@ -132,7 +132,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 
 ### Karakterler ve roller (sahnede adın yanında yazar)
 Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza Bey: Arka Soda'nın sahibi · Selim Bey: Loca'nın müdürü · Haluk Bey: Tefeci · Orhan: Haluk'un adamı · Melis: Loca'da hostes · Komiser Nazlı/Mesut: Mali Şube · Kerem Bey: Bortie'nin sahibi · Leyla Hanım: Klinik'in müdürü · Defne: Kardeşin · Ece: Defne'nin iş arkadaşı · Tamer: Mahalleden. Kimliği henüz açılmamış karakterde rol yazmaz.
-- Klinik'in olaysız ünlü misafirleri (`addKlinikGuests`): futbolcu Hakan Ünal (K1, K5), jet sosyete Ajda Hanım (K2, K4), iş insanı Ali Bey (K3, K6). Soyadları isim havuzundan sabit tohumla seçilir (Ajda Arslan, Ali Yıldız). Kurallara uyan sıradan bir grubun yerine, aynı kişi sayısı ve harcamayla gelirler; sadece kendilerini anlatan cümleleri var.
+- Klinik'in olaysız ünlü misafirleri (`addKlinikGuests`): futbolcu Hakan Ünal (K1, K5), jet sosyete Ajda Hanım (K2, K4), iş insanı Ali Bey (K3, K6). Soyadları isim havuzundan sabit tohumla seçilir (Ajda Arslan, Ali Yıldız). Kurallara uyan sıradan bir grubun yerine, aynı kişi sayısı ve harcamayla gelirler; sadece kendilerini anlatan cümleleri var. Balonda adın yanında ünvanları görünür (`Person.title`: Futbolcu, Jet sosyete, İş insanı; sadece görüntü, kayda yazılmaz).
 - Kalıcı NPC'ler: Arka Soda: Tamer (bahşiş), Kaan Erdem (müzisyen), Cem Delik (başkasının kimliğiyle gelen öğrenci; eski adı Can Demir). Loca: Nur Hanım, Duru (influencer), Alperen Coşkun (futbolcu, beyaz tenli, boyalı sarı saç), Ozan Dehmen (ortamcı).
 
 ## 7. Mekanikler

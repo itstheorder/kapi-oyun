@@ -978,6 +978,7 @@ body { line-height: 1.35; }
 .bubble:has(.bubble-name) { padding-top: 9px; }
 /* v15.2: isim etiketi balona yapışık: harf yüksekliğinin ~3/4'ü balonun dışında, ~1/4'ü beyaz alanın üstünde */
 .bubble-name { top: -8.5px; }
+.bubble-title { font-size: 11.5px; color: #f6e7c4; letter-spacing: .02em; }
 
 /* küçük telefonlar (ör. 360x640, 375x667): Süleyman'ın notu üst bölmeye sığsın, misafirin balonunu ve rüşvet kartını kapatmasın */
 @media (max-height: 700px), (max-width: 370px) {

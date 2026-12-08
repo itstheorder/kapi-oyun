@@ -589,7 +589,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                 style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
-                {speaker && <span className="bubble-name" ref={tagRef}>{speaker.name}</span>}
+                {speaker && <span className="bubble-name" ref={tagRef}>{speaker.name}{speaker.title && <small className="bubble-title"> · {speaker.title}</small>}</span>}
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />
                 {line < party.lines.length - 1 && <span className="more">▸</span>}
               </div>

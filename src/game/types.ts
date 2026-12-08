@@ -73,6 +73,7 @@ export interface Person {
   member?: MemberCard | null; // Klinik: üye kartı; null = kartı yok
   clueOn?: DocClue; // belgede fark edilirse deftere düşen ipucu
   leaves?: string; // içeri alınırken bu cümleyle vazgeçip gider (ret sayılmaz)
+  title?: string; // balonda adın yanında görünen ünvan (ör. Futbolcu)
   mem?: string; // müdavim hafızası anahtarı (regular yoksa): kapıdaki karar kayda yazılır
 }
 
