@@ -130,7 +130,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 
 ### Karakterler ve roller (sahnede adın yanında yazar)
 Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza Bey: Arka Soda'nın sahibi · Selim Bey: Loca'nın müdürü · Haluk Bey: Tefeci · Orhan: Haluk'un adamı · Melis: Loca'da hostes · Komiser Nazlı/Mesut: Mali Şube · Kerem Bey: Bortie'nin sahibi · Leyla Hanım: Klinik'in müdürü · Defne: Kardeşin · Ece: Defne'nin iş arkadaşı · Tamer: Mahalleden. Kimliği henüz açılmamış karakterde rol yazmaz.
-- Kalıcı NPC'ler: Arka Soda: Tamer (bahşiş), Kaan Erdem (müzisyen), Can (başkasının kimliğiyle gelen öğrenci). Loca: Nur Hanım, Duru (influencer), Alperen Coşkun (futbolcu, beyaz tenli, boyalı sarı saç), Ozan Dehmen (ortamcı).
+- Kalıcı NPC'ler: Arka Soda: Tamer (bahşiş), Kaan Erdem (müzisyen), Cem Delik (başkasının kimliğiyle gelen öğrenci; eski adı Can Demir). Loca: Nur Hanım, Duru (influencer), Alperen Coşkun (futbolcu, beyaz tenli, boyalı sarı saç), Ozan Dehmen (ortamcı).
 
 ## 7. Mekanikler
 - Kaydır: sağa İÇERİ, sola RET, buton yok. İÇERİ/RET damgası kaydırılan tarafta, balonun hizasında belirir; balon kaydırırken solar. Bırakınca misafir atıldığı yönde devam edip orada solar. Sürükleme React çizimi olmadan CSS değişkenleriyle (`--dx`, `--rot`, `--fade`, `--pin`, `--pout`), 60 fps. Kaydırma öğretimi oyunda bir kez.

@@ -42,7 +42,7 @@ const npc = {
     cast(r, CAST.profesor, "Öner Tüter", 41, { regular: "profesor", spend: 4800, vibe: 2, items: [t("nights.cast.1"), t("nights.npc.1"), t("nights.npc.2")], ...extra }),
   bora: (r: Rng) => cast(r, CAST.bora, "Kaan Erdem", 29, { regular: "bora", spend: 1200, vibe: 2, items: [t("nights.npc.3"), t("nights.cast.2"), t("nights.npc.4")] }),
   can: (r: Rng, fakeAge: number) => {
-    const p = makePerson(r, "can" + uid++, { gender: "e", age: 17, fakeId: true, fakeAge, look: CAST.can, name: "Can Demir" });
+    const p = makePerson(r, "can" + uid++, { gender: "e", age: 17, fakeId: true, fakeAge, look: CAST.can, name: "Cem Delik" });
     p.look = { ...CAST.can };
     return p;
   },
