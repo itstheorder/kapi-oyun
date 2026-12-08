@@ -50,7 +50,7 @@ const npc = {
   duru: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.duru, "Duru Aksoy", 23, { regular: "duru", spend: 7200, vibe: 2, items: [t("nights.cast.2"), t("nights.npc.7"), t("nights.npc.8")], ...extra }),
   ozan: (r: Rng, extra: Partial<Person> = {}) =>
     cast(r, CAST.ozan, "Ozan Dehmen", 27, { regular: "ozan", tip: 2000, spend: 10_000, vibe: 2, items: [t("nights.cast.1"), t("nights.npc.9"), t("nights.npc.10"), t("nights.npc.11")], ...extra }),
-  arda: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.arda, "Arda Kurt", 26, { regular: "arda", tip: 2400, spend: 12_000, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2"), t("nights.npc.12")], ...extra }),
+  arda: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.arda, "Alperen Coşkun", 26, { regular: "arda", tip: 2400, spend: 12_000, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2"), t("nights.npc.12")], ...extra }),
 };
 
 // ---------------- rastgele kalabalık ----------------
@@ -759,6 +759,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
     cfg.guestList = cfg.guestList.map((gl) => (gl.name === "Nazlı Aral" ? { ...gl, name: "Mesut Aral" } : gl));
   }
   if (mood) cfg.mood = MOODS[mood].label;
+  if (!extra && venue === "arkasoda" && n === 3) addVeysel(cfg);
   if (!quiet) addMoment(cfg, night);
   // hitaplar oyuncunun cinsiyetine göre
   cfg.parties.forEach((p) => {
@@ -785,6 +786,17 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
 
 // sıradan, kalabalıktan bir grup (hikaye, VIP, müdavim, öğretici not, belge ipucu yok)
 const crowdOnly = (p: Party) => !p.story && !p.vip && !p.mustRead && !p.coach && !p.listed && !p.members.some((m) => m.regular || m.clueOn);
+
+// Arka Soda 3: arkadaş grubundaki Veysel içeri alınırken vazgeçip gider (tek seferlik, oyuna etkisi yok)
+function addVeysel(cfg: NightConfig) {
+  const i = cfg.parties.findIndex((p, k) => k >= 4 && k < cfg.parties.length - 3 && crowdOnly(p) && !p.bribe);
+  if (i < 0) return;
+  const r = makeRng(1453);
+  const veysel = P(r, { gender: "e", age: 31, name: "Veysel Deniz Ekmen", look: { mouth: "gulus", glasses: true } });
+  veysel.leaves = t("nights.veysel.leave");
+  const p = party([P(r, { gender: "k", age: 29 }), veysel, P(r, { gender: "e", age: 30 })], [t("nights.veysel.greet")]);
+  cfg.parties[i] = p;
+}
 
 // Kapı önü anı: gecelerin yaklaşık yarısında bir kez, oyuna etkisi yok
 function addMoment(cfg: NightConfig, night: number) {

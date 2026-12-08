@@ -72,6 +72,7 @@ export interface Person {
   ticket?: { name: string; no: string } | null; // bilet gecelerinde: null = bileti yok
   member?: MemberCard | null; // Klinik: üye kartı; null = kartı yok
   clueOn?: DocClue; // belgede fark edilirse deftere düşen ipucu
+  leaves?: string; // içeri alınırken bu cümleyle vazgeçip gider (ret sayılmaz)
 }
 
 // Belgede basılı tutularak işaretlenen alan. Doğru alan işaretlenirse ipucu deftere yazılır.
