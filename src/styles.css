@@ -55,6 +55,8 @@ button { font-family: inherit; cursor: pointer; }
   background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
 }
 
+.wall .bd { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: blur(1px) saturate(.95); }
+
 /* ---------- başlık ---------- */
 .title-neon { font-weight: 800; color: #ffe3ee; z-index: 1;
   text-shadow: 0 0 6px #fff, 0 0 18px var(--neon), 0 0 42px var(--neon), 0 0 80px #b8235c; animation: flicker 6s infinite; }
