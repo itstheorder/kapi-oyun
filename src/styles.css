@@ -997,3 +997,10 @@ body { line-height: 1.35; }
 .react-bubble.out { left: 10px; }
 @keyframes reactFade { 0% { opacity: 0; transform: translateY(4px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .night-intro .night-mood { font-family: var(--display); font-size: 15px; color: #c9c0d3; max-width: 80%; text-align: center; margin-top: 6px; }
+
+/* v19: NPC yolları. Final ekranında "Sonra" kağıdı; ekran taşarsa üstü kesilmesin */
+.end { justify-content: flex-start; }
+.end > :first-child { margin-top: auto; }
+.end > :last-child { margin-bottom: auto; }
+.end-later .end-note { margin: 6px 0 0; }
+.end-later .paper-head + .end-note { margin-top: 0; }

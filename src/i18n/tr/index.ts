@@ -16,5 +16,6 @@ import ui_Screens from "./ui-Screens";
 import ui_SoundButton from "./ui-SoundButton";
 import ui_Visuals from "./ui-Visuals";
 import crowd from "./crowd";
+import arcs from "./arcs";
 
-export default { ...flow, ...gear, ...gender, ...nights, ...notebook, ...people, ...rules, ...story, ...ui_App, ...ui_CallVisual, ...ui_Docs, ...ui_Night, ...ui_Notebook, ...ui_Screens, ...ui_SoundButton, ...ui_Visuals, ...crowd } as Record<string, string>;
+export default { ...flow, ...gear, ...gender, ...nights, ...notebook, ...people, ...rules, ...story, ...ui_App, ...ui_CallVisual, ...ui_Docs, ...ui_Night, ...ui_Notebook, ...ui_Screens, ...ui_SoundButton, ...ui_Visuals, ...crowd, ...arcs } as Record<string, string>;

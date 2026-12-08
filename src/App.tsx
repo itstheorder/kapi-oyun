@@ -277,7 +277,7 @@ export default function App() {
             />
           )}
           {phase.k === "phone" && <Phone items={g.items} onDone={() => enterPhase(phase.next)} />}
-          {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} onRestart={restart} />}
+          {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} onRestart={restart} />}
         </div>
         {nbOpen && <Notebook clues={g.clues} flags={g.flags} debt={g.debt} player={player} onClose={() => setNbOpen(false)} />}
       </div>

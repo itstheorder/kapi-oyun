@@ -506,7 +506,7 @@ export default {
   "story.NAMES.18": "Alperen",
   "story.NAMES.19": "Ozan",
   "story.NAMES.20": "Kaan",
-  "story.NAMES.21": "Can",
+  "story.NAMES.21": "Cem",
   "story.NAMES.22": "Kerem Bey",
   "story.NAMES.23": "Leyla Hanım",
   "story.clue.telefon.1": "Arka Soda'da üstünden üç telefon çıkmıştı. Demek Defne'yi Haluk için arıyordu.",

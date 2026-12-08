@@ -32,6 +32,12 @@ export const CAST = {
   kerem: L({ head: 2, hair: "kisa", hairColor: "#6b6560", outfit: "gomlek", outfitColor: "#7a2a2a", nose: 2, brows: 3, mouth: "asik", facial: "kirli", eyes: "uykulu", skin: "#f3c9a5", chain: true }),
   mesut: L({ head: 0, hair: "kisa", hairColor: "#2a211c", outfit: "deri", outfitColor: "#3a3a44", nose: 2, brows: 2, mouth: "duz", eyes: "kisik", facial: "kirli", skin: "#e8b991" }),
   leyla: L({ gender: "k", head: 1, hair: "topuz", hairColor: "#1c1714", outfit: "ceket", outfitColor: "#14141a", nose: 1, brows: 2, mouth: "duz", eyes: "normal", skin: "#e9c3a3", makeup: true, lip: "#6b1f2a", earrings: true, glasses: true }),
+  // NPC yolları (v19)
+  hasan: L({ head: 3, hair: "kisa", hairColor: "#6b6560", gray: true, facial: "biyik", outfit: "triko", outfitColor: "#f0eadc", nose: 4, brows: 2, mouth: "gulus", old: true, skin: "#c98c5e" }),
+  volkan: L({ head: 3, hair: "kazinmis", hairColor: "#1d1a1f", facial: "kirli", outfit: "ceket", outfitColor: "#14141a", nose: 3, brows: 2, mouth: "duz", eyes: "kisik", skin: "#d9a272" }),
+  selin: L({ gender: "k", head: 0, hair: "kivircik", hairColor: "#3b2a20", outfit: "elbise", outfitColor: "#2f6f8f", nose: 2, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#c2304a", skin: "#f3c9a5" }),
+  mert: L({ head: 2, hair: "kisa", hairColor: "#3b2a20", facial: "kirli", outfit: "gomlek", outfitColor: "#e9e4d8", nose: 1, brows: 1, mouth: "gulus", skin: "#eebf98" }),
+  sevgi: L({ gender: "k", head: 1, hair: "topuz", hairColor: "#4a3a2a", outfit: "ceket", outfitColor: "#4a5a3a", nose: 2, brows: 2, mouth: "duz", glasses: true, earrings: true, skin: "#e8b991" }),
   polis: L({ head: 1, hair: "kisa", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#5b7fa6", nose: 0, brows: 0, mouth: "duz", facial: "biyik", eyes: "uykulu", skin: "#eebf98" }),
 };
 export type CastKey = keyof typeof CAST;

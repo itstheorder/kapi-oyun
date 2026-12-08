@@ -3,14 +3,16 @@ import { useState } from "react";
 import Avatar from "./Avatar";
 import { CAST, familyLook } from "../game/cast";
 import { visibleEntries } from "../game/notebook";
+import { knownPeople } from "../game/arcs";
 import { gtext } from "../game/gender";
 import type { Look } from "../game/types";
 
 export default function Notebook({ clues, flags, debt, player, onClose }: { clues: string[]; flags: Record<string, string>; debt: number; player: Look; onClose: () => void }) {
-  const [tab, setTab] = useState<"kisi" | "ipucu">("kisi");
+  const [tab, setTab] = useState<"kisi" | "ipucu" | "tanidik">("kisi");
   const [closing, setClosing] = useState(false);
   const g = player.gender;
-  const list = visibleEntries(clues).filter((e) => e.kind === tab);
+  const list = tab === "tanidik" ? [] : visibleEntries(clues).filter((e) => e.kind === tab);
+  const known = tab === "tanidik" ? knownPeople(flags) : [];
   // kapanırken de yumuşak bir geçiş
   const close = () => {
     if (closing) return;
@@ -27,9 +29,19 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
         <div className="nb-tabs">
           <button className={tab === "kisi" ? "on" : ""} onClick={() => setTab("kisi")}>{t("ui.Notebook.Notebook.3")}</button>
           <button className={tab === "ipucu" ? "on" : ""} onClick={() => setTab("ipucu")}>{t("ui.Notebook.Notebook.4")}</button>
+          <button className={tab === "tanidik" ? "on" : ""} onClick={() => setTab("tanidik")}>{t("arcs.tab")}</button>
         </div>
         <div className="nb-body">
-          {list.length === 0 && <div className="nb-empty">{t("ui.Notebook.Notebook.5")}</div>}
+          {list.length === 0 && known.length === 0 && <div className="nb-empty">{t("ui.Notebook.Notebook.5")}</div>}
+          {known.map((k) => (
+            <div key={k.key} className="nb-item">
+              <span className="nb-face"><Avatar look={CAST[k.look]} face /></span>
+              <div className="nb-text">
+                <b>{k.name}</b>
+                <p>{gtext(k.text, g)}</p>
+              </div>
+            </div>
+          ))}
           {list.map((e) => (
             <div key={e.id} className="nb-item">
               {e.look && (
