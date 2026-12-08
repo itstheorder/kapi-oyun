@@ -195,16 +195,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     }
   }, [waiting, queue.length]);
 
-  useEffect(() => {
-    if (!queue.length) return;
-    const m = queue[0];
-    // hikayeyi etkileyen notlar dokunulmadan geçmez
-    if ((m.kind === "say" || m.kind === "note") && m.hold) return;
-    const ms = m.kind === "say" ? 4200 : 3400;
-    const tm = setTimeout(() => setQueue((q) => q.slice(1)), ms);
-    return () => clearTimeout(tm);
-  }, [queue]);
-
+  // gece içi mesajlar kendiliğinden kapanmaz: oyuncu dokunarak geçer
   useEffect(() => {
     if (!done) return;
     const a = acc.current;
@@ -424,8 +415,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     setTimeout(() => {
       if (leave) setMentorHere(false);
       setAnim(null);
-      const storyParty = !!(party.story || party.mustRead);
-      setQueue((q) => [...q, ...msgs.map((x) => (storyParty && (x.kind === "say" || x.kind === "note") ? { ...x, hold: true } : x))]);
+      setQueue((q) => [...q, ...msgs]);
       setWaiting(true);
     }, 650);
   }

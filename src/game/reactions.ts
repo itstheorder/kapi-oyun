@@ -9,8 +9,8 @@ import type { Gender, Look, Party, Person } from "./types";
 export type Msg =
   | { kind: "slip"; lines: string[] }
   | { kind: "reward"; lines: string[] }
-  | { kind: "say"; look: Look; name: string; text: string; accent?: boolean; hold?: boolean }
-  | { kind: "note"; text: string; hold?: boolean };
+  | { kind: "say"; look: Look; name: string; text: string; accent?: boolean }
+  | { kind: "note"; text: string };
 
 export interface ReactionCtx {
   party: Party;
