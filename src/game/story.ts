@@ -476,11 +476,11 @@ export function afterBortie1(flags: Flags = {}): SceneDef {
   };
 }
 
-export function afterBortie2(): SceneDef {
+export function afterBortie2(flags: Flags = {}): SceneDef {
   return {
     id: "b2",
     beats: [
-      { place: t("story.afterBortie2.1"), who: "suleyman", text: t("story.afterBortie2.2") },
+      { place: t("story.afterBortie2.1"), who: "suleyman", text: flags.orhan_b2 === "ret" ? t("story.afterBortie2.2ret") : t("story.afterBortie2.2") },
       { who: "sen", text: t("story.afterBortie2.3") },
       { who: "suleyman", text: t("story.afterBortie2.4") },
       { who: "sen", text: t("story.afterBortie2.5") },
@@ -1072,6 +1072,7 @@ export function sceneVisualFor(place: string, text: string): Visual {
   if (p.includes("taksi") || p.includes("yolu")) return p.includes("sahil") ? "sahil" : "taksi";
   if (p.includes("sahil")) return "sahil";
   if (p.includes("arka sokak") || p.includes("sokak")) return "sokak";
+  if (p.includes("arka kapı")) return "arkakapi";
   if (p.includes("edirne")) return "taksi";
   if (p.includes("otel")) return "ev";
   if (p.includes("ofis") || p.includes("üst kat")) return "ofis";

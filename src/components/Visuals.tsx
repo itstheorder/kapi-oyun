@@ -6,6 +6,12 @@ import { CAST } from "../game/cast";
 import type { Look } from "../game/types";
 import type { Visual } from "../game/story";
 
+// kilit ekranındaki gün: sahneye göre (b4: Süleyman'ın vedası, k4: Defne otelde, final)
+function lockDate(callKey?: string) {
+  const id = (callKey ?? "").split("|")[0];
+  return id === "b4" ? t("ui.Visuals.lockDate.b4") : id === "k4" ? t("ui.Visuals.lockDate.k4") : id === "final" ? t("ui.Visuals.lockDate.final") : "";
+}
+
 export default function SceneVisual({ v, defne, name, talkLook, time, callKey, text }: { v: Visual; defne: Look; name: string; talkLook?: Look | null; time?: string; callKey?: string; text?: string }) {
   switch (v) {
     case "defne":
@@ -189,7 +195,7 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
       return (
         <div className="v-lock">
           <div className="v-lock-time">{time ?? "05:30"}</div>
-          <div className="v-lock-date">{t("ui.Visuals.SceneVisual.53")}</div>
+          <div className="v-lock-date">{lockDate(callKey)}</div>
           <div className="v-lock-note">
             <div className="v-lock-head"><i /> <b>{t("ui.Visuals.SceneVisual.54")}</b><span>{t("ui.Visuals.SceneVisual.46")}</span></div>
             <b>{from}</b>

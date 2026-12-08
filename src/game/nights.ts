@@ -337,7 +337,7 @@ function locaNight(n: number, date: string, cap: number, parties: Party[], r: Rn
   return base("loca", n, date, cap, parties, { rules: locaRules(cap), features: LOCA_F, blacklist: locaBlacklist(), guestList, ...extra });
 }
 
-export function buildLoca(n: number, name: string): NightConfig {
+export function buildLoca(n: number, name: string, flags: Flags = {}): NightConfig {
   const r = makeRng(n * 104729 + 77);
   const o: FillOpts = { group: true, search: true, risk: 0.2, formal: true, bribe: 0.35, forged: true };
   const BL = locaBlacklist();
@@ -380,7 +380,7 @@ export function buildLoca(n: number, name: string): NightConfig {
     const parties = mix(r, [
       [2, party([npc.arda(r), P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], [t("nights.buildLoca.24"), t("nights.buildLoca.25")], { coach: t("nights.buildLoca.26") })],
       [4, party([cem, P(r, { gender: "k", age: 30, look: { outfit: "elbise" } })], [t("nights.buildLoca.27"), t("nights.buildLoca.28")], { bribe: { key: cem.key, amount: 12_000 } })],
-      [10, party([npc.ozan(r), P(r, { gender: "k", age: 25, look: { outfit: "elbise" } }), P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], [t("nights.buildLoca.29"), t("nights.buildLoca.30")])],
+      [10, party([npc.ozan(r), P(r, { gender: "k", age: 25, look: { outfit: "elbise" } }), P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], (flags.m_ozan_loca1 === "al" ? [t("nights.buildLoca.ozanIn.1"), t("nights.buildLoca.ozanIn.2")] : [t("nights.buildLoca.29"), t("nights.buildLoca.30")]))],
       [7, party([melis], [t("nights.buildLoca.31", { name }), t("nights.buildLoca.32"), t("nights.buildLoca.33"), t("nights.buildLoca.34")], { story: "melis", mustRead: true })],
     ], 14, o);
     return locaNight(3, t("nights.buildLoca.35"), 28, parties, r);
@@ -744,7 +744,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   CH = makeChatter(venue, night, mood);
   const cfg = extra
     ? buildExtra(venue, extra, name)
-    : venue === "loca" ? buildLoca(n, name) : venue === "bortie" ? buildBortie(n, name, flags) : venue === "klinik" ? buildKlinik(n, name, flags, player) : buildArka(n, name, flags);
+    : venue === "loca" ? buildLoca(n, name, flags) : venue === "bortie" ? buildBortie(n, name, flags) : venue === "klinik" ? buildKlinik(n, name, flags, player) : buildArka(n, name, flags);
   if (flags.hediye === "kabul" && venue !== "arkasoda") cfg.bribeCatch = 0.1;
   // oyuncu kadınsa komiser Nazlı yerine Mesut gelir
   if (g === "k") {

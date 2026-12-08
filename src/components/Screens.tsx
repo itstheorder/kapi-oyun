@@ -188,6 +188,8 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
   );
 }
 
+const DEFNE_DISGUISED = new Set(["k3", "k4", "final"]);
+
 export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void; cep?: number }) {
   // para şartı seçim anındaki cebe göre
   const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? t("ui.Screens.Scene.1", { p0: o.needCep.toLocaleString("tr-TR") }) : undefined);
@@ -197,8 +199,16 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   const b = beats[i];
   let place = "";
   for (let k = 0; k <= i; k++) if (beats[k].place) place = beats[k].place!;
-  const look: Look | null =
-    b.who === "anlati" ? null : b.who === "sen" ? player : b.who === "defne" || b.who === "anne" ? familyLook(b.who, player) : b.who === "nazli" && player.gender === "k" ? CAST.mesut : CAST[b.who];
+  // Klinik 3'ten sonra Defne saçını kesmiş, boyamış: sahnelerde de kapıdaki görünüşüyle çıkar
+  const disguised = DEFNE_DISGUISED.has(def.id);
+  const lookOf = (w: Beat["who"]): Look | null =>
+    w === "anlati" ? null
+    : w === "sen" ? player
+    : w === "defne" ? (disguised ? { ...familyLook("defne", player), hair: "kesik", hairColor: "#141214", glasses: true } : familyLook("defne", player))
+    : w === "anne" ? familyLook(w, player)
+    : w === "nazli" && player.gender === "k" ? CAST.mesut
+    : CAST[w];
+  const look = lookOf(b.who);
   const waiting = !!b.choice && !picked[i];
   // seçim anında sahne boş kalmasın: son konuşan kişi ya da son görsel ekranda kalır
   let stageBeat: Beat = b;
@@ -208,8 +218,6 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   if (stageBeat === b && b.who === "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: sceneVisualFor(place, b.text) };
   else if (stageBeat.who === "anlati" && !stageBeat.visual) stageBeat = { ...stageBeat, visual: sceneVisualFor(place, stageBeat.text) };
   // gizli numaradan telefon görüşmesi: konuşulurken telefon ekranı kalır, süre işler
-  const lookOf = (w: Beat["who"]): Look | null =>
-    w === "anlati" ? null : w === "sen" ? player : w === "defne" || w === "anne" ? familyLook(w, player) : w === "nazli" && player.gender === "k" ? CAST.mesut : CAST[w];
   let clock = "05:10";
   for (let k = 0; k <= i; k++) {
     const mt = beats[k].place?.match(/\d\d:\d\d/);
@@ -224,7 +232,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     if (b.who !== "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: "gorusme" };
   }
   const stageLook: Look | null =
-    stageBeat.who === b.who && stageBeat.text === b.text ? look : stageBeat.who === "anlati" ? null : stageBeat.who === "sen" ? player : stageBeat.who === "defne" || stageBeat.who === "anne" ? familyLook(stageBeat.who, player) : stageBeat.who === "nazli" && player.gender === "k" ? CAST.mesut : CAST[stageBeat.who];
+    stageBeat.who === b.who && stageBeat.text === b.text ? look : lookOf(stageBeat.who);
   // isim ortaya çıktığı an
   useEffect(() => {
     if (stageBeat.visual === "oner" && (i === 0 || beats[i - 1].visual !== "oner")) sound.sfx("bad");
@@ -330,7 +338,7 @@ export function Summary({ r, totalKasa, rep, cep, bill, goal, label, onNext, not
             {r.rewards.map((w, i) => (
               <div key={i} className="cite good">
                 <span>{w.text}</span>
-                <b>{w.money ? t("ui.Screens.Summary.24", { money: w.money }) : ""}{w.tip ? t("ui.Screens.Summary.25", { tip: w.tip }) : ""}</b>
+                <b>{w.money ? t("ui.Screens.Summary.24", { money: w.money.toLocaleString("tr-TR") }) : ""}{w.tip ? t("ui.Screens.Summary.25", { tip: w.tip.toLocaleString("tr-TR") }) : ""}</b>
               </div>
             ))}
           </div>

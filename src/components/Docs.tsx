@@ -3,6 +3,10 @@ import { t } from "../i18n";
 import Avatar from "./Avatar";
 import type { BlackEntry, DocClue, Person } from "../game/types";
 
+// makine okunur satır gerçek kimlikteki gibi Türkçe harfsiz yazılır (ÖZDEMİR -> OZDEMIR)
+const MRZ: Record<string, string> = { Ç: "C", Ğ: "G", İ: "I", I: "I", Ö: "O", Ş: "S", Ü: "U" };
+const mrzName = (n: string) => n.toLocaleUpperCase("tr-TR").replace(/[ÇĞİIÖŞÜ]/g, (ch) => MRZ[ch]).replace(/ /g, "<");
+
 // Belgedeki bir alana basılı tutunca alan daire içine alınır; alan bir ipucuysa deftere yazılır.
 export const MarkCtx = createContext<(clue?: string) => void>(() => {});
 const HOLD_MS = 450;
@@ -59,7 +63,7 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
         </dl>
       </div>
       {uv && <div className={`uv-mark ${p.forged ? "bad" : ""}`}>{p.forged ? t("ui.Docs.IdCardView.8") : t("ui.Docs.IdCardView.9")}</div>}
-      <div className="idcard-mrz">&lt;&lt;TUR{c.idNo}&lt;&lt;{c.name.toUpperCase().replace(/ /g, "<")}&lt;&lt;&lt;</div>
+      <div className="idcard-mrz">&lt;&lt;TUR{c.idNo}&lt;&lt;{mrzName(c.name)}&lt;&lt;&lt;</div>
     </div>
   );
 }

@@ -26,6 +26,6 @@ export default {
   "ui.Docs.MemberView.3": ", kurucu üye",
   "ui.Docs.MemberView.4": "Geçerlilik",
   "ui.Docs.MemberView.5": "Üye kartı yok",
-  "ui.Docs.GuestListView.after0": "Saat 00:00'ı geçti: sadece listedekiler.",
-  "ui.Docs.GuestListView.before0": "00:00'a kadar herkes girebilir.",
+  "ui.Docs.GuestListView.after0": "Gece yarısı geçti: sadece listedekiler.",
+  "ui.Docs.GuestListView.before0": "Gece yarısına kadar herkes girebilir.",
 } as Record<string, string>;
