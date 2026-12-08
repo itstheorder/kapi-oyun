@@ -31,6 +31,8 @@ export default {
   "story.briefing.4": "İçeri aldığın herkes kasaya para bırakır. Ama yanlış adamı alırsan içeride olay çıkar.",
   "story.briefing.5": "Sarhoşu alırsan kavga çıkar. Reşit olmayanı alırsan polis gelir, ceza yazar. Hepsi Rıza Bey'in cebinden çıkar.",
   "story.briefing.6": "Doğru insanları alırsan mekanın itibarı artar. Kasa, itibar ve içerideki kişi sayısı yukarıda yazar.",
+  "story.briefing.money": "Kasa Rıza Bey'in. Senin olan yevmiyen ve bahşişin; onlar cebine girer.",
+  "story.briefing.bills": "Ama cebini boş tutma. Üç gecede bir ev hesabı gelir: kira, fatura, mutfak. Annen tek başına çıkaramaz.",
   "story.briefing.7": "Bu işte adın çıkarsa seni daha büyük mekanlar ister. Rıza Bey memnun kalırsa seni Bebek'teki Loca'ya önerir.",
   "story.briefing.8": "Büyük kulüp, daha çok insan demek. Defne'yi tanıyan birini bulma şansın da artar.",
   "story.briefing.9": "Hadi. Kapılar açılıyor.",

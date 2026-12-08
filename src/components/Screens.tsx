@@ -11,6 +11,7 @@ import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
 import { NAMES, ROLES, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { epilogue } from "../game/arcs";
+import { DEMO } from "../edition";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
 import type { Look, NightResult } from "../game/types";
@@ -115,6 +116,7 @@ export function Title({ save, onContinue, onStart }: { save: { data: SaveData; l
           <span>K</span><span>A</span><span className="weak">P</span><span>I</span>
         </div>
         <div className="title-tag">{t("ui.Screens.Title.1")}</div>
+        {DEMO && <div className="title-demo">{t("ui.Screens.Title.demo")}</div>}
       </div>
       <div className="title-cast">
         <Avatar look={CAST.suleyman} />
@@ -292,7 +294,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   );
 }
 
-export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook, mentor, boss }: { r: NightResult; totalKasa: number; rep: number; cep: number; goal: Goal; label: string; onNext: () => void; notebook?: React.ReactNode; mentor: boolean; boss: string }) {
+export function Summary({ r, totalKasa, rep, cep, bill, goal, label, onNext, notebook, mentor, boss }: { r: NightResult; totalKasa: number; rep: number; cep: number; bill?: { in: number; total: number } | null; goal: Goal; label: string; onNext: () => void; notebook?: React.ReactNode; mentor: boolean; boss: string }) {
   const fines = r.violations.reduce((s, v) => s + v.money, 0);
   const kasa = r.revenue - fines;
   const bad = r.violations.filter((v) => v.risk > 0 || v.money > 0).length;
@@ -337,6 +339,12 @@ export function Summary({ r, totalKasa, rep, cep, goal, label, onNext, notebook,
           <span>{t("ui.Screens.Summary.26")}{r.wage.toLocaleString("tr-TR")}{t("ui.Screens.Summary.27")}{r.tips.toLocaleString("tr-TR")}{r.bribes ? t("ui.Screens.Summary.28", { p0: r.bribes.toLocaleString("tr-TR") }) : ""}</span>
           <b>{t("ui.Screens.Summary.29")}{cep.toLocaleString("tr-TR")}</b>
         </div>
+        {bill && (
+          <div className={`bill-next ${bill.in === 0 ? "now" : ""} ${cep < bill.total ? "short" : ""}`}>
+            <span>{bill.in === 0 ? t("ui.Screens.Summary.billNow") : t("ui.Screens.Summary.billIn", { n: bill.in })}</span>
+            <b>₺{bill.total.toLocaleString("tr-TR")}</b>
+          </div>
+        )}
       </div>
       {mentor && (
         <div className="coach static">
@@ -429,9 +437,9 @@ export function Phone({ items, onDone }: { items: string[]; onDone: () => void }
   );
 }
 
-export function End({ cep, debt, profRejected, stats, ending, flags = {}, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; ending?: string; flags?: Record<string, string>; onRestart: () => void }) {
-  const e = ENDINGS[ending ?? ""];
-  const later = epilogue(flags);
+export function End({ cep, debt, profRejected, stats, ending, flags = {}, demo = false, onRestart }: { cep: number; debt: number; profRejected: number; stats: { title: string; kasa: number; rep: number; nights: number }[]; ending?: string; flags?: Record<string, string>; demo?: boolean; onRestart: () => void }) {
+  const e = demo ? { title: t("ui.Screens.End.demoTitle"), kind: "notr", text: t("ui.Screens.End.demoText") } : ENDINGS[ending ?? ""];
+  const later = demo ? [] : epilogue(flags);
   return (
     <div className={`screen end ${e ? e.kind : ""}`}>
       <div className="title-neon small">{e ? e.title : t("ui.Screens.End.1")}</div>

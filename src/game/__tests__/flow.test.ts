@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { phaseAfter, phaseFromCheckpoint, applyChoice, choiceIds, CHAPTERS, VENUE_ORDER, type Phase, type Run } from "../flow";
+import { phaseAfter, phaseFromCheckpoint, applyChoice, upcomingBill, choiceIds, CHAPTERS, VENUE_ORDER, type Phase, type Run } from "../flow";
 import { afterLoca5, afterKlinik2, afterKlinik5, finaleScene } from "../story";
 import { newGame } from "../save";
 import { VENUES } from "../nights";
@@ -85,4 +85,11 @@ describe("seçimler bir kez sayılır", () => {
     expect(choiceIds(afterKlinik5({}, false))).toContain("teklif");
     expect(choiceIds(finaleScene("E", {}, { cep: 0, gear: [], bribeTotal: 0 }))).toContain("son");
   });
+});
+
+test("sıradaki gider: kaç gece kaldı, ne kadar", () => {
+  expect(upcomingBill("arkasoda", 1, 0, [])).toEqual({ in: 2, total: 22_000 });
+  expect(upcomingBill("arkasoda", 3, 0, [])?.in).toBe(0);
+  expect(upcomingBill("arkasoda", 4, 0, ["arkasoda-3"])).toEqual({ in: 2, total: 24_000 });
+  expect(upcomingBill("arkasoda", 2, 1, [])).toBeNull();
 });

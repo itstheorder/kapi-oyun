@@ -82,6 +82,8 @@ export default {
   "ui.Night.month.11": "Kasım",
   "ui.Night.month.12": "Aralık",
   "ui.Night.wait.grumble": "Sıra söylenmeye başladı.",
+  "ui.Night.wait.label": "Sabır",
+  "ui.Night.wait.tutor": "Bu geceden itibaren sıra uzun. Aşağıdaki SABIR çubuğu misafirin sabrı. Biterse sıra söylenir, sonra her on saniyede itibarın düşer. Mesaj okurken ve defterdeyken süre durur.",
   "ui.Night.wait.rep": "Sıra çok bekledi. İtibar -1",
   "ui.Night.wait.slip": "Sırayı fazla beklettin",
   "ui.Night.mark.hint": "Belgede gözüne takılan bir şey olursa üstüne basılı tut. Önemliyse deftere yazarsın.",

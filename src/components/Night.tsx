@@ -528,6 +528,18 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const nextMsg = () => setQueue((q) => q.slice(1));
   // sıra sabrı sadece kapıda gerçekten karar beklenirken işler
   const patienceOn = !!(cfg.patience && party && !party.story && !party.mustRead && !intro && !anim && !waiting && !queue.length && !(coach && mentorHere) && !tutorial && !paused);
+  // sıra sabrı ilk kez işlemeye başlarken bir kez anlatılır; anlatılırken çubuk parlar
+  const [teach, setTeach] = useState(false);
+  useEffect(() => {
+    if (!patienceOn || warnedRef.current.has("sabir")) return;
+    warnedRef.current.add("sabir");
+    onWarned("sabir");
+    setTeach(true);
+    setQueue((q) => [...q, mentorHere ? sule(t("ui.Night.wait.tutor")) : { kind: "note", text: t("ui.Night.wait.tutor") }]);
+  }, [patienceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (teach && !queue.length) setTeach(false);
+  }, [queue, teach]);
   const onOverdue = (k: number) => {
     if (k === 0) {
       setToast(t("ui.Night.wait.grumble"));
@@ -614,7 +626,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                 </>
               )}
               <div className="rope" />
-              {cfg.patience && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} />}
+              {cfg.patience && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} teach={teach} />}
               {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && (!party.bribe.late || lateOpen) && !anim && (
