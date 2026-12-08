@@ -989,3 +989,11 @@ body { line-height: 1.35; }
 .mark.hit::after { content: ""; position: absolute; inset: -4px -8px; border: 2.5px solid #d23a3a; border-radius: 50%; transform: rotate(-3deg); pointer-events: none; animation: markIn .35s ease-out both; }
 .mark.mark-card.hit::after { border-radius: 18px; inset: -4px; }
 @keyframes markIn { from { opacity: 0; transform: rotate(-3deg) scale(1.25); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+
+/* v18: kalabalığın karar sonrası kısa tepkisi ve gecenin havası */
+.react-bubble { position: absolute; top: 12px; z-index: 9; max-width: 62%; background: #fffdf7; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 10px 6px; font-size: 13.5px; line-height: 1.25; box-shadow: 0 3px 0 var(--ink); pointer-events: none; animation: reactFade 2.3s ease forwards; }
+.react-bubble b { display: block; font-size: 11px; color: #7a6f86; margin-bottom: 1px; }
+.react-bubble.in { right: 10px; }
+.react-bubble.out { left: 10px; }
+@keyframes reactFade { 0% { opacity: 0; transform: translateY(4px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.night-intro .night-mood { font-family: var(--display); font-size: 15px; color: #c9c0d3; max-width: 80%; text-align: center; margin-top: 6px; }

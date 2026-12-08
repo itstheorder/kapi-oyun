@@ -56,6 +56,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 - Para: bütün miktarlar kodda oyundaki değeriyle yazılı (eski `money.ts`/`m()` kaldırıldı). `save.ts` içindeki yerel `m` sadece v5 öncesi kayıtları çevirmek için.
 - `src/game/gender.ts`: `gtext` cinsiyet sözcükleri: `{abi}` `{Abi}` `{cocuk}` `{adam}` `{yakisiklimissin}` `{nazli}` `{nazlinin}` `{nazliya}` `{karsi}`. Kadın oyuncuda Nazlı yerine Mesut gelir.
 - `src/game/notebook.ts`: defter kişileri ve ipuçları.
+- `src/game/chatter.ts`: rastgele kalabalığın cümleleri. Havuzlar `src/i18n/tr/crowd.ts` içinde, her anahtar `|` ile ayrılmış cümleler; ortak havuz + mekan havuzu (Arka Soda sokak ağzı, Loca orta halli şık, Bortie züppe, Klinik çok zengin). Seçim karılmış deste gibi: deste bitmeden aynı cümle gelmez, gece numarasıyla kayar, aynı gece hep aynı. Selamda mizaç (`vibe` 0 ters, 2 sıcak), saat (açılış, 02:00 sonrası) ve gecenin havası etkili.
 - `src/game/save.ts`: kayıt, `SAVE_VERSION = 6`, `migrate()`, `GameState`, `newGame()`, `ITEM` (eşya kimlikleri, çevrilmez). `applied`: her seçimin uygulanmış cep/eşya etkisi (seçim tekrarlanınca para iki kez eklenmesin diye).
 - `src/game/reactions.ts`: kapıda hikaye misafirine verilen tepkiler (`storyReaction`).
 - `src/i18n/`: bütün metinler. `t("anahtar", değişkenler)`, sözlükler `src/i18n/tr/*.ts` (`ui-*.ts` ekran metinleri). `srcText()` çeviriden Türkçe kaynağa döner (metne bakan görsel kurallar her dilde çalışsın). Dil `localStorage["kapi-lang"]`. Yeni metin: sözlüğe anahtar ekle; `keys.test.ts` eksik, kullanılmayan ve tekrar eden anahtarı yakalar. Çıkarma aracı `tools/i18n/`.
@@ -143,6 +144,9 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - Ev hesabı: her mekanın 3. ve 6. gecesinden sonra. Yetmezse borç verilir (Süleyman, sonra Kerem, Klinik'te Leyla Hanım).
 - Dükkan: her gecenin sonunda (alınacak bir şey varsa). UV lamba ₺10.000, metal dedektör ₺12.000 (müdavimi küstürmeden arar), takım elbise ₺18.000 (+5 itibar, sonraki mekanlara 60 itibarla başlama), ses kayıt cihazı ₺24.000 (Bortie ve Klinik), senedin taksitleri ₺120.000 (sadece Leyla Hanım söyledikten sonra). 
 - Sıra sabrı (v17): her misafirin yaklaşık 25 sn sabrı var, ipin üstünde ince çubuk. Bitince sıra söylenir, sonra her 10 sn'de itibar -1; gece sonunda "bekleme" satırı. Hikaye sahnesi, Süleyman notu ve açık defter süreyi durdurur. Oyunun ilk gecesinde (Arka Soda 1) süre yok. Ekstra vardiyada var.
+- Kalabalık (v18, `chatter.ts`): sorunu belgeden anlaşılan misafir (reşit değil, sahte kimlik, bıçak) cümlesiyle ele vermez, %45 belirsiz cümle kurar, temiz misafirlerin %7'si de aynı belirsiz cümleleri kurar. Rüşvetlerin üçte biri (`bribe.late`) ancak geri çevrilince uzatılır; misafir tekrar karar bekler, kabul edersen içeri girer. Toplam teklif sayısı değişmedi.
+- Karar sonrası tepki (v18): kalabalık misafirlerin yaklaşık %40'ı İÇERİ/RET sonrası 2,3 sn'lik küçük balon bırakır (kapının üst köşesi), arka arkaya en fazla 2, sırayı bekletmez; mesaj ya da Süleyman notu varken çıkmaz.
+- Olaylar (v18, kasa ve itibar hesabını değiştirmez): gecenin havası (`cfg.mood`, gecelerin yarısı, gece kartında, selamlara karışır; tek gecelik kural gecelerinde, Arka Soda 1 ve Klinik 6'da yok), kapı önü anı (`cfg.moment`, gecelerin yarısında bir not), riskli kabulün sonucu (olay ya da ödül çıkınca %60 ihtimalle 2-3 misafir sonra isimli not, gecede en fazla 1), geri dönen misafir (`party.comeback`, ~3 gecede bir, tek kişilik kalabalık misafir tamamen reddedilirse 3 misafir sonra düzelmiş ya da düzelmiş gibi gelir: kimlik getirmiş (yarısı başkasının), ayılmış (yarısı değil), ceket giymiş (yarısı hâlâ kapüşonlu), reşit değilse başkasının kimliği).
 - Tek gecelik kurallar (v17, ekstra vardiyada yok): Arka Soda 5 şapka yasak (`sapka`), Loca 3 liste 01:00 yerine 00:00'dan sonra, Bortie 3 yaş sınırı 25. Kural notlarda ve ilk misafirde "Bugün yeni bir kural var" diye söylenir.
 - Belge ipuçları (v17): belgedeki alan (isim, doğum tarihi, bilet adı, üye kartı, liste satırı, üst arama eşyası) basılı tutulunca daire içine alınır (`Mark`, `src/components/Docs.tsx`). Doğru alansa ipucu deftere, bayrak kayda yazılır; yanlışın cezası yok. İpucu olan ilk gecede mentor bir kez öğretir (`warned: "isaret"`). Yerleri `nights.ts` `addDocClues`, karşılıkları `DOC_CLUES`:
   - Arka Soda 5, üst arama: takım elbiseli adamın "İki telefon daha"sı → `telefon`, Loca 2 sonrası bir satır.
@@ -187,9 +191,11 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - v15: akıcı kaydırma, isim etiketi, mekan görselleri, telefon ekranları, Öner Tüter anı, genişletilmiş final ve görünür güven nedenleri, roller, Süleyman'sız özet.
 - v15.1: isim etiketi balonun dışında ve küçük; kalabalık yumuşak ve kapı arkasında, kapı efekti, Kalabalık anahtarı.
 - v16: neon açılış ekranı, devam kartı.
+- v18: kalabalık cümle havuzları (mekana göre), ipucu vermeyen cümleler, retten sonra rüşvet, karar sonrası tepkiler, gecenin havası, kapı önü anları, risk sonucu notları, geri dönen misafir. Kayıt değişmedi.
 - v17: kayıtta seçim parası iki kez eklenme hatası (save v6), akış tablosu (`flow.ts`), tek state, metinler i18n'e, Night bölündü, birim testleri ve CI, sıra sabrı, tek gecelik kurallar, küçük ekran çakışması, woff2 yazı tipi, CSS temizliği.
 
 ## 11. Bekleyenler
+- Kalıcı NPC mini hikayeleri: Emir çok önemli dedi ama şimdilik sadece fikir istiyor, oyuna eklenmeyecek. Fikirler Claude Doc "Kapı: NPC olay ve diyalog önerileri" içinde.
 - Emir'in yeni kalabalık sesine geri bildirimi (örnek: kalabalik-yeni.mp3 gönderildi).
 - Belgeyle çözülen ipucu misafirleri (ör. Orhan'ın kimlik adresi Haluk'un şirketi: deftere ipucu, Nazlı güveni). 3-4 örnek yazılıp uygulamadan önce Emir'e gösterilecek; Emir'in cevabı bekleniyor.
 - Emir'in Klinik 5-6 ve yeni finali oynayıp yazacağı geri bildirim.

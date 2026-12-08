@@ -17,6 +17,7 @@ import DocsPanel, { type Tab } from "./night/DocsPanel";
 import { MarkCtx } from "./Docs";
 import { DOC_CLUES } from "../game/nights";
 import { NotebookButton } from "./Notebook";
+import { afterNote, reactionLine, backLines } from "../game/chatter";
 import type { Gender, Look, NightConfig, NightResult, Person, Reward, Violation } from "../game/types";
 
 
@@ -73,6 +74,19 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const [shake, setShake] = useState(0);
   const warnedRef = useRef(new Set(warned));
   const [hintShow, setHintShow] = useState(false);
+  // sıra: geri çevrilen misafir birkaç kişi sonra tekrar gelebilir
+  const [parties, setParties] = useState(cfg.parties);
+  const backIds = useRef(new Set<string>());
+  // parayı ancak geri çevrilince uzatan misafir
+  const [lateOpen, setLateOpen] = useState(false);
+  // karar sonrası kısa tepki (sırayı bekletmez)
+  const [react, setReact] = useState<{ text: string; name: string; side: "in" | "out"; k: number } | null>(null);
+  const reactStreak = useRef(0);
+  // riskli kabulün sonucu birkaç misafir sonra kapıda görünür (gecede en fazla bir kez)
+  const decisions = useRef(0);
+  const after = useRef<{ at: number; text: string } | null>(null);
+  const afterUsed = useRef(false);
+  const momentId = useRef(cfg.moment ? cfg.parties[cfg.moment.at]?.id : undefined);
 
   const acc = useRef({
     inside: 0, women: 0, men: 0, revenue: 0, tips: 0, rep: 0, risk: 0,
@@ -110,12 +124,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   }, []);
 
   useEffect(() => {
-    const tm = setTimeout(() => setIntro(false), 2200);
+    const tm = setTimeout(() => setIntro(false), cfg.mood ? 3200 : 2200);
     return () => clearTimeout(tm);
   }, []);
 
-  const party = waiting ? undefined : cfg.parties[idx];
-  const done = idx >= cfg.parties.length;
+  const party = waiting ? undefined : parties[idx];
+  const done = idx >= parties.length;
   const minutesPer = 300 / cfg.parties.length;
   // belgede işaretlenince deftere düşen ipuçları
   const hasDocClue = cfg.guestList.some((x) => x.clue) || cfg.parties.some((p) => p.members.some((m) => m.clueOn));
@@ -135,9 +149,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   const afterOne = idx * minutesPer >= listFrom;
 
   useEffect(() => {
-    const p = cfg.parties[idx];
+    const p = parties[idx];
     if (!p) return;
     setLine(0);
+    setLateOpen(false);
+    if (backIds.current.has(p.id)) setToast(backLines.toast(first(p.members[0])));
     setSel(p.members.map(() => true));
     setSearched(false);
     setScanned(false);
@@ -146,7 +162,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     setTab("kimlik");
     setDx(0);
     if (p.coach && mentorHere) setCoach(p.coach);
-    else if (p.bribe && mentorHere && !warnedRef.current.has("rusvet")) {
+    else if (p.bribe && !p.bribe.late && mentorHere && !warnedRef.current.has("rusvet")) {
       warnedRef.current.add("rusvet");
       onWarned("rusvet");
       setCoach(
@@ -228,6 +244,21 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       return;
     }
     const chosen = cfg.features.group ? sel : party.members.map(() => true);
+    // geri çevrilen rüşvetçi son bir kez parayı uzatır; karar yeniden verilir
+    const late = party.bribe?.late;
+    if (late && !lateOpen && !(admit && party.members.some((m, i) => chosen[i] && m.key === party.bribe!.key))) {
+      party.lines = [...party.lines, late];
+      const lb = [...(party.lineBy ?? [])];
+      lb[party.lines.length - 1] = party.bribe!.key;
+      party.lineBy = lb;
+      setLateOpen(true);
+      setLine(party.lines.length - 1);
+      setDx(0);
+      setShake((s) => s + 1);
+      sound.sfx("msg");
+      return;
+    }
+    const offer = party.bribe && (!party.bribe.late || lateOpen) ? party.bribe : undefined;
     let admitted = admit ? party.members.filter((_, i) => chosen[i]) : [];
     let rejected = party.members.filter((m) => !admitted.includes(m));
     const msgs: Msg[] = [];
@@ -265,7 +296,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
     // rüşvet
     const caughtChance = cfg.bribeCatch ?? (cfg.venue !== "arkasoda" ? 0.25 : mentorHere ? 0.2 : 0.1);
-    const br = bribeOutcome(party.bribe, admitted, caughtChance);
+    const br = bribeOutcome(offer, admitted, caughtChance);
     if (br.kept) {
       a.bribes += br.kept;
       sound.sfx("cash");
@@ -308,6 +339,43 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (re.item) setItems((it) => [...it, re.item!]);
     if (re.toast) setToast(re.toast);
     const leave = !!re.leave;
+    const crowd = !party.story && !party.mustRead && !party.vip && !party.members.some((m) => m.regular);
+
+    // geri çevrilen misafir birkaç kişi sonra yeni haliyle gelir
+    if (party.comeback && admitted.length === 0) {
+      const cb = party.comeback;
+      backIds.current.add(cb.id);
+      setParties((ps) => {
+        const at = Math.min(ps.length, idx + 3);
+        return [...ps.slice(0, at), cb, ...ps.slice(at)];
+      });
+    }
+
+    // riskli kabulün sonucu: birkaç misafir sonra kapıda kısa not
+    decisions.current++;
+    if (!afterUsed.current && !after.current && crowd) {
+      const ev = out.events.find((e) => e.outcome !== "yok");
+      if (ev && Math.random() < 0.6) {
+        const text = afterNote(ev.code, ev.person ? first(ev.person) : "", ev.outcome === "odul");
+        if (text) after.current = { at: decisions.current + 2 + Math.floor(Math.random() * 2), text };
+      }
+    }
+    if (after.current && decisions.current >= after.current.at && crowd) {
+      msgs.push({ kind: "note", text: after.current.text });
+      after.current = null;
+      afterUsed.current = true;
+    }
+    // kapı önü anı
+    if (momentId.current && party.id === momentId.current && cfg.moment) msgs.push({ kind: "note", text: cfg.moment.text });
+
+    // karar sonrası kısa tepki: herkes vermez, arka arkaya ikiden fazla olmaz
+    if (crowd && !msgs.length && reactStreak.current < 2 && Math.random() < 0.4) {
+      const who = admitted[0] ?? rejected.find((m) => m.key === party.speaker) ?? rejected[0];
+      if (who) {
+        reactStreak.current++;
+        setReact({ text: gtext(reactionLine(cfg.venue, admitted.length > 0), g), name: first(who), side: admitted.length ? "in" : "out", k: Date.now() });
+      }
+    } else reactStreak.current = 0;
     if (out.tips > 0 && !out.rewards.some((r) => r.tip)) setToast(t("ui.Night.decide.48", { tips: out.tips }));
 
     sound.sfx(admitted.length ? "stamp" : "reject");
@@ -333,6 +401,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     if (!head) return;
     sound.sfx(head.kind === "slip" ? "bad" : head.kind === "reward" ? "cash" : "msg");
   }, [head]);
+
+  useEffect(() => {
+    if (!react) return;
+    const tm = setTimeout(() => setReact(null), 2300);
+    return () => clearTimeout(tm);
+  }, [react]);
 
   useEffect(() => {
     if (!toast) return;
@@ -462,7 +536,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         <div className={`stage ${anim ? "flying" : ""}`} ref={stageRef}>
           {/* arkada bekleyen sıra: sonraki misafirler bulanık */}
           <div className="queue-bg">
-            {cfg.parties.slice(idx + 1, idx + 4).flatMap((p) => p.members).slice(0, 5).map((m, i) => (
+            {parties.slice(idx + 1, idx + 4).flatMap((p) => p.members).slice(0, 5).map((m, i) => (
               <div key={m.key} className={`qb qb${i}`} style={{ width: Math.min(150, size * 0.72) }}>
                 <Avatar look={m.look} />
               </div>
@@ -508,7 +582,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               {cfg.patience && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} />}
               {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
-              {party.bribe && !anim && (
+              {party.bribe && (!party.bribe.late || lateOpen) && !anim && (
                 <div className="bribe-note" style={{ "--bb": `${bubbleBottom}px` } as React.CSSProperties}>
                   <span>{t("ui.Night.Night.12")}</span>
                   <b>{t("ui.Night.Night.4")}{party.bribe.amount.toLocaleString("tr-TR")}</b>
@@ -529,12 +603,19 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {done && <div className="closing">{t("ui.Night.Night.15")}</div>}
         </div>
 
+        {react && !queue.length && !(coach && mentorHere) && (
+          <div key={react.k} className={`react-bubble ${react.side}`}>
+            <b>{react.name}</b>
+            <T text={react.text} />
+          </div>
+        )}
         {toast && <div className="toast">{toast}</div>}
         {intro && (
-          <div className="night-intro">
+          <div className="night-intro" style={cfg.mood ? { animationDuration: "3.2s" } : undefined}>
             <span>{cfg.extra ? t("ui.Night.Night.16") : t("ui.Night.Night.17", { n0: cfg.n })}</span>
             <b>{cfg.title}</b>
             {!cfg.extra && <em>{cfg.dateLabel.split(", ")[1]}</em>}
+            {cfg.mood && <small className="night-mood">{cfg.mood}</small>}
           </div>
         )}
       </section>
