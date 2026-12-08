@@ -1,11 +1,12 @@
 import { t } from "../i18n";
 import { makeRng, type Rng } from "./rng";
-import { makePerson, makeCard, randomLook, randomName, type PersonOpts } from "./people";
+import { makePerson, makeCard, randomLook, randomName, SURNAMES, type PersonOpts } from "./people";
 import { CAST, familyLook } from "./cast";
 import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard, IdCard } from "./types";
 import { gtext } from "./gender";
 import { makeChatter, pickMood, backLines, FRIEND_LINES, MOODS, type Chatter } from "./chatter";
 import { everAdmitted, everRejected } from "./arcs";
+import { issuesOf } from "./rules";
 
 export type Flags = Record<string, string>;
 
@@ -787,6 +788,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   cfg.patience = !(venue === "arkasoda" && n === 1 && !extra);
   if (!extra) addSpecial(cfg);
   if (!extra) addDocClues(cfg);
+  if (!extra) addKlinikGuests(cfg);
   addComeback(cfg, night);
   return cfg;
 }
@@ -967,6 +969,62 @@ function addDocClues(cfg: NightConfig) {
       selim.clueOn = { field: "member", clue: "ip_selim" };
     }
   }
+}
+
+// ================= KLİNİK'İN ÜNLÜ MİSAFİRLERİ =================
+// Olayları yok, sadece kendilerini anlatırlar. Temiz bir kalabalık grubunun yerine geçerler;
+// kişi sayısı ve harcama aynı kalır (yanlarına sessiz eşlik eden gelir), kurallara uyarlar.
+const KLINIK_SUR = (() => {
+  const r = makeRng(7717);
+  return { ajda: r.pick(SURNAMES), ali: r.pick(SURNAMES.filter((x) => x !== "Ünal")) };
+})();
+
+function addKlinikGuests(cfg: NightConfig) {
+  if (cfg.venue !== "klinik") return;
+  const plan: Record<number, ["hakan" | "ajda" | "ali", number, number, string[]]> = {
+    1: ["hakan", 0.35, 0.7, [t("nights.klinikVip.hakan.1"), t("nights.klinikVip.hakan.2")]],
+    2: ["ajda", 0.3, 0.65, [t("nights.klinikVip.ajda.1"), t("nights.klinikVip.ajda.2")]],
+    3: ["ali", 0.2, 0.95, [t("nights.klinikVip.ali.1"), t("nights.klinikVip.ali.4")]],
+    4: ["ajda", 0.2, 0.5, [t("nights.klinikVip.ajda.3"), t("nights.klinikVip.ajda.4")]],
+    5: ["hakan", 0.4, 0.75, [t("nights.klinikVip.hakan.3"), t("nights.klinikVip.hakan.4")]],
+    6: ["ali", 0.3, 0.6, [t("nights.klinikVip.ali.2"), t("nights.klinikVip.ali.3")]],
+  };
+  const TITLE = { hakan: t("nights.klinikVip.title.hakan"), ajda: t("nights.klinikVip.title.ajda"), ali: t("nights.klinikVip.title.ali") };
+  const p = plan[cfg.n];
+  if (!p) return;
+  const [who, from, to, lines] = p;
+  // üye kartı dahil tüm kurallara uyan, adı hikayede geçmeyen sıradan bir grup
+  const STORY_NAMES = ["Kerem Tan", "Haluk Bayrak", "Orhan Sezer", "Selim Gür", "Öner Tüter", "Nazlı Aral", "Mesut Aral", "Leyla Önal", "Can Erdoğan"];
+  const n = cfg.parties.length;
+  let i = -1;
+  for (let k = Math.floor(n * from); k < Math.min(n, Math.ceil(n * to)); k++) {
+    const q = cfg.parties[k];
+    if (!cleanCrowd(q, cfg) || q.members.some((m) => STORY_NAMES.includes(m.name) || issuesOf(m, cfg).length > 0)) continue;
+    i = k;
+    break;
+  }
+  if (i < 0) return;
+  const r = makeRng(cfg.n * 811 + who.length);
+  const old = cfg.parties[i].members;
+  const spend = old.reduce((a, m) => a + m.spend, 0);
+  const share = old.length > 1 ? Math.round(spend / 2) : spend;
+  const name = who === "hakan" ? "Hakan Ünal" : who === "ajda" ? `Ajda ${KLINIK_SUR.ajda}` : `Ali ${KLINIK_SUR.ali}`;
+  const age = who === "hakan" ? 28 : who === "ajda" ? 57 : 54;
+  const lead = cast(r, CAST[who], name, age, { spend: share, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2")] });
+  lead.member = { name, photo: lead.card?.photo ?? lead.look, no: `K-${2000 + cfg.n * 37 + who.length}`, untilM: 12, untilY: 2028 };
+  lead.title = TITLE[who];
+  // eşlik edenler: Hakan'ın ve Ali Bey'in yanında bir kadın, Ajda Hanım'ın yanında genç bir adam (erkek kuralına uyar)
+  const extra = old.slice(1).map((_, k) => {
+    const g: Gender = who === "ajda" && k === 0 ? "e" : "k";
+    const a = who === "ajda" ? 31 + k : 27 + k;
+    const nm = randomName(r, g);
+    const m = cast(r, randomLook(r, g, a, { outfit: g === "k" ? "elbise" : "ceket", cap: false }), nm, a, { spend: Math.round((spend - share) / (old.length - 1)), vibe: 1, items: [t("nights.cast.1")] });
+    m.member = { name: nm, photo: m.card?.photo ?? m.look, no: `K-${3100 + cfg.n * 41 + k}`, untilM: 12, untilY: 2028 };
+    return m;
+  });
+  const party0 = party([lead, ...extra], lines);
+  party0.lineBy = lines.map(() => lead.key);
+  cfg.parties[i] = party0;
 }
 
 // ================= NPC YOLLARI =================

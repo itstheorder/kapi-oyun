@@ -16,6 +16,7 @@ import Patience from "./night/Patience";
 import DocsPanel, { type Tab } from "./night/DocsPanel";
 import { MarkCtx } from "./Docs";
 import { DOC_CLUES } from "../game/nights";
+import Backdrop from "./night/Backdrop";
 import { NotebookButton } from "./Notebook";
 import { afterNote, reactionLine, backLines } from "../game/chatter";
 import { memoryFlags } from "../game/arcs";
@@ -567,7 +568,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
       </header>
 
       <section className={`door ${cfg.venue}`} onClick={() => { if (queue.length && !party) nextMsg(); }}>
-        <div className="wall" />
+        <div className="wall"><Backdrop venue={cfg.venue} /></div>
         <MessageBar k={queue.length} title={cfg.title} msg={msg} coach={coach && mentorHere && party ? coach : null} mentor={mentor} g={g} onNext={nextMsg} onCloseCoach={() => setCoach(null)} />
 
         <div className={`stage ${anim ? "flying" : ""}`} ref={stageRef}>
@@ -588,7 +589,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                 style={{ bottom: bubbleBottom, left: `calc(50% + ${bubbleShift}px)`, maxWidth: `calc(84% - ${Math.abs(bubbleShift) * 2}px)`, ["--tail" as string]: `${spkOffset - bubbleShift}px` }}
                 onClick={() => { sound.sfx("tap"); setLine((l) => Math.min(party.lines.length - 1, l + 1)); }}
               >
-                {speaker && <span className="bubble-name" ref={tagRef}>{speaker.name}</span>}
+                {speaker && <span className="bubble-name" ref={tagRef}>{speaker.name}{speaker.title && <small className="bubble-title"> · {speaker.title}</small>}</span>}
                 <T text={party.lines[Math.min(line, party.lines.length - 1)]} />
                 {line < party.lines.length - 1 && <span className="more">▸</span>}
               </div>

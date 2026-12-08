@@ -96,21 +96,33 @@
 .tb-static { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(3px) saturate(1.15) brightness(1.15); transform: scale(1.03); }
 .tb-stage > div { position: absolute; }
 
-/* kapı lambası: sıcak sodyum, ara sıra titrer */
-.tb-lamp { left: 17.5%; top: 40.7%; width: 64%; height: 30%; margin: -15% 0 0 -32%;
-  background: radial-gradient(ellipse at 50% 30%, rgba(255, 196, 110, .55) 0%, rgba(242, 162, 58, .22) 25%, transparent 62%);
+/* kapı lambası: sıcak sodyum, ara sıra titrer. Işık kutunun içinde söner (closest-side), kenarı görünmez. */
+.tb-lamp { left: 17.5%; top: 47%; width: 76%; height: 40%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 196, 110, .42), rgba(242, 162, 58, .2) 40%, rgba(242, 162, 58, .07) 70%, rgba(242, 162, 58, 0));
   animation: tbLamp 7s steps(1, end) infinite; }
 @keyframes tbLamp { 0%, 40%, 44%, 47%, 100% { opacity: 1; } 41%, 43% { opacity: .35; } 45.5% { opacity: .6; } }
 
-/* kırmızı neon kadeh: hafif nabız, arada vızıldar */
-.tb-neon { left: 75%; top: 31%; width: 70%; height: 30%; margin: -15% 0 0 -35%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(255, 42, 77, .5) 0%, rgba(255, 42, 77, .16) 30%, transparent 62%);
-  animation: tbNeon 5.5s ease-in-out infinite; }
-@keyframes tbNeon { 0%, 100% { opacity: .85; } 50% { opacity: 1; } 72% { opacity: .9; } 73% { opacity: .35; } 74% { opacity: .95; } }
-.tb-neon-pool { left: 75%; top: 80%; width: 22%; height: 24%; margin: -12% 0 0 -11%;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 42, 77, .35), transparent 70%);
-  animation: tbPool 3.2s ease-in-out infinite alternate; }
-@keyframes tbPool { from { transform: scaleX(.9); opacity: .7; } to { transform: scaleX(1.1); opacity: 1; } }
+/* kırmızı neon kadeh: çoğu zaman yanar, arada titreyip bir an söner, sonra yeniden yanar.
+   Kadeh, çevresindeki ışık ve yerdeki yansıması aynı zamanlamayla. */
+.tb-glass { position: absolute; left: 62.5%; top: 23.26%; width: 25%; height: 15.12%; overflow: visible;
+  filter: blur(1.2px) drop-shadow(0 0 4px rgba(255, 42, 77, .9)); }
+.tb-neon { left: 75%; top: 31%; width: 80%; height: 34%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 42, 77, .42), rgba(255, 42, 77, .14) 45%, rgba(255, 42, 77, 0)); }
+.tb-neon-pool { left: 75%; top: 80%; width: 24%; height: 24%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 42, 77, .38), rgba(255, 42, 77, 0)); }
+.tb-glass, .tb-neon, .tb-neon-pool { animation: tbNeonCycle 14s steps(1, end) 2s infinite; }
+@keyframes tbNeonCycle {
+  0%, 68% { opacity: 1; }
+  68.6% { opacity: .25; }
+  69.1% { opacity: 1; }
+  69.8% { opacity: .15; }
+  70.4% { opacity: .04; }
+  80% { opacity: .6; }
+  80.5% { opacity: .08; }
+  81.2% { opacity: .85; }
+  81.7% { opacity: .3; }
+  82.3%, 100% { opacity: 1; }
+}
 
 /* sokağın ağzından geçen arabanın farı duvarı süpürür */
 .tb-sweep { left: 0; top: 18%; width: 60%; height: 60%;
@@ -137,11 +149,25 @@
   100% { transform: translate(-40%, -260%) scale(2.4); opacity: 0; }
 }
 
-/* ince yağmur */
-.tb-rain { inset: 0; opacity: .09;
-  background-image: repeating-linear-gradient(103deg, transparent 0 22px, rgba(220, 220, 255, .9) 22px 23px, transparent 23px 47px);
-  background-size: 100% 120px; animation: tbRain .7s linear infinite; }
-@keyframes tbRain { from { background-position: 0 0; } to { background-position: -26px 120px; } }
+/* yağmur: uzakta ince ve yavaş, yakında seyrek ve hızlı iki katman (sadece transform) */
+.tb-rain { left: -20%; right: -20%; top: 0; bottom: 0; background-repeat: repeat; will-change: transform; }
+.tb-rain.far { top: -240px; opacity: .55; background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMjQwIj48ZyBzdHJva2U9IiNlNGU4ZmYiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yOCAxNDhsLTIuMyAxMS4wIiBzdHJva2Utb3BhY2l0eT0iMC4yNyIvPjxwYXRoIGQ9Ik02MSAxNWwtMi43IDEyLjUiIHN0cm9rZS1vcGFjaXR5PSIwLjQyIi8+PHBhdGggZD0iTTcxIDE4bC0xLjkgOS4xIiBzdHJva2Utb3BhY2l0eT0iMC4yNyIvPjxwYXRoIGQ9Ik0xMzEgMzBsLTIuNSAxMS43IiBzdHJva2Utb3BhY2l0eT0iMC4zMiIvPjxwYXRoIGQ9Ik0xNTAgMTMxbC0yLjggMTMuMSIgc3Ryb2tlLW9wYWNpdHk9IjAuMzgiLz48cGF0aCBkPSJNMTIgMTkxbC0zLjMgMTUuNSIgc3Ryb2tlLW9wYWNpdHk9IjAuMzQiLz48cGF0aCBkPSJNMjIgNzJsLTIuMSA5LjgiIHN0cm9rZS1vcGFjaXR5PSIwLjUzIi8+PHBhdGggZD0iTTk0IDE0NmwtMi4xIDEwLjAiIHN0cm9rZS1vcGFjaXR5PSIwLjM3Ii8+PHBhdGggZD0iTTE0IDE1bC0yLjcgMTIuNiIgc3Ryb2tlLW9wYWNpdHk9IjAuMzEiLz48cGF0aCBkPSJNNzAgNzJsLTIuOSAxMy41IiBzdHJva2Utb3BhY2l0eT0iMC40NSIvPjxwYXRoIGQ9Ik01MSAxODBsLTIuNSAxMS45IiBzdHJva2Utb3BhY2l0eT0iMC40OSIvPjxwYXRoIGQ9Ik05MyAxMjBsLTIuMiAxMC41IiBzdHJva2Utb3BhY2l0eT0iMC41NiIvPjxwYXRoIGQ9Ik00OSAyMjBsLTIuOSAxMy44IiBzdHJva2Utb3BhY2l0eT0iMC4yOCIvPjxwYXRoIGQ9Ik0xMjEgMzZsLTIuNSAxMS43IiBzdHJva2Utb3BhY2l0eT0iMC40MiIvPjxwYXRoIGQ9Ik0xMDcgMTc2bC0xLjkgOS4xIiBzdHJva2Utb3BhY2l0eT0iMC40NSIvPjxwYXRoIGQ9Ik01MyAxNTZsLTMuMSAxNC44IiBzdHJva2Utb3BhY2l0eT0iMC40NSIvPjxwYXRoIGQ9Ik03NSAxOTBsLTIuNyAxMi44IiBzdHJva2Utb3BhY2l0eT0iMC41OCIvPjxwYXRoIGQ9Ik0xMDYgMTZsLTIuNiAxMi4wIiBzdHJva2Utb3BhY2l0eT0iMC40OSIvPjxwYXRoIGQ9Ik0xNTcgMTg1bC0yLjggMTMuMiIgc3Ryb2tlLW9wYWNpdHk9IjAuMzQiLz48cGF0aCBkPSJNMTA3IDdsLTIuNCAxMS40IiBzdHJva2Utb3BhY2l0eT0iMC40MSIvPjxwYXRoIGQ9Ik0yMiAxNWwtMi4xIDEwLjAiIHN0cm9rZS1vcGFjaXR5PSIwLjUyIi8+PHBhdGggZD0iTTQyIDkwbC0yLjEgOS43IiBzdHJva2Utb3BhY2l0eT0iMC41NSIvPjwvZz48L3N2Zz4=);
+  animation: tbRainFar .62s linear infinite; }
+.tb-rain.near { top: -340px; opacity: .4; background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMzQwIj48ZyBzdHJva2U9IiNlNGU4ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xMjYgMjg1bC02LjMgMjkuNyIgc3Ryb2tlLW9wYWNpdHk9IjAuNDgiLz48cGF0aCBkPSJNMTMyIDU4bC02LjUgMzAuNCIgc3Ryb2tlLW9wYWNpdHk9IjAuNTAiLz48cGF0aCBkPSJNMTc1IDMxbC02LjggMzIuMSIgc3Ryb2tlLW9wYWNpdHk9IjAuNDEiLz48cGF0aCBkPSJNMTc4IDIxOGwtNS4zIDI0LjciIHN0cm9rZS1vcGFjaXR5PSIwLjMwIi8+PHBhdGggZD0iTTIxMSAxOThsLTcuOCAzNi45IiBzdHJva2Utb3BhY2l0eT0iMC41NCIvPjxwYXRoIGQ9Ik0xMSAxNjZsLTUuNCAyNS42IiBzdHJva2Utb3BhY2l0eT0iMC4zMSIvPjxwYXRoIGQ9Ik01OCAxMWwtNS41IDI2LjEiIHN0cm9rZS1vcGFjaXR5PSIwLjQ3Ii8+PC9nPjwvc3ZnPg==);
+  animation: tbRainNear .36s linear infinite; }
+@keyframes tbRainFar { from { transform: translate(0, 0); } to { transform: translate(-51px, 240px); } }
+@keyframes tbRainNear { from { transform: translate(0, 0); } to { transform: translate(-72px, 340px); } }
+
+/* ıslak zemine düşen damlalar: küçük halkalar */
+.tb-drops { left: 0; top: 72%; width: 100%; height: 28%; }
+.tb-drops i { position: absolute; width: 22px; height: 6px; margin: -3px 0 0 -11px; border-radius: 50%;
+  border: 1px solid rgba(220, 225, 255, .35); opacity: 0; animation: tbDrop 2.6s ease-out infinite; }
+.tb-drops i:nth-child(1) { left: 16%; top: 12%; }
+.tb-drops i:nth-child(2) { left: 70%; top: 30%; animation-delay: -.9s; }
+.tb-drops i:nth-child(3) { left: 82%; top: 8%; animation-delay: -1.7s; }
+.tb-drops i:nth-child(4) { left: 28%; top: 46%; animation-delay: -.4s; animation-duration: 3.1s; }
+.tb-drops i:nth-child(5) { left: 55%; top: 70%; animation-delay: -2.2s; animation-duration: 2.2s; }
+@keyframes tbDrop { 0% { transform: scale(.2); opacity: 0; } 10% { opacity: .9; } 60%, 100% { transform: scale(1.6); opacity: 0; } }
 
 /* üstte tabela, ortada kart okunsun diye karartma */
 .tb-shade { position: absolute; inset: 0;
@@ -149,4 +175,4 @@
     linear-gradient(180deg, rgba(6, 5, 9, .5) 0%, rgba(6, 5, 9, .05) 26%, rgba(6, 5, 9, .08) 62%, rgba(6, 5, 9, .35) 100%),
     radial-gradient(ellipse 85% 75% at 50% 50%, transparent 50%, rgba(4, 3, 6, .55) 100%); }
 
-@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep, .tb-drops { display: none; } }

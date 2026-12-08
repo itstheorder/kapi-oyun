@@ -42,18 +42,20 @@ button { font-family: inherit; cursor: pointer; }
 .bar { height: 9px; background: #0e0c12; border-radius: 6px; overflow: hidden; border: 1.5px solid #3a3346; flex: 1; min-width: 40px; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sodium), #ffd36b); transition: width .4s; }
 
+/* kapının arkasındaki duvar: düz yüzey, üstten lamba ışığı, kenarlarda gölge, ince doku (desen yok) */
 .wall {
   position: absolute; inset: 0; z-index: 0;
-  background-color: #2a2230;
+  --grain: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjg1JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPScwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAuNTUgLS4xMicvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxODAnIGhlaWdodD0nMTgwJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=);
+  background-color: #241c27;
   background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(242,162,58,.34), transparent 70%),
-    linear-gradient(180deg, transparent 62%, rgba(10,8,13,.85) 100%),
-    linear-gradient(#1b1620 3px, transparent 3px),
-    linear-gradient(90deg, #1b1620 3px, transparent 3px),
-    linear-gradient(90deg, #1b1620 3px, transparent 3px);
-  background-size: 100% 100%, 100% 100%, 100% 26px, 56px 52px, 56px 52px;
-  background-position: 0 0, 0 0, 0 0, 0 0, 28px 26px;
+    var(--grain),
+    radial-gradient(ellipse 75% 55% at 50% 0%, rgba(242,162,58,.30), rgba(242,162,58,.08) 55%, transparent 80%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(8,6,10,.55) 100%),
+    linear-gradient(180deg, #2b2028 0%, #221a24 55%, #0c0a0f 100%);
+  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
 }
+
+.wall .bd { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: blur(1px) saturate(.95); }
 
 /* ---------- başlık ---------- */
 .title-neon { font-weight: 800; color: #ffe3ee; z-index: 1;
@@ -412,12 +414,13 @@ button { font-family: inherit; cursor: pointer; }
 .vip-pill { position: absolute; top: 8px; right: 12px; z-index: 4; background: linear-gradient(135deg, #f6d77a, #c9952c); color: #2a1d05; font-weight: 800; padding: 3px 12px; border-radius: 10px; border: 2px solid #2a1d05; box-shadow: 0 0 14px rgba(246,215,122,.6); }
 
 .door.loca .wall {
-  background-color: #141a24;
+  background-color: #121823;
   background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(246,215,122,.28), transparent 70%),
-    linear-gradient(180deg, transparent 60%, rgba(6,8,12,.9) 100%),
-    repeating-linear-gradient(90deg, #18202c 0 46px, #121822 46px 50px);
-  background-size: 100% 100%, 100% 100%, 100% 100%;
+    var(--grain),
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(246,215,122,.24), rgba(246,215,122,.06) 55%, transparent 80%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(4,6,10,.6) 100%),
+    linear-gradient(180deg, #19212e 0%, #131a25 55%, #070a0f 100%);
+  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
 }
 .door.loca .neon, .v-bar-neon.gold { color: #fff4d6; border-color: rgba(246,215,122,.9); text-shadow: 0 0 6px #fff, 0 0 16px #f2c14e, 0 0 34px #c9952c; box-shadow: 0 0 14px rgba(246,215,122,.55), inset 0 0 14px rgba(246,215,122,.35); }
 .door.loca .rope::before { border-bottom-color: #1c2a4a; filter: drop-shadow(0 3px 0 #0b1224); }
@@ -544,10 +547,12 @@ button { font-family: inherit; cursor: pointer; }
 .door.bortie .wall {
   background-color: #0f0b18;
   background-image:
-    radial-gradient(ellipse 45% 40% at 22% 0%, rgba(122,92,255,.35), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 78% 0%, rgba(255,64,160,.28), transparent 70%),
-    linear-gradient(180deg, transparent 55%, rgba(5,3,9,.92) 100%),
-    repeating-linear-gradient(0deg, #151022 0 22px, #120d1c 22px 24px);
+    var(--grain),
+    radial-gradient(ellipse 50% 45% at 22% 0%, rgba(122,92,255,.30), transparent 75%),
+    radial-gradient(ellipse 50% 45% at 78% 0%, rgba(255,64,160,.24), transparent 75%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(4,2,8,.6) 100%),
+    linear-gradient(180deg, #171126 0%, #110c1c 55%, #050309 100%);
+  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }
 .door.bortie .neon, .v-bar-neon.violet { color: #f3ecff; border-color: rgba(170,140,255,.9); text-shadow: 0 0 6px #fff, 0 0 16px #8f6bff, 0 0 34px #ff3fa4; box-shadow: 0 0 14px rgba(150,110,255,.55), inset 0 0 14px rgba(255,63,164,.3); }
 .door.bortie .rope::before { border-bottom-color: #3a1240; filter: drop-shadow(0 3px 0 #1a0820); }
@@ -722,7 +727,15 @@ body { line-height: 1.35; }
 .mcard-brand { font-family: var(--head); font-size: 11px; color: #c9a46a; letter-spacing: .08em; }
 .mcard-tx b { font-size: 15px; }
 .mcard-tx em { font-style: normal; font-size: 12px; color: #b9b0a3; }
-.door.klinik .wall { background-color: #0d0d10; background-image: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(201,164,106,.22), transparent 70%), linear-gradient(180deg, transparent 55%, rgba(4,4,6,.92) 100%), repeating-linear-gradient(90deg, #121216 0 38px, #0f0f13 38px 40px); }
+.door.klinik .wall {
+  background-color: #0d0d10;
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(201,164,106,.20), rgba(201,164,106,.05) 55%, transparent 80%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(3,3,5,.6) 100%),
+    linear-gradient(180deg, #141418 0%, #0f0f13 55%, #040406 100%);
+  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
+}
 .door.klinik .neon { color: #f6ecd9; border-color: rgba(201,164,106,.85); text-shadow: 0 0 6px #fff3dd, 0 0 18px #c9a46a; box-shadow: 0 0 12px rgba(201,164,106,.4); letter-spacing: .3em; }
 
 .choice-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
@@ -965,6 +978,7 @@ body { line-height: 1.35; }
 .bubble:has(.bubble-name) { padding-top: 9px; }
 /* v15.2: isim etiketi balona yapışık: harf yüksekliğinin ~3/4'ü balonun dışında, ~1/4'ü beyaz alanın üstünde */
 .bubble-name { top: -8.5px; }
+.bubble-title { font-size: 11.5px; color: #f6e7c4; letter-spacing: .02em; }
 
 /* küçük telefonlar (ör. 360x640, 375x667): Süleyman'ın notu üst bölmeye sığsın, misafirin balonunu ve rüşvet kartını kapatmasın */
 @media (max-height: 700px), (max-width: 370px) {
