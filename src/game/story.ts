@@ -1,7 +1,7 @@
 import { t, srcText } from "../i18n";
 import type { CastKey } from "./cast";
 
-export type Visual = "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
+export type Visual = "bar" | "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
 
 export interface ChoiceOption {
   key: string;
@@ -121,6 +121,7 @@ export function afterNight4(name: string): SceneDef {
       { place: t("story.introScene.1"), who: "anne", text: t("story.afterNight4.3", { name }) },
       { who: "sen", text: t("story.afterNight4.4") },
       { who: "anne", text: t("story.afterNight4.5") },
+      { who: "anne", text: t("story.afterNight4.5b") },
       { who: "anne", text: t("story.afterNight4.6") },
     ],
   };
@@ -294,7 +295,8 @@ export function afterLoca5(): SceneDef {
     id: "l5",
     beats: [
       { place: t("story.afterLoca2.7"), who: "suleyman", text: t("story.afterLoca5.2") },
-      { place: t("story.afterLoca5.3"), who: "profesor", text: t("story.afterLoca5.4") },
+      { place: t("story.afterLoca5.3"), who: "anlati", text: t("story.afterLoca5.bar") },
+      { who: "profesor", text: t("story.afterLoca5.4") },
       { who: "profesor", text: t("story.afterLoca5.5") },
       { who: "profesor", text: t("story.afterLoca5.6") },
       {
@@ -613,7 +615,7 @@ export function bortieVerdict(pass: boolean, name: string, extra: number, flags:
 }
 
 // ================= KLİNİK =================
-export function klinikIntro(name: string): SceneDef {
+export function klinikIntro(name: string, flags: Flags = {}): SceneDef {
   return {
     id: "klinikintro",
     beats: [
@@ -621,6 +623,7 @@ export function klinikIntro(name: string): SceneDef {
       { who: "nazli", text: t("story.klinikIntro.3", { name }) },
       { who: "nazli", text: t("story.klinikIntro.4") },
       { place: t("story.klinikIntro.5"), who: "leyla", text: t("story.klinikIntro.6") },
+      ...(flags.onal ? ([{ who: "anlati", text: t("story.clue.onal.1") }] as Beat[]) : []),
       { who: "leyla", text: t("story.klinikIntro.7") },
       { who: "leyla", text: t("story.klinikIntro.8") },
     ],
@@ -698,6 +701,12 @@ export function afterKlinik3(flags: Flags = {}): SceneDef {
             { who: "defne", text: t("story.clue.aksel.2") },
           ] as Beat[])
         : []),
+      ...(flags.dogum
+        ? ([
+            { who: "sen", text: t("story.clue.dogum.1") },
+            { who: "defne", text: t("story.clue.dogum.2") },
+          ] as Beat[])
+        : []),
       {
         who: "anlati",
         text: t("story.afterKlinik3.8"),
@@ -751,11 +760,11 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
         visual: "oner",
         text: flags.hediye === "kabul" ? t("story.afterKlinik4.11") : t("story.afterKlinik4.12"),
       },
-      {
-        who: "anlati",
-        visual: "oner",
-        text: flags.iyilik === "evet" ? t("story.afterKlinik4.13") : t("story.afterKlinik4.14"),
-      },
+      // Bortie 5'te arkadaşını getirmediyse (hediye reddedildiyse) bu anı yok
+      ...(flags.iyilik
+        ? ([{ who: "anlati", visual: "oner", text: flags.iyilik === "evet" ? t("story.afterKlinik4.13") : t("story.afterKlinik4.14") }] as Beat[])
+        : []),
+      ...(flags.kalem ? ([{ who: "anlati", visual: "oner", text: t("story.clue.kalem.1") }] as Beat[]) : []),
       { who: "anlati", visual: "oner", text: t("story.afterKlinik4.15") },
       { who: "sen", text: t("story.afterKlinik4.16") },
       { who: "nazli", text: t("story.afterKlinik4.17") },
@@ -763,6 +772,12 @@ export function afterKlinik4(flags: Flags = {}): SceneDef {
       { who: "nazli", text: t("story.afterKlinik4.19") },
       { who: "sen", text: t("story.afterKlinik4.20") },
       { who: "anlati", text: t("story.afterKlinik4.21") },
+      ...(flags.erdogan
+        ? ([
+            { who: "sen", text: t("story.clue.erdogan.1") },
+            { who: "nazli", text: t("story.clue.erdogan.2") },
+          ] as Beat[])
+        : []),
       { who: "nazli", text: t("story.afterKlinik4.22") },
       { who: "nazli", text: t("story.afterKlinik4.23") },
       { who: "nazli", text: t("story.afterKlinik4.24") },
@@ -836,6 +851,7 @@ export function trustOf(f: Flags, c: FinalCtx) {
   if (f.defne_plan === "nazli") plus.push(t("story.trustOf.5"));
   if (f.k4 === "ret") plus.push(t("story.trustOf.6"));
   if (f.selim) plus.push(t("story.clue.selim.trust"));
+  if (f.erdogan) plus.push(t("story.clue.erdogan.trust"));
   if (f.zarf === "soyle") minus.push(t("story.trustOf.7"));
   if (f.canta === "al") minus.push(t("story.trustOf.8"));
   if (f.iyilik === "evet") minus.push(t("story.trustOf.9"));
@@ -977,8 +993,8 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
                 { who: "sen", text: t("story.finaleScene.86") },
                 { who: "profesor", text: t("story.finaleScene.87") },
                 ...(mic ? ([{ who: "anlati", text: t("story.finaleScene.88") }] as Beat[]) : []),
-                { place: t("story.finaleScene.89"), who: "anlati", text: t("story.finaleScene.90") },
-                { who: "anlati", text: t("story.finaleScene.91") },
+                { place: t("story.finaleScene.89"), who: "anlati", visual: "ev", text: t("story.finaleScene.90") },
+                { place: t("story.finaleScene.91p"), who: "anlati", text: t("story.finaleScene.91") },
                 { who: "anlati", visual: "ev", text: t("story.finaleScene.92") },
                 { who: "anlati", visual: "klinikdis", text: t("story.finaleScene.93") },
               ],
@@ -1059,6 +1075,15 @@ export const ROLES: Partial<Record<string, string>> = {
   tamer: t("story.ROLES.14"),
 };
 
+// Ağabey'in rolü hikayeyle değişir: Klinik 5'te kurucu üye, finalde "Bana Doktor derler" dedikten sonra Doktor
+export function roleOf(who: Beat["who"], sceneId: string, beatsSoFar: Beat[]): string | undefined {
+  if (who === "profesor") {
+    if (sceneId === "final" && beatsSoFar.some((x) => x.text === t("story.finaleScene.55"))) return t("story.ROLES.doktor");
+    if (sceneId === "k5" || sceneId === "final") return t("story.ROLES.kurucu");
+  }
+  return ROLES[who];
+}
+
 // Görseli olmayan anlatı ekranında üst kısım boş kalmasın: yere ve metne göre uygun görsel
 export function sceneVisualFor(place: string, text: string): Visual {
   // dil ne olursa olsun Türkçe aslına bakılır
@@ -1076,6 +1101,7 @@ export function sceneVisualFor(place: string, text: string): Visual {
   if (p.includes("edirne")) return "taksi";
   if (p.includes("otel")) return "ev";
   if (p.includes("ofis") || p.includes("üst kat")) return "ofis";
+  if (/(^|, )bar(,|$)/.test(p)) return "bar";
   if (p.includes("ev")) return "ev";
   if (p.includes("gün sonra")) return "takvim";
   if (p.includes("arka soda")) return "arkasoda";

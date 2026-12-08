@@ -2,7 +2,7 @@ import { t } from "../i18n";
 import { makeRng, type Rng } from "./rng";
 import { makePerson, makeCard, randomLook, randomName, type PersonOpts } from "./people";
 import { CAST, familyLook } from "./cast";
-import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard } from "./types";
+import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard, IdCard } from "./types";
 import { gtext } from "./gender";
 import { makeChatter, pickMood, backLines, FRIEND_LINES, MOODS, type Chatter } from "./chatter";
 import { everAdmitted, everRejected } from "./arcs";
@@ -579,7 +579,11 @@ const memberCard = (r: Rng, m: Person, o: Partial<MemberCard> = {}): MemberCard 
 // herkese kart dağıtılır; sıradan grupların bir kısmında kart yoktur, süresi dolmuştur ya da başkasınındır
 function giveMembers(r: Rng, parties: Party[]) {
   parties.forEach((p) => {
-    p.members.forEach((m) => (m.member = memberCard(r, m)));
+    p.members.forEach((m) => {
+      // önceden verilmiş kart (Ağabey'in K-0001'i) korunur; rastgele sıra aynı kalsın diye kart yine üretilir
+      const c = memberCard(r, m);
+      if (m.member === undefined) m.member = c;
+    });
     const special = p.vip || p.story || p.mustRead || p.members.some((m) => m.regular);
     if (special || !r.chance(0.24)) return;
     const m = r.pick(p.members);
@@ -669,7 +673,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
   }
 
   if (n === 4) {
-    const friend = P(r, { gender: "e", age: 44, noId: true, name: "Can E.", look: { outfit: "ceket", outfitColor: "#1a1d24", glasses: true } });
+    const friend = P(r, { gender: "e", age: 44, noId: true, name: "Can Erdoğan", look: { outfit: "ceket", outfitColor: "#1a1d24", glasses: true } });
     const parties = mix(r, [
       [3, party([cast(r, CAST.kerem, "Kerem Tan", 48, { spend: 2400, vibe: 1, items: [t("nights.cast.1"), t("nights.cast.2")] })], [t("nights.buildKlinik.29"), t("nights.buildKlinik.30")])],
       [7, party([prof(), friend], [t("nights.buildKlinik.31"), t("nights.buildKlinik.32"), t("nights.buildKlinik.33")], { story: "agabey_k4", mustRead: true })],
@@ -886,6 +890,16 @@ export const DOC_CLUES: Record<string, [string, string]> = {
   ip_bayrak: ["bayrak", "gordu"], // Loca 4: Orhan masayı Haluk'un şirketi adına ayırtmış
   ip_aksel: ["aksel", "gordu"], // Bortie 2: Deniz Aksel adına bilet
   ip_selim: ["selim", "gordu"], // Klinik 2: Selim'in kurucu üye kartı
+  ip_dolma: ["kalem", "gordu"], // Bortie 1: Ağabey'in üstündeki dolma kalem
+  ip_onal: ["onal", "gordu"], // Bortie 4: otopark gecesi kapıdan geçen Leyla Önal
+  ip_dogum: ["dogum", "gordu"], // Klinik 3: Deniz Aksel kimliğinde Defne'nin doğum günü
+  ip_erdogan: ["erdogan", "gordu"], // Klinik 4: Ağabey'in arkadaşı Can Erdoğan
+};
+
+// belge ipuçları için sabit kimlik (rastgele sırayı değiştirmez)
+const fixedCard = (name: string, birth: string, idNo: string, photo: Look): IdCard => {
+  const [, mm, yy] = birth.split(".").map(Number);
+  return { name, birth, birthYear: yy, birthMonth: mm, idNo, photo };
 };
 
 // sıradan, değiştirilebilir bir grup: hikaye, VIP, müdavim, rüşvet ya da öğretici not yok
@@ -908,6 +922,44 @@ function addDocClues(cfg: NightConfig) {
     const p = party([girl], [t("nights.clue.aksel")]);
     p.lineBy = [girl.key];
     cfg.parties[i] = p;
+  } else if (key === "bortie-1") {
+    const ag = cfg.parties.find((p) => p.story === "profesor_b1")?.members[0];
+    const pen = ag?.items.find((x) => x === t("nights.npc.1"));
+    if (ag && pen) ag.clueOn = { field: "item", clue: "ip_dolma", item: pen };
+  } else if (key === "bortie-4") {
+    // otopark gecesi: Klinik'in müdürü sıradan, temiz bir misafir gibi geçer
+    const i = slot(cfg, 0.6, 0.9);
+    if (i < 0) return;
+    const r = makeRng(4404);
+    // kasa değişmesin: yerine geçtiği grubun harcaması kadar harcar
+    const spend = cfg.parties[i].members.reduce((a, m) => a + m.spend, 0);
+    const leyla = cast(r, CAST.leyla, "Leyla Önal", 38, { spend: cfg.parties[i].members.length > 1 ? Math.round(spend / 2) : spend, vibe: 1, items: [t("nights.cast.1"), t("nights.cast.2")] });
+    leyla.ticket = { name: "Leyla Önal", no: "B51907" };
+    leyla.clueOn = { field: "name", clue: "ip_onal" };
+    // yanında sessiz bir adam: gruptaki kişi sayısı da aynı kalsın
+    const old = cfg.parties[i].members;
+    const extraMen = old.slice(1).map((_, k) => {
+      const nm = randomName(r, "e");
+      const m = cast(r, randomLook(r, "e", 40 + k, { outfit: "ceket", outfitColor: "#16161c" }), nm, 40 + k, { spend: Math.round(spend / (2 * (old.length - 1))), vibe: 0, items: [t("nights.cast.1")] });
+      m.ticket = { name: nm, no: `B5190${8 + k}` };
+      return m;
+    });
+    const p = party([leyla, ...extraMen], [t("nights.clue.onal")]);
+    p.lineBy = [leyla.key];
+    cfg.parties[i] = p;
+  } else if (key === "klinik-3") {
+    const d = cfg.parties.find((p) => p.story === "defne_kapi")?.members[0];
+    if (d?.card) {
+      d.card = { ...d.card, birth: `29.10.${d.card.birthYear}`, birthMonth: 10 };
+      d.clueOn = { field: "birth", clue: "ip_dogum" };
+    }
+  } else if (key === "klinik-4") {
+    const can = cfg.parties.find((p) => p.story === "agabey_k4")?.members.find((m) => m.name === "Can Erdoğan");
+    if (can) {
+      can.card = fixedCard("Can Erdoğan", "03.04.1982", "38472915604", can.look);
+      can.member = null; // "Kartı yok, üye de değil"
+      can.clueOn = { field: "name", clue: "ip_erdogan" };
+    }
   } else if (key === "klinik-2") {
     const selim = cfg.parties.flatMap((p) => p.members).find((m) => m.name === "Selim Gür");
     if (selim) {

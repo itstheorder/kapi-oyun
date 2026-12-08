@@ -1016,3 +1016,31 @@ body { line-height: 1.35; }
 .bill-next.now { background: rgba(242, 177, 52, .25); font-weight: 700; }
 .bill-next.short b { color: #b3261e; }
 .title-demo { margin-top: 6px; display: inline-block; padding: 3px 10px; border: 2px solid var(--sodium); border-radius: 999px; color: var(--sodium); font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* v22: bahşiş ve olay bildirimi sabır çubuğunun üstünde dursun */
+.toast { bottom: 46px; }
+/* v22: küçük ekranda (360x640) kimlik kartı belge paneline tam sığsın */
+@media (max-height: 700px) {
+  .idcard-photo { width: 64px; }
+  .idcard-body { margin-top: 3px; }
+  .idcard dd { margin-bottom: 1px; }
+  .idcard dd.big { font-size: 18px; }
+  .idcard { padding: 8px 10px; }
+  .idcard-mrz { margin-top: 3px; }
+}
+/* v22: bar içi (Loca, bar, kapanıştan sonra) */
+.v-barin { background: linear-gradient(#17131c, #0f0c13); }
+.v-barin-shelf { position: absolute; left: 22px; right: 22px; top: 22px; height: 34px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 6px; border-bottom: 4px solid #3a281d; }
+.v-barin-shelf.two { top: 64px; height: 30px; padding: 0 14px; }
+.v-barin-shelf i { width: 9px; border-radius: 4px 4px 2px 2px; opacity: .85; box-shadow: inset 2px 0 0 rgba(255,255,255,.18); }
+.v-barin-lamp { position: absolute; top: 0; width: 22px; height: 12px; border-radius: 0 0 12px 12px; background: #e0b45a; box-shadow: 0 18px 40px 16px rgba(224,180,90,.22); z-index: 2; }
+.v-barin-lamp::before { content: ""; position: absolute; left: 10px; top: -8px; width: 2px; height: 8px; background: #3a3440; }
+.v-barin-lamp.l1 { left: 70px; top: 104px; }
+.v-barin-lamp.l2 { right: 70px; top: 104px; }
+.v-barin-top { position: absolute; left: 0; right: 0; bottom: 58px; height: 8px; background: #6b4a2e; border-top: 2px solid #8a6440; z-index: 3; }
+.v-barin-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: repeating-linear-gradient(90deg, #2a1d16 0 34px, #24180f 34px 36px); z-index: 3; }
+.v-barin-glass { position: absolute; left: 118px; bottom: 66px; width: 12px; height: 16px; border: 2px solid rgba(220,230,240,.7); border-top: none; border-radius: 0 0 4px 4px; background: linear-gradient(transparent 45%, rgba(201,140,60,.7) 45%); z-index: 4; }
+.v-barin-stool { position: absolute; bottom: 0; width: 30px; height: 40px; z-index: 4; }
+.v-barin-stool::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 6px; background: #8e2f3a; }
+.v-barin-stool::after { content: ""; position: absolute; left: 13px; top: 8px; width: 4px; height: 32px; background: #4a4450; }
+.v-barin-stool.s1 { left: 40px; } .v-barin-stool.s2 { left: 120px; } .v-barin-stool.s3 { left: 200px; }

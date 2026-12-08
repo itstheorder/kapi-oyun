@@ -383,6 +383,7 @@ export default {
   "nights.special.coach": "Bugün yeni bir kural var. {rule}",
   "nights.clue.bayrak": "Orhan Sezer, Bayrak Danışmanlık",
   "nights.clue.aksel": "Biletim var. Arkadaşım aldı, kendisi gelemedi.",
+  "nights.clue.onal": "İyi akşamlar. Uzun kalmayacağım.",
   "nights.veysel.greet": "Selam, üç kişiyiz. Biz hep beraberiz.",
   "nights.veysel.leave": "Dostlar, affınıza sığınarak gitmem gerekiyor.",
 } as Record<string, string>;

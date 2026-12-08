@@ -11,6 +11,7 @@ import {
 import type { Checkpoint, GameState } from "./save";
 import type { NightResult, VenueKey } from "./types";
 import { DEMO } from "../edition";
+import type { Flags } from "./story";
 
 // Oyunun akışı: hangi geceden sonra ne gelir. Yeni bir mekan ya da mod eklemek CHAPTERS'a bir satır eklemektir.
 
@@ -41,7 +42,7 @@ interface Chapter {
   epilogue?: (c: Run) => SceneDef;
   verdict?: (c: Run, passed: boolean) => SceneDef;
   // giriş sahnesi (ilk mekanınki introPhase'de)
-  intro?: (name: string) => SceneDef;
+  intro?: (name: string, flags?: Flags) => SceneDef;
   // bu geceden sonra önce telefon (Defne'nin mesajı) açılır
   phoneAfter?: number;
   next: VenueKey | null; // null: son bölüm, ardından final
@@ -110,9 +111,9 @@ export function introPhase(name: string): Phase {
   return { k: "scene", def: introScene(name), next: { k: "scene", def: briefing(name), next: night("arkasoda", 1) } };
 }
 
-export function venueIntroPhase(venue: VenueKey, name: string): Phase {
+export function venueIntroPhase(venue: VenueKey, name: string, flags: Flags = {}): Phase {
   const intro = CHAPTERS[venue].intro;
-  return intro ? { k: "scene", def: intro(name), next: night(venue, 1) } : introPhase(name);
+  return intro ? { k: "scene", def: intro(name, flags), next: night(venue, 1) } : introPhase(name);
 }
 
 // giriş sahnesinin id'sinden mekan ("locaintro" → loca)
@@ -134,7 +135,7 @@ function closeVenue(c: Run, venue: VenueKey): Phase {
   const passed = passedOf(c, venue);
   const def = ch.verdict(c, passed);
   // demo Arka Soda kapanınca biter
-  const onward: Phase = DEMO ? { k: "end" } : venueIntroPhase(ch.next, c.name);
+  const onward: Phase = DEMO ? { k: "end" } : venueIntroPhase(ch.next, c.name, c.flags);
   return { k: "scene", def, next: passed ? onward : { k: "gate", venue } };
 }
 
@@ -165,9 +166,9 @@ export function phaseFromCheckpoint(c: Run, cp: Checkpoint): Phase {
     case "night": return { k: "night", venue: cp.venue, n: cp.n, extra: cp.extra };
     case "after": return phaseAfter(c, cp.venue, cp.n, cp.extra);
     case "gate": return { k: "gate", venue: cp.venue };
-    case "locaIntro": return venueIntroPhase("loca", c.name);
-    case "bortieIntro": return venueIntroPhase("bortie", c.name);
-    case "klinikIntro": return venueIntroPhase("klinik", c.name);
+    case "locaIntro": return venueIntroPhase("loca", c.name, c.flags);
+    case "bortieIntro": return venueIntroPhase("bortie", c.name, c.flags);
+    case "klinikIntro": return venueIntroPhase("klinik", c.name, c.flags);
     case "final": return { k: "final" };
     case "end": return { k: "end" };
   }

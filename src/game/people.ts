@@ -10,9 +10,10 @@ export const HAIRS = ["#1d1a1f", "#3b2a20", "#6b4428", "#b9772f", "#d9b05a", "#a
 export const OUTFITS = ["#e04f3c", "#2f8f83", "#f2b134", "#3c5fa8", "#8e4fa0", "#2a2a33", "#f0eadc", "#d96a9a", "#4b7d3a", "#ef7f2e"];
 const LIPS = ["#c2304a", "#a8325e", "#d4505a", "#8a2a3c"];
 
-const F_NAMES = ["Elif", "Zeynep", "Merve", "Selin", "Ceren", "Buse", "İrem", "Ezgi", "Damla", "Gizem", "Pınar", "Seda", "Gül", "Ayça", "Derin", "Aslı", "Tuğçe", "Ebru", "Sena", "Yasemin"];
-const M_NAMES = ["Emre", "Burak", "Mert", "Can", "Kaan", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Cem", "Oğuz", "Deniz", "Volkan", "Arda", "Hakan", "Murat", "Efe", "Ozan", "Batu"];
-const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Koç", "Kurt", "Özdemir", "Polat", "Erdem", "Tekin", "Güneş", "Aksoy", "Bulut", "Korkmaz"];
+// hikaye karakterlerinin adları rastgele kalabalıkta çıkmasın (Selin, Mert, Kaan, Cem, Arda, Ozan, Volkan; Erdem, Koç, Aksoy)
+const F_NAMES = ["Elif", "Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "Ezgi", "Damla", "Gizem", "Pınar", "Seda", "Gül", "Ayça", "Derin", "Aslı", "Tuğçe", "Ebru", "Sena", "Yasemin"];
+const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Berk", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Eren", "Oğuz", "Yiğit", "Koray", "Kutay", "Hakan", "Murat", "Efe", "Doruk", "Batu"];
+const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
 
 const F_HAIR: HairStyle[] = ["uzun", "uzun", "uzun", "topuz", "atkuyrugu", "kesik", "kesik", "afro"];
 const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa"];

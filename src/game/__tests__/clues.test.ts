@@ -2,7 +2,7 @@ import { describe, test, expect } from "vitest";
 import { buildNight, DOC_CLUES } from "../nights";
 import { issuesOf } from "../rules";
 import { ENTRIES } from "../notebook";
-import { trustOf, afterBortie1, afterKlinik3, afterKlinik4, afterLoca2 } from "../story";
+import { trustOf, afterBortie1, afterKlinik3, afterKlinik4, afterLoca2, klinikIntro } from "../story";
 
 const people = (c: ReturnType<typeof buildNight>) => c.parties.flatMap((p) => p.members);
 
@@ -29,6 +29,44 @@ describe("belge ipuçları", () => {
     expect(selim[0].member?.founder).toBe(true);
     // geçerli kurucu kartı: içeri alınabilir
     expect(issuesOf(selim[0], k2).filter((x) => x === "uye")).toHaveLength(0);
+  });
+
+  test("yeni ipuçları: kalem, Leyla Önal, doğum günü, Can Erdoğan", () => {
+    const b1 = buildNight("bortie", 1, "Emir");
+    const ag = people(b1).filter((m) => m.clueOn?.clue === "ip_dolma");
+    expect(ag).toHaveLength(1);
+    expect(ag[0].name).toBe("Öner Tüter");
+    expect(ag[0].items).toContain(ag[0].clueOn!.item);
+
+    const b4 = buildNight("bortie", 4, "Emir");
+    const ley = people(b4).filter((m) => m.clueOn?.clue === "ip_onal");
+    expect(ley).toHaveLength(1);
+    // temiz misafir: kurala göre alınır
+    const lp = b4.parties.find((p) => p.members.includes(ley[0]))!;
+    for (const m of lp.members) expect(issuesOf(m, b4)).toHaveLength(0);
+
+    const k3 = buildNight("klinik", 3, "Emir");
+    const d = people(k3).filter((m) => m.clueOn?.clue === "ip_dogum");
+    expect(d).toHaveLength(1);
+    expect(d[0].card?.birth.startsWith("29.10.")).toBe(true);
+
+    const k4 = buildNight("klinik", 4, "Emir");
+    const can = people(k4).filter((m) => m.clueOn?.clue === "ip_erdogan");
+    expect(can).toHaveLength(1);
+    expect(can[0].card?.name).toBe("Can Erdoğan");
+    // kimliği var ama üye kartı yok: kurala göre girmez
+    expect(issuesOf(can[0], k4)).toEqual(["uye"]);
+    // Ağabey'in kurucu kartı rastgele kartla ezilmez
+    expect(people(k4).find((m) => m.name === "Öner Tüter")?.member?.no).toBe("K-0001");
+  });
+
+  test("yeni ipuçlarının sahne karşılıkları", () => {
+    expect(klinikIntro("Emir", { onal: "gordu" }).beats.length).toBe(klinikIntro("Emir").beats.length + 1);
+    expect(afterKlinik3({ dogum: "gordu" }).beats.length).toBe(afterKlinik3({}).beats.length + 2);
+    expect(afterKlinik4({ iyilik: "evet", kalem: "gordu" }).beats.length).toBe(afterKlinik4({ iyilik: "evet" }).beats.length + 1);
+    expect(afterKlinik4({ erdogan: "gordu" }).beats.length).toBe(afterKlinik4({}).beats.length + 2);
+    const ctx = { bribeTotal: 0 } as Parameters<typeof trustOf>[1];
+    expect(trustOf({ erdogan: "gordu" }, ctx).plus.length).toBe(trustOf({}, ctx).plus.length + 1);
   });
 
   test("ekstra vardiyada ipucu yok", () => {

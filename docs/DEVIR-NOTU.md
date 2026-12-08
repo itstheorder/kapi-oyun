@@ -157,6 +157,10 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
   - Loca 4, rezervasyon: "Orhan Sezer, Bayrak Danışmanlık" → `bayrak`, Bortie 1'de Nazlı'ya anlatılır.
   - Bortie 2, bilet: "Deniz Aksel" adına bilet → `aksel`, Klinik 3'te Defne bileti kendisinin aldığını söyler.
   - Klinik 2, üye kartı: Selim Gür kurucu üye (K-0003) → `selim`, Klinik 4'te Nazlı'ya söylenir, güven +1.
+  - Bortie 1, üst arama: Ağabey'in dolma kalemi → `kalem`, Klinik 4'te Öner Tüter adı düşünce otoparktaki kalemle bağlanır.
+  - Bortie 4, isim: otopark gecesi kapıdan geçen Leyla Önal (yanında bir adam, temiz, yerine geçtiği grubun kişi sayısı ve harcaması) → `onal`, Klinik girişinde Leyla Hanım'ı tanırsın.
+  - Klinik 3, doğum tarihi: Deniz Aksel kimliğinde 29.10 (Defne'nin doğum günü; anne Arka Soda 4 sonrasında söyler) → `dogum`, arka sokakta Defne'yle bir satır.
+  - Klinik 4, isim: Ağabey'in arkadaşı Can Erdoğan (Bortie 5'teki "Can E."; Klinik 4'te kimliği var, üye kartı yok) → `erdogan`, Nazlı telefonda şirketi bağlar, güven +1.
 - Hikayeyi etkileyen notlar dokunulmadan geçmez, o sırada misafir gelmez. Süleyman/Leyla mesajlarının sağ altında kapatma oku.
 - Defter: kişiler, ipuçları ve seçimler hikaye ilerledikçe açılır.
 - Hikaye sahneleri: anlatı ekranlarında yere göre görsel (`sceneVisualFor`): gizli numara → görüşme ekranı (süre sayar, arayanın yüzü); "telefon çaldı" → gelen arama (titrer, halkalar); tırnaklı mesaj → kilit ekranı bildirimi; sokak, sahil, taksi, ev, ofis, mekan dışları.
@@ -195,6 +199,7 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - v15: akıcı kaydırma, isim etiketi, mekan görselleri, telefon ekranları, Öner Tüter anı, genişletilmiş final ve görünür güven nedenleri, roller, Süleyman'sız özet.
 - v15.1: isim etiketi balonun dışında ve küçük; kalabalık yumuşak ve kapı arkasında, kapı efekti, Kalabalık anahtarı.
 - v16: neon açılış ekranı, devam kartı.
+- v22 (9 Aralık 2026, Emir'in denetim kararları): oyuncu Kadıköy'de kirada, annenin evi Moda'da (giderlerde "Kira (Kadıköy)", "Annenin faturaları"; tutarlar aynı), Ağabey'in rolü Klinik 5'te "Klinik'in kurucu üyesi", finalde "Bana Doktor derler"den sonra "Doktor" (`roleOf`), hikaye karakterlerinin adları rastgele isim havuzundan çıkarıldı (dizi uzunlukları aynı, kalabalık düzeni değişmedi), küçük ekranda kimlik kartı sığıyor, bildirim sabır çubuğunun üstünde, Defne'nin son mesajı Pazar, Loca bar sahnesine bar içi görseli, ajan sonunda Defne arama ve mesaj sahnelerinin saati ve tarihi doğru (1 Ocak 12:30, 8 Ocak 21:40). Dört yeni belge ipucu (kalem, Leyla Önal, doğum günü, Can Erdoğan). Ağabey'in Klinik'teki K-0001 kurucu kartı artık rastgele kartla ezilmiyor. Bortie 5'e arkadaş gelmediyse Klinik 4'te o anı satırı çıkmıyor. Kayıt yapısı değişmedi.
 - v21 (8 Aralık 2026, denetim): metin düzeltmeleri (yazım, devrik ve yapay cümleler), Defne'nin saklandığı ev oyuncunun Kadıköy'deki evi (annenin evi değil), Nur Hanım Öner'i yirmi yıldır tanır, Ozan Loca 3 cümlesi Loca 1 kararına göre, Orhan Bortie 2'de çevrilirse Kerem kendisi alır (`orhan_b2` bayrağı), Loca arka kapı görseli, Klinik 3 sonrası sahnelerde Defne kısa siyah saç ve gözlüklü, kilit ekranında doğru gün, para biçimi (₺4.000), kimlik makine satırı Türkçe harfsiz. Kayıt yapısı değişmedi.
 - v20: demo sürümü (`demo.html`, sadece Arka Soda, ayrı kayıt `kapi-demo-save`, `src/edition.ts`), Süleyman brifinginde giderler, gece sonu raporunda sıradaki gider (`upcomingBill`), SABIR çubuğu etiketli ve koyu zeminli, ilk kez işlerken Süleyman anlatır (`warned: "sabir"`), uyumsuz sahne görselleri düzeltildi ("mesaj" kelimesi artık arama görseli açmaz).
 - v19: NPC yolları (kırpılmış plan), defterde Tanıdıklar, finalde Sonra, Can Demir'in adı Cem Delik. Kayıt yapısı değişmedi (hafıza bayraklarda).
@@ -204,7 +209,6 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 ## 11. Bekleyenler
 - NPC yolları v19'da oyunda (Claude Doc "Kapı: NPC olay ve diyalog önerileri", "Uygulanan plan" bölümü). Emir'in oynayıp vereceği geri bildirim bekleniyor.
 - Emir'in yeni kalabalık sesine geri bildirimi (örnek: kalabalik-yeni.mp3 gönderildi).
-- Belgeyle çözülen ipucu misafirleri (ör. Orhan'ın kimlik adresi Haluk'un şirketi: deftere ipucu, Nazlı güveni). 3-4 örnek yazılıp uygulamadan önce Emir'e gösterilecek; Emir'in cevabı bekleniyor.
 - Emir'in Klinik 5-6 ve yeni finali oynayıp yazacağı geri bildirim.
 - Tam oyunla test edilmemiş: nötr son ve "Teklifi kabul et" sonu (ekran görüntüleriyle kısmen kontrol edildi).
 - Emir onay verince:
