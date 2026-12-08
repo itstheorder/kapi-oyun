@@ -196,65 +196,124 @@ function Bortie() {
   );
 }
 
-// Klinik, Nişantaşı: karşıda zarif apartman, ışıklı butik vitrini, ağaçlar, caddenin üstünde yılbaşı ışıkları, siyah araba
+// Klinik, Nişantaşı: karşıda aşağıdan altın ışıkla aydınlatılmış taş apartman, kemerli pencereler, ferforje balkonlar,
+// siyah tenteli lüks butikler (vitrinde spotlu çanta ve manken), ışıklarla sarılmış ağaçlar, siyah lüks araba
 function Klinik() {
-  const bulbs = Array.from({ length: 26 }, (_, i) => i * 16 + 4);
+  const bulbs = Array.from({ length: 30 }, (_, i) => i * 14 + 2);
+  // ağaç ışıkları: sabit, rastgele görünen noktalar
+  const treeLights = (cx: number) =>
+    Array.from({ length: 34 }, (_, i) => {
+      const a = i * 2.39996;
+      const r = 6 + ((i * 37) % 30);
+      return <circle key={i} cx={cx + Math.cos(a) * r * 1.1} cy={232 + Math.sin(a) * r * 0.9} r={i % 5 ? 1.3 : 1.8} fill="#ffe6b0" opacity={0.55 + (i % 3) * 0.15} />;
+    });
+  const arch = (x: number, y: number, w: number, h: number, lit: boolean, k: string) => (
+    <g key={k}>
+      <path d={`M${x} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}z`} fill={lit ? "#3a2c1a" : "#0b0a0d"} />
+      {lit && <path d={`M${x + 3} ${y + h}V${y + w / 2}a${w / 2 - 3} ${w / 2 - 3} 0 0 1 ${w - 6} 0V${y + h}z`} fill="#d9b06a" opacity=".55" />}
+      <path d={`M${x - 4} ${y + h + 2}h${w + 8}`} stroke="#2c2620" strokeWidth="3" />
+    </g>
+  );
   return (
     <svg className="bd" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs>
         <linearGradient id="bdSky4" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#09090c" />
-          <stop offset="1" stopColor="#1a1712" />
+          <stop offset="0" stopColor="#060608" />
+          <stop offset="1" stopColor="#120f0c" />
+        </linearGradient>
+        <linearGradient id="bdFacade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#141217" />
+          <stop offset="1" stopColor="#1d1914" />
+        </linearGradient>
+        {/* cepheyi aşağıdan yalayan altın ışık */}
+        <linearGradient id="bdUp" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#e3b874" stopOpacity=".38" />
+          <stop offset=".5" stopColor="#c9a46a" stopOpacity=".1" />
+          <stop offset="1" stopColor="#c9a46a" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="bdShop" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f3dcae" stopOpacity=".34" />
-          <stop offset="1" stopColor="#c9a46a" stopOpacity=".16" />
+          <stop offset="0" stopColor="#2a2016" />
+          <stop offset="1" stopColor="#4a3820" />
         </linearGradient>
-        <Glow id="bdWarm" color="#e8c48a" o={0.35} />
+        <linearGradient id="bdSpot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff1d0" stopOpacity=".55" />
+          <stop offset="1" stopColor="#fff1d0" stopOpacity="0" />
+        </linearGradient>
+        <Glow id="bdTree" color="#ffd690" o={0.28} />
       </defs>
       <rect width="400" height="440" fill="url(#bdSky4)" />
-      {/* karşı apartman: taş cephe, kornişler */}
-      <rect x="-10" y="40" width="420" height="296" fill="#17151a" />
-      <path d="M-10 104h420M-10 178h420M-10 252h420" stroke="#211e25" strokeWidth="5" />
-      <Windows x={14} y={58} cols={6} rows={3} w={28} h={36} gx={66} gy={74} lit={[1, 4, 8, 15]} on="#b89a6a" off="#0f0e12" />
-      {/* butik vitrinleri */}
-      <rect x="20" y="270" width="150" height="66" fill="url(#bdShop)" />
-      <rect x="230" y="270" width="150" height="66" fill="url(#bdShop)" />
-      <rect x="20" y="262" width="150" height="8" fill="#0b0a0d" />
-      <rect x="230" y="262" width="150" height="8" fill="#0b0a0d" />
-      {/* vitrindeki mankenler ve çanta rafı */}
-      <path d="M60 336v-34l10-8h10l10 8v34M116 336v-30l8-6h12l8 6v30M290 336v-40l8-6h14l8 6v40" fill="#0d0c10" opacity=".55" />
-      <circle cx="75" cy="286" r="5" fill="#0d0c10" opacity=".55" />
-      <circle cx="130" cy="294" r="5" fill="#0d0c10" opacity=".55" />
-      <circle cx="305" cy="282" r="5" fill="#0d0c10" opacity=".55" />
-      <path d="M338 306h34M338 322h34" stroke="#0d0c10" strokeOpacity=".5" strokeWidth="2" />
-      <rect x="342" y="296" width="10" height="10" rx="2" fill="#0d0c10" opacity=".5" />
-      <rect x="356" y="312" width="12" height="10" rx="2" fill="#0d0c10" opacity=".5" />
-      <ellipse cx="95" cy="300" rx="110" ry="60" fill="url(#bdWarm)" />
-      <ellipse cx="305" cy="300" rx="110" ry="60" fill="url(#bdWarm)" />
-      {/* ağaçlar */}
-      {[200].map((x) => (
-        <g key={x} fill="#0b0b0d">
-          <rect x={x - 3} y="230" width="6" height="106" />
-          <circle cx={x} cy="220" r="34" />
-          <circle cx={x - 24} cy="238" r="22" />
-          <circle cx={x + 24} cy="236" r="22" />
+      {/* taş apartman */}
+      <rect x="-10" y="30" width="420" height="306" fill="url(#bdFacade)" />
+      <rect x="-10" y="26" width="420" height="6" fill="#2a241c" />
+      <path d="M-10 118h420M-10 196h420" stroke="#2a241c" strokeWidth="3" />
+      {/* pilastrlar ve aşağıdan ışık */}
+      {[0, 100, 200, 300, 400].map((x) => (
+        <g key={x}>
+          <rect x={x - 6} y="30" width="12" height="236" fill="#19161a" />
+          <path d={`M${x - 26} 266h52l-14-236h-24z`} fill="url(#bdUp)" />
         </g>
       ))}
-      {/* yılbaşı ışıkları */}
-      <path d="M-10 26Q200 70 410 26" stroke="#2a2620" strokeWidth="1.5" fill="none" />
+      {/* kemerli pencereler ve ferforje balkonlar */}
+      {[20, 120, 220, 320].map((x, i) => arch(x + 14, 46, 32, 60, i === 1 || i === 3, `a${x}`))}
+      {[20, 120, 220, 320].map((x, i) => arch(x + 14, 128, 32, 58, i === 0 || i === 2, `b${x}`))}
+      {[20, 120, 220, 320].map((x) => (
+        <g key={`r${x}`} stroke="#07070a" strokeWidth="1.6">
+          <path d={`M${x + 6} 186h48M${x + 6} 176h48`} strokeWidth="2.4" />
+          {[0, 8, 16, 24, 32, 40, 48].map((d) => <path key={d} d={`M${x + 6 + d} 176v10`} />)}
+        </g>
+      ))}
+      {/* butikler: siyah tente, altın kenar, sıcak vitrin, spotlu ürün */}
+      {[[14, 168], [218, 168]].map(([x, w]) => (
+        <g key={x}>
+          <rect x={x} y="226" width={w} height="110" fill="#0a090b" />
+          <rect x={x + 8} y="250" width={w - 16} height="86" fill="url(#bdShop)" />
+          <path d={`M${x - 4} 226h${w + 8}l-10 18h-${w - 12}z`} fill="#070608" />
+          <path d={`M${x - 4} 226h${w + 8}`} stroke="#c9a46a" strokeWidth="2" />
+          <path d={`M${x + 6} 244h${w - 12}`} stroke="#c9a46a" strokeOpacity=".6" strokeWidth="1.2" />
+          <rect x={x + 8} y="250" width={w - 16} height="86" fill="none" stroke="#c9a46a" strokeOpacity=".55" strokeWidth="1.5" />
+        </g>
+      ))}
+      {/* sol vitrin: spotlu çanta */}
+      <path d="M62 252h12l22 62H40z" fill="url(#bdSpot)" />
+      <rect x="44" y="314" width="48" height="22" fill="#1a1510" />
+      <path d="M56 314v-16h24v16M62 298c0-8 12-8 12 0" fill="#0b0908" stroke="#c9a46a" strokeOpacity=".6" strokeWidth="1.2" />
+      {/* sol vitrin: manken */}
+      <circle cx="140" cy="276" r="6" fill="#0b0908" />
+      <path d="M130 336v-40l4-12h12l4 12v40z" fill="#0b0908" />
+      {/* sağ vitrin: iki manken, saat vitrini */}
+      <path d="M260 252h12l22 62h-56z" fill="url(#bdSpot)" />
+      <circle cx="266" cy="280" r="6" fill="#0b0908" />
+      <path d="M256 336v-38l4-12h12l4 12v38z" fill="#0b0908" />
+      <path d="M318 252h12l22 62h-56z" fill="url(#bdSpot)" />
+      <rect x="306" y="310" width="36" height="26" fill="#1a1510" />
+      {[314, 324, 334].map((x) => <circle key={x} cx={x} cy="304" r="3.5" fill="none" stroke="#e3c07e" strokeOpacity=".75" strokeWidth="1.4" />)}
+      {/* ışıklarla sarılmış ağaçlar */}
+      {[196, 400].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy="234" rx="58" ry="52" fill="url(#bdTree)" />
+          <rect x={x - 3} y="236" width="6" height="100" fill="#09080a" />
+          <circle cx={x} cy="226" r="32" fill="#0a090b" />
+          <circle cx={x - 22} cy="242" r="20" fill="#0a090b" />
+          <circle cx={x + 22} cy="240" r="20" fill="#0a090b" />
+          {treeLights(x)}
+        </g>
+      ))}
+      {/* caddenin üstünde yılbaşı ışıkları */}
+      <path d="M-10 14Q200 52 410 14" stroke="#2a2620" strokeWidth="1.2" fill="none" />
       {bulbs.map((x) => {
         const t = (x + 10) / 420;
-        const y = 26 + 4 * t * (1 - t) * 44;
-        return <circle key={x} cx={x} cy={y + 3} r="2.2" fill="#ffe2a0" opacity=".9" />;
+        const y = 14 + 4 * t * (1 - t) * 38;
+        return <circle key={x} cx={x} cy={y + 3} r="1.8" fill="#ffe2a0" opacity=".9" />;
       })}
-      {/* yol ve siyah araba */}
-      <rect y="336" width="400" height="36" fill="#0b0b0d" />
-      <path d="M40 364c0-10 6-16 18-18l20-12h72l22 12c10 2 16 8 16 18z" fill="#030304" />
-      <path d="M86 336h60" stroke="#c9a46a" strokeOpacity=".35" strokeWidth="2" />
-      {/* kaldırım */}
-      <rect y="372" width="400" height="68" fill="#101013" />
-      <rect y="370" width="400" height="3" fill="#24242a" />
+      {/* yol ve siyah lüks araba */}
+      <rect y="336" width="400" height="36" fill="#09090b" />
+      <path d="M30 366c0-11 7-17 20-19l24-13h84l26 13c12 2 18 8 18 19z" fill="#030304" />
+      <path d="M78 336h78" stroke="#e3c07e" strokeOpacity=".45" strokeWidth="1.5" />
+      <path d="M40 356h150" stroke="#e3c07e" strokeOpacity=".25" strokeWidth="1.2" />
+      <ellipse cx="200" cy="350" rx="190" ry="10" fill="#c9a46a" opacity=".06" />
+      {/* kaldırım: koyu taş, altın yansıma */}
+      <rect y="372" width="400" height="68" fill="#0e0d10" />
+      <rect y="370" width="400" height="3" fill="#3a3226" />
       <Shade />
     </svg>
   );
