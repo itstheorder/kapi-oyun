@@ -22,9 +22,20 @@ export default function TitleBG() {
             <path d="M0 21.5H44M22 0V11M0 11H44M44 11V22M0 11V22" stroke="#000" strokeOpacity=".45" strokeWidth="1.4" fill="none" />
           </pattern>
           <radialGradient id="tbAmberPool" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stopColor="#f2a23a" stopOpacity=".55" />
+            <stop offset="0" stopColor="#f2a23a" stopOpacity=".5" />
+            <stop offset=".35" stopColor="#f2a23a" stopOpacity=".3" />
+            <stop offset=".6" stopColor="#f2a23a" stopOpacity=".12" />
+            <stop offset=".82" stopColor="#f2a23a" stopOpacity=".03" />
             <stop offset="1" stopColor="#f2a23a" stopOpacity="0" />
           </radialGradient>
+          <filter id="tbSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
+          {/* kapının altından yere vuran ışık: kapıdan uzaklaştıkça açılır ve söner */}
+          <linearGradient id="tbSpill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffb54a" stopOpacity=".45" />
+            <stop offset=".3" stopColor="#f2a23a" stopOpacity=".18" />
+            <stop offset=".7" stopColor="#f2a23a" stopOpacity=".05" />
+            <stop offset="1" stopColor="#f2a23a" stopOpacity="0" />
+          </linearGradient>
           <radialGradient id="tbRedPool" cx=".5" cy=".5" r=".5">
             <stop offset="0" stopColor="#ff2a4d" stopOpacity=".6" />
             <stop offset="1" stopColor="#ff2a4d" stopOpacity="0" />
@@ -58,16 +69,7 @@ export default function TitleBG() {
         <path d="M60 332h20l-3 16h-14z" fill="#2a2228" />
         <circle cx="70" cy="350" r="6" fill="#ffd08a" />
 
-        {/* kırmızı neon tabela: kadeh */}
-        <g fill="none" stroke="#ff2a4d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M268 230h66l-33 40z" />
-          <path d="M301 270v40M284 312h34" />
-          <path d="M320 238l10-22" />
-        </g>
-        <g fill="none" stroke="#ff8aa0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M268 230h66l-33 40z" />
-          <path d="M301 270v40M284 312h34" />
-        </g>
+        {/* kırmızı neon kadeh ayrı katmanda (.tb-glass): arada söner */}
 
         {/* çöp konteyneri */}
         <path d="M188 520h74l-4 92h-66z" fill="#0d0c11" />
@@ -76,9 +78,9 @@ export default function TitleBG() {
         {/* zemin */}
         <rect y="608" width="400" height="252" fill="url(#tbGround)" />
         {/* ıslak zemin yansımaları */}
-        <ellipse cx="70" cy="642" rx="70" ry="24" fill="url(#tbAmberPool)" />
-        <ellipse cx="301" cy="690" rx="38" ry="90" fill="url(#tbRedPool)" />
-        <ellipse cx="70" cy="700" rx="20" ry="70" fill="url(#tbAmberPool)" opacity=".7" />
+        <path d="M26 606h88l46 120H-20z" fill="url(#tbSpill)" filter="url(#tbSoft)" />
+        <ellipse cx="70" cy="630" rx="80" ry="26" fill="url(#tbAmberPool)" />
+        <ellipse cx="70" cy="700" rx="30" ry="80" fill="url(#tbAmberPool)" opacity=".55" />
 
         {/* siyah araba, farlar kapalı */}
         <g>
@@ -109,13 +111,29 @@ export default function TitleBG() {
       {/* hareketli katmanlar */}
       <div className="tb-lamp" />
       <div className="tb-neon" />
+      {/* neon kadeh: sahnenin 250-350 x 200-330 bölgesi */}
+      <svg className="tb-glass" viewBox="250 200 100 130">
+        <g fill="none" stroke="#ff2a4d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M268 230h66l-33 40z" />
+          <path d="M301 270v40M284 312h34" />
+          <path d="M320 238l10-22" />
+        </g>
+        <g fill="none" stroke="#ff8aa0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M268 230h66l-33 40z" />
+          <path d="M301 270v40M284 312h34" />
+        </g>
+      </svg>
       <div className="tb-neon-pool" />
       <div className="tb-sweep" />
       <div className="tb-ember" />
       <div className="tb-smoke">
         <i /><i /><i />
       </div>
-      <div className="tb-rain" />
+      <div className="tb-drops">
+        <i /><i /><i /><i /><i />
+      </div>
+      <div className="tb-rain far" />
+      <div className="tb-rain near" />
       </div>
       <div className="tb-shade" />
     </div>
