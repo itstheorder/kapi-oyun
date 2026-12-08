@@ -48,4 +48,4 @@ Kodda her değişiklikten sonra `npm run app`, sonra Xcode ya da Android Studio'
 ## Mağazaya gönderme (hesaplar açılınca)
 - iOS: Xcode > Product > Archive > Distribute App > App Store Connect. Her yeni yüklemede Build numarası (`CURRENT_PROJECT_VERSION`) bir artar.
 - Android: Build > Generate Signed App Bundle (.aab). İmza anahtarını (keystore) ve şifresini kaybetme, güvenli yerde yedekle. Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artar.
-- Mağaza metinleri ve görselleri: `store/` klasörü.
+- Mağaza metinleri: `store/metinler.md`. Gizlilik sayfası: `public/gizlilik.html` (kapi-oyun.vercel.app/gizlilik.html).
