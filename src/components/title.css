@@ -158,16 +158,40 @@
 @keyframes tbRainFar { from { transform: translate(0, 0); } to { transform: translate(-51px, 240px); } }
 @keyframes tbRainNear { from { transform: translate(0, 0); } to { transform: translate(-72px, 340px); } }
 
-/* ıslak zemine düşen damlalar: küçük halkalar */
-.tb-drops { left: 0; top: 72%; width: 100%; height: 28%; }
-.tb-drops i { position: absolute; width: 22px; height: 6px; margin: -3px 0 0 -11px; border-radius: 50%;
-  border: 1px solid rgba(220, 225, 255, .35); opacity: 0; animation: tbDrop 2.6s ease-out infinite; }
-.tb-drops i:nth-child(1) { left: 16%; top: 12%; }
-.tb-drops i:nth-child(2) { left: 70%; top: 30%; animation-delay: -.9s; }
-.tb-drops i:nth-child(3) { left: 82%; top: 8%; animation-delay: -1.7s; }
-.tb-drops i:nth-child(4) { left: 28%; top: 46%; animation-delay: -.4s; animation-duration: 3.1s; }
-.tb-drops i:nth-child(5) { left: 55%; top: 70%; animation-delay: -2.2s; animation-duration: 2.2s; }
-@keyframes tbDrop { 0% { transform: scale(.2); opacity: 0; } 10% { opacity: .9; } 60%, 100% { transform: scale(1.6); opacity: 0; } }
+/* ıslak zemine düşen damlalar: sadece arabanın ve adamın görünmediği zeminde.
+   Uzaktaki (yukarıdaki) halkalar küçük, yakındakiler büyük: perspektif. */
+.tb-drops { inset: 0; }
+.tb-drops i { position: absolute; width: var(--w); height: calc(var(--w) * .28); transform: translate(-50%, -50%) scale(.2); border-radius: 50%;
+  border: 1px solid rgba(220, 225, 255, .38); opacity: 0; animation: tbDrop 2.6s ease-out infinite; }
+.tb-drops i:nth-child(1) { left: 9%; top: 93%; --w: 34px; }
+.tb-drops i:nth-child(2) { left: 19%; top: 84%; --w: 26px; animation-delay: -.9s; animation-duration: 3s; }
+.tb-drops i:nth-child(3) { left: 6%; top: 77%; --w: 20px; animation-delay: -1.7s; }
+.tb-drops i:nth-child(4) { left: 24%; top: 97%; --w: 38px; animation-delay: -.4s; animation-duration: 3.1s; }
+.tb-drops i:nth-child(5) { left: 55%; top: 72.5%; --w: 13px; animation-delay: -2.2s; animation-duration: 2.2s; }
+.tb-drops i:nth-child(6) { left: 79%; top: 73.5%; --w: 14px; animation-delay: -1.3s; animation-duration: 2.8s; }
+.tb-drops i:nth-child(7) { left: 44%; top: 79%; --w: 17px; animation-delay: -.6s; animation-duration: 2.4s; }
+.tb-drops i:nth-child(8) { left: 16%; top: 72%; --w: 15px; animation-delay: -2.6s; animation-duration: 3.3s; }
+@keyframes tbDrop {
+  0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+  10% { opacity: .9; }
+  60%, 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
+/* arabaya çarpan damla: yüzeyde kısa bir parlama, iki küçük damlacık yana ve yukarı sıçrar */
+.tb-splash { inset: 0; }
+.tb-splash i { position: absolute; width: 7px; height: 2px; margin: -1px 0 0 -3.5px; border-radius: 50%;
+  background: rgba(240, 240, 255, .85); opacity: 0; animation: tbHit 1.9s ease-out infinite; }
+.tb-splash i::before, .tb-splash i::after { content: ""; position: absolute; left: 2.5px; top: 0; width: 2px; height: 2px; border-radius: 50%;
+  background: rgba(240, 240, 255, .9); animation: inherit; animation-name: tbFlyL; }
+.tb-splash i::after { animation-name: tbFlyR; }
+.tb-splash i:nth-child(1) { left: 70%; top: 79.8%; }
+.tb-splash i:nth-child(2) { left: 84%; top: 79.9%; animation-delay: -.7s; animation-duration: 2.3s; }
+.tb-splash i:nth-child(3) { left: 44%; top: 85.6%; animation-delay: -1.2s; animation-duration: 1.7s; }
+.tb-splash i:nth-child(4) { left: 77%; top: 79.8%; animation-delay: -1.6s; animation-duration: 2.6s; }
+.tb-splash i:nth-child(5) { left: 52%; top: 85.7%; animation-delay: -.3s; animation-duration: 2.1s; }
+@keyframes tbHit { 0% { opacity: 0; transform: scaleX(.4); } 6% { opacity: 1; } 22%, 100% { opacity: 0; transform: scaleX(1.4); } }
+@keyframes tbFlyL { 0%, 4% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 18% { transform: translate(-5px, -6px); } 30%, 100% { transform: translate(-8px, -2px); opacity: 0; } }
+@keyframes tbFlyR { 0%, 4% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 18% { transform: translate(5px, -7px); } 30%, 100% { transform: translate(8px, -3px); opacity: 0; } }
 
 /* üstte tabela, ortada kart okunsun diye karartma */
 .tb-shade { position: absolute; inset: 0;
@@ -175,4 +199,4 @@
     linear-gradient(180deg, rgba(6, 5, 9, .5) 0%, rgba(6, 5, 9, .05) 26%, rgba(6, 5, 9, .08) 62%, rgba(6, 5, 9, .35) 100%),
     radial-gradient(ellipse 85% 75% at 50% 50%, transparent 50%, rgba(4, 3, 6, .55) 100%); }
 
-@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep, .tb-drops { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep, .tb-drops, .tb-splash { display: none; } }
