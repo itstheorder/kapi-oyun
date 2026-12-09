@@ -53,7 +53,17 @@ const npc = {
   duru: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.duru, "Duru Aksoy", 23, { regular: "duru", spend: 7200, vibe: 2, items: [t("nights.cast.2"), t("nights.npc.7"), t("nights.npc.8")], ...extra }),
   ozan: (r: Rng, extra: Partial<Person> = {}) =>
     cast(r, CAST.ozan, "Ozan Dehmen", 27, { regular: "ozan", tip: 2000, spend: 10_000, vibe: 2, items: [t("nights.cast.1"), t("nights.npc.9"), t("nights.npc.10"), t("nights.npc.11")], ...extra }),
-  arda: (r: Rng, extra: Partial<Person> = {}) => cast(r, CAST.arda, "Alperen Coşkun", 26, { regular: "arda", tip: 2400, spend: 12_000, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2"), t("nights.npc.12")], ...extra }),
+  // Alperen her gelişinde saçını değiştirmiş olur; kimlik fotoğrafı da yeni saçla (yoksa sahte kimlik gibi görünür)
+  arda: (r: Rng, extra: Partial<Person> = {}, hair: Partial<Look> = {}) => cast(r, { ...CAST.arda, ...hair }, "Alperen Coşkun", 26, { regular: "arda", tip: 2400, spend: 12_000, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2"), t("nights.npc.12")], ...extra }),
+};
+
+// Alperen'in her gecedeki saçı (ilk gelişi Loca 3: sarı ibik)
+const ARDA_HAIR: Record<string, Partial<Look>> = {
+  l4: { hair: "kazinmis", hairColor: "#ecebe4" },
+  l6: { hair: "yanayatik", hairColor: "#2b2320" },
+  b2: { hair: "kivircik", hairColor: "#7a5634" },
+  b3: { hair: "uzun", hairColor: "#3a2c24" },
+  k4: { hair: "ibik", hairColor: "#e8649c" },
 };
 
 // ---------------- rastgele kalabalık ----------------
@@ -379,7 +389,7 @@ export function buildLoca(n: number, name: string, flags: Flags = {}): NightConf
     const melis = cast(r, CAST.melis, "Melis Ünal", 26, { spend: 0, vibe: 2 });
     const cem = cast(r, { ...BL[0].look, glasses: true, facial: "sakal" }, "Cem Taşkın", 34, { blacklisted: true, spend: 6000, vibe: 0, card: makeCard(r, "Cem Taşkın", 34, { ...BL[0].look }) });
     const parties = mix(r, [
-      [2, party([npc.arda(r), P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], [t("nights.buildLoca.24"), t("nights.buildLoca.25")], { coach: t("nights.buildLoca.26") })],
+      [2, party([npc.arda(r), P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], [t("nights.buildLoca.24"), t("nights.alperenHair.l3"), t("nights.buildLoca.25")], { coach: t("nights.buildLoca.26") })],
       [4, party([cem, P(r, { gender: "k", age: 30, look: { outfit: "elbise" } })], [t("nights.buildLoca.27"), t("nights.buildLoca.28")], { bribe: { key: cem.key, amount: 12_000 } })],
       [10, party([npc.ozan(r), P(r, { gender: "k", age: 25, look: { outfit: "elbise" } }), P(r, { gender: "k", age: 26, look: { outfit: "elbise" } })], (flags.m_ozan_loca1 === "al" ? [t("nights.buildLoca.ozanIn.1"), t("nights.buildLoca.ozanIn.2")] : [t("nights.buildLoca.29"), t("nights.buildLoca.30")]))],
       [7, party([melis], [t("nights.buildLoca.31", { name }), t("nights.buildLoca.32"), t("nights.buildLoca.33"), t("nights.buildLoca.34")], { story: "melis", mustRead: true })],
@@ -388,12 +398,12 @@ export function buildLoca(n: number, name: string, flags: Flags = {}): NightConf
   }
 
   if (n === 4) {
-    const arda = npc.arda(r, { drunk: true, look: { ...CAST.arda, drunk: true } });
+    const arda = npc.arda(r, { drunk: true, look: { ...CAST.arda, ...ARDA_HAIR.l4, drunk: true } }, ARDA_HAIR.l4);
     const kap = P(r, { gender: "k", age: 22, look: { outfit: "kapusonlu" } });
     const parties = mix(r, [
       [0, party([P(r, { gender: "e", look: { outfit: "ceket" } }), P(r, { gender: "k", look: { outfit: "elbise" } })], [t("nights.GREET1.1")], { coach: t("nights.buildLoca.36") })],
       [3, party([npc.tamer(r, { look: { ...CAST.tamer, outfit: "tisort", outfitColor: "#e04f3c" }, tip: 2000 })], [t("nights.buildLoca.37"), t("nights.buildLoca.38")], { story: "tamer_loca", mustRead: true })],
-      [6, party([arda], [t("nights.buildLoca.39"), t("nights.buildLoca.40")], { coach: t("nights.buildLoca.41") })],
+      [6, party([arda], [t("nights.buildLoca.39"), t("nights.alperenHair.l4"), t("nights.buildLoca.40")], { coach: t("nights.buildLoca.41") })],
       [9, party([npc.duru(r), kap, P(r, { gender: "k", age: 23, look: { outfit: "elbise" } })], [t("nights.buildLoca.42"), t("nights.buildLoca.43")], { bond: { key: kap.key, line: t("nights.buildLoca.44") } })],
     ], 15, { ...o, risk: 0.24 });
     return locaNight(4, t("nights.buildLoca.45"), 32, parties, r);
@@ -418,7 +428,7 @@ export function buildLoca(n: number, name: string, flags: Flags = {}): NightConf
   // Loca 6: Selim izliyor
   const parties = mix(r, [
     [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "gomlek" } })], [t("nights.GREET1.1")], { coach: t("nights.buildLoca.61") })],
-    [2, party([npc.arda(r), P(r, { gender: "k", look: { outfit: "elbise" } })], [t("nights.buildLoca.62"), t("nights.buildLoca.63")])],
+    [2, party([npc.arda(r, {}, ARDA_HAIR.l6), P(r, { gender: "k", look: { outfit: "elbise" } })], [t("nights.buildLoca.62"), t("nights.buildLoca.63"), t("nights.alperenHair.l6")])],
     [5, party([npc.duru(r)], [t("nights.buildLoca.64")])],
     [11, party([npc.ozan(r), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], [t("nights.buildLoca.65"), t("nights.buildLoca.66")])],
     [8, party([npc.nur(r, ), P(r, { gender: "e", age: 74, look: { old: true, outfit: "ceket", hairColor: "#e6e3dc" } })], [t("nights.buildLoca.67"), t("nights.buildLoca.68")])],
@@ -495,7 +505,7 @@ export function buildBortie(n: number, name: string, flags: Flags = {}): NightCo
     const parties = mix(r, [
       [0, party([P(r, { gender: "k", look: { outfit: "elbise" } }), P(r, { gender: "e", look: { outfit: "gomlek" } })], [t("nights.buildBortie.12")], { coach: t("nights.buildBortie.13") })],
       [4, party([orhan()], [t("nights.buildBortie.14"), t("nights.buildBortie.15")], { story: "orhan_kerem", mustRead: true, vip: true })],
-      [8, party([npc.arda(r), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], [t("nights.buildBortie.16")])],
+      [8, party([npc.arda(r, {}, ARDA_HAIR.b2), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], [t("nights.alperenHair.b2"), t("nights.buildBortie.16")])],
       [12, party([npc.nur(r)], [t("nights.buildBortie.17")])],
     ], 24, o);
     return bortieNight(2, t("nights.buildBortie.18"), 50, parties, r, { ticket: true });
@@ -678,7 +688,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
     const parties = mix(r, [
       [3, party([cast(r, CAST.kerem, "Kerem Tan", 48, { spend: 2400, vibe: 1, items: [t("nights.cast.1"), t("nights.cast.2")] })], [t("nights.buildKlinik.29"), t("nights.buildKlinik.30")])],
       [7, party([prof(), friend], [t("nights.buildKlinik.31"), t("nights.buildKlinik.32"), t("nights.buildKlinik.33")], { story: "agabey_k4", mustRead: true })],
-      [11, party([npc.arda(r), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], [t("nights.buildKlinik.34")])],
+      [11, party([npc.arda(r, {}, ARDA_HAIR.k4), P(r, { gender: "k", age: 24, look: { outfit: "elbise" } })], [t("nights.buildKlinik.34"), t("nights.alperenHair.k4")])],
     ], 15, o);
     return klinikNight(4, t("nights.buildKlinik.35"), 30, parties, r);
   }
@@ -789,6 +799,7 @@ export function buildNight(venue: VenueKey, n: number, name: string, extra = 0, 
   if (!extra) addSpecial(cfg);
   if (!extra) addDocClues(cfg);
   if (!extra) addKlinikGuests(cfg);
+  if (!extra) addTalkers(cfg);
   addComeback(cfg, night);
   return cfg;
 }
@@ -979,6 +990,26 @@ const KLINIK_SUR = (() => {
   return { ajda: r.pick(SURNAMES), ali: r.pick(SURNAMES.filter((x) => x !== "Ünal")) };
 })();
 
+// üye kartı dahil tüm kurallara uyan, adı hikayede geçmeyen, yerine başkası konmamış sıradan bir grup
+const STORY_NAMES = ["Kerem Tan", "Haluk Bayrak", "Orhan Sezer", "Selim Gür", "Öner Tüter", "Nazlı Aral", "Mesut Aral", "Leyla Önal", "Can Erdoğan", "Murat Kaya", "Ayhan Vural"];
+// lead: yerine geçecek kişinin cinsiyeti; grupta o cinsiyetten biri olmalı ki gecenin kadın erkek dengesi değişmesin
+function cleanSlot(cfg: NightConfig, from: number, to: number, lead: Gender, solo = false) {
+  const n = cfg.parties.length;
+  const ok = (q: Party) =>
+    cleanCrowd(q, cfg) && q.members.some((m) => m.look.gender === lead) && !q.members.some((m) => m.title || STORY_NAMES.includes(m.name) || issuesOf(m, cfg).length > 0);
+  const lo = Math.floor(n * from), hi = Math.min(n, Math.ceil(n * to));
+  if (solo) for (let k = lo; k < hi; k++) if (cfg.parties[k].members.length === 1 && ok(cfg.parties[k])) return k;
+  for (let k = lo; k < hi; k++) if (ok(cfg.parties[k])) return k;
+  return -1;
+}
+
+// yerine geçilen grubun geri kalanının cinsiyetleri (bir kişi, lead cinsiyetinden, çıkarılır)
+function restGenders(old: Person[], lead: Gender): Gender[] {
+  const gs = old.map((m) => m.look.gender);
+  gs.splice(gs.indexOf(lead), 1);
+  return gs;
+}
+
 function addKlinikGuests(cfg: NightConfig) {
   if (cfg.venue !== "klinik") return;
   const plan: Record<number, ["hakan" | "ajda" | "ali", number, number, string[]]> = {
@@ -994,15 +1025,8 @@ function addKlinikGuests(cfg: NightConfig) {
   if (!p) return;
   const [who, from, to, lines] = p;
   // üye kartı dahil tüm kurallara uyan, adı hikayede geçmeyen sıradan bir grup
-  const STORY_NAMES = ["Kerem Tan", "Haluk Bayrak", "Orhan Sezer", "Selim Gür", "Öner Tüter", "Nazlı Aral", "Mesut Aral", "Leyla Önal", "Can Erdoğan"];
-  const n = cfg.parties.length;
-  let i = -1;
-  for (let k = Math.floor(n * from); k < Math.min(n, Math.ceil(n * to)); k++) {
-    const q = cfg.parties[k];
-    if (!cleanCrowd(q, cfg) || q.members.some((m) => STORY_NAMES.includes(m.name) || issuesOf(m, cfg).length > 0)) continue;
-    i = k;
-    break;
-  }
+  const leadG: Gender = who === "ajda" ? "k" : "e";
+  const i = cleanSlot(cfg, from, to, leadG);
   if (i < 0) return;
   const r = makeRng(cfg.n * 811 + who.length);
   const old = cfg.parties[i].members;
@@ -1013,9 +1037,8 @@ function addKlinikGuests(cfg: NightConfig) {
   const lead = cast(r, CAST[who], name, age, { spend: share, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2")] });
   lead.member = { name, photo: lead.card?.photo ?? lead.look, no: `K-${2000 + cfg.n * 37 + who.length}`, untilM: 12, untilY: 2028 };
   lead.title = TITLE[who];
-  // eşlik edenler: Hakan'ın ve Ali Bey'in yanında bir kadın, Ajda Hanım'ın yanında genç bir adam (erkek kuralına uyar)
-  const extra = old.slice(1).map((_, k) => {
-    const g: Gender = who === "ajda" && k === 0 ? "e" : "k";
+  // eşlik edenler: yerine geçtikleri grubun cinsiyetleriyle (gecenin kadın erkek dengesi aynı kalır)
+  const extra = restGenders(old, leadG).map((g, k) => {
     const a = who === "ajda" ? 31 + k : 27 + k;
     const nm = randomName(r, g);
     const m = cast(r, randomLook(r, g, a, { outfit: g === "k" ? "elbise" : "ceket", cap: false }), nm, a, { spend: Math.round((spend - share) / (old.length - 1)), vibe: 1, items: [t("nights.cast.1")] });
@@ -1024,6 +1047,51 @@ function addKlinikGuests(cfg: NightConfig) {
   });
   const party0 = party([lead, ...extra], lines);
   party0.lineBy = lines.map(() => lead.key);
+  cfg.parties[i] = party0;
+}
+
+// ================= SOHBETÇİ MİSAFİRLER =================
+// Olaysız, kurallara uyan, sadece konuşan iki kişi. Kalabalıktan temiz bir grubun yerine aynı kişi sayısı ve harcamayla gelirler.
+// Klinik 2: Murat Kaya muhabbet açmaya çalışır, sonunda Salı halı sahaya çağırır.
+// Bortie 2: eski kapıcı Ayhan Vural uzun uzun kapıcılık anlatır (her satır tıklanır).
+function addTalkers(cfg: NightConfig) {
+  const plan: Record<string, { who: "murat" | "ayhan"; name: string; age: number; from: number; to: number; lines: string[]; coach?: string; coachElse?: { who: string; text: string } }> = {
+    "klinik-2": {
+      who: "murat", name: "Murat Kaya", age: 39, from: 0.4, to: 0.95,
+      lines: [t("nights.talk.murat.1"), t("nights.talk.murat.2"), t("nights.talk.murat.3"), t("nights.talk.murat.4"), t("nights.talk.murat.5"), t("nights.talk.murat.6")],
+    },
+    "bortie-2": {
+      who: "ayhan", name: "Ayhan Vural", age: 61, from: 0.25, to: 0.75,
+      lines: [
+        t("nights.talk.ayhan.1"), t("nights.talk.ayhan.2"), t("nights.talk.ayhan.3"), t("nights.talk.ayhan.4"), t("nights.talk.ayhan.5"),
+        t("nights.talk.ayhan.6"), t("nights.talk.ayhan.7"), t("nights.talk.ayhan.8"), t("nights.talk.ayhan.9"), t("nights.talk.ayhan.10"),
+        t("nights.talk.ayhan.11"), t("nights.talk.ayhan.12"), t("nights.talk.ayhan.13"), t("nights.talk.ayhan.14"),
+      ],
+      coach: t("nights.talk.ayhan.coach"),
+      coachElse: { who: "kerem", text: t("nights.talk.ayhan.coachElse") },
+    },
+  };
+  const p = plan[`${cfg.venue}-${cfg.n}`];
+  if (!p) return;
+  const i = cleanSlot(cfg, p.from, p.to, "e", true);
+  if (i < 0) return;
+  const r = makeRng(cfg.n * 977 + p.name.length * 13);
+  const old = cfg.parties[i].members;
+  const spend = old.reduce((a, m) => a + m.spend, 0);
+  const share = old.length > 1 ? Math.round(spend / 2) : spend;
+  const lead = cast(r, CAST[p.who], p.name, p.age, { spend: share, vibe: 2, items: [t("nights.cast.1"), t("nights.cast.2")] });
+  // yanındakiler, yerine geçtikleri grubun cinsiyetleriyle (gecenin kadın erkek dengesi aynı kalır)
+  const extra = restGenders(old, "e").map((g, k) => {
+    const a = p.who === "ayhan" ? 55 + k : 33 + k;
+    return cast(r, randomLook(r, g, a, { outfit: g === "k" ? "elbise" : "ceket", cap: false }), randomName(r, g), a, { spend: Math.round((spend - share) / (old.length - 1)), vibe: 1, items: [t("nights.cast.1")] });
+  });
+  const all = [lead, ...extra];
+  for (const m of all) {
+    if (cfg.features.member) m.member = { name: m.name, photo: m.card?.photo ?? m.look, no: `K-${4200 + cfg.n * 53 + all.indexOf(m)}`, untilM: 12, untilY: 2028 };
+    if (cfg.features.ticket) m.ticket = { name: m.card?.name ?? m.name, no: `B${r.int(10000, 99999)}` };
+  }
+  const party0 = party(all, p.lines, { mustRead: true, coach: p.coach, coachElse: p.coachElse });
+  party0.lineBy = p.lines.map(() => lead.key);
   cfg.parties[i] = party0;
 }
 
@@ -1135,9 +1203,9 @@ function addArcs(cfg: NightConfig, flags: Flags) {
     // Alperen sakat: koltuk değneğiyle
     const i = slot(cfg, 0.15, 0.4);
     if (i >= 0) {
-      const a = npc.arda(r);
+      const a = npc.arda(r, {}, ARDA_HAIR.b3);
       const before = flags.m_arda_loca4;
-      const lines = [t("arcs.alperen.b3.1"), ...(before === "al" ? [t("arcs.alperen.b3.al")] : before === "ret" ? [t("arcs.alperen.b3.ret")] : [])];
+      const lines = [t("arcs.alperen.b3.1"), ...(before === "al" ? [t("arcs.alperen.b3.al")] : before === "ret" ? [t("arcs.alperen.b3.ret")] : []), t("nights.alperenHair.b3")];
       cfg.parties[i] = speak(party([a], lines, { beats: [["arda", "b3"]] }), lines.map(() => a));
     }
   } else if (key === "bortie-5") {

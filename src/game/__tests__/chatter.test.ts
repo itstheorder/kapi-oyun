@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { buildNight } from "../nights";
-import { makeChatter } from "../chatter";
+import { makeChatter, reactionLine } from "../chatter";
 import type { VenueKey } from "../types";
 
 const VENUES: VenueKey[] = ["arkasoda", "loca", "bortie", "klinik"];
@@ -46,5 +46,17 @@ describe("kalabalığın cümleleri", () => {
             expect(p.members.length).toBe(1);
             expect(p.comeback.members[0].name).toBe(p.members[0].name);
           }
+  });
+
+  test("tek kişi girince ya da çevrilince tepki tekil konuşur", () => {
+    const plural = /gidelim|geçelim|gideriz|anladık|mahalleliyiz|gidiyoruz/;
+    for (const v of ["arkasoda", "loca", "bortie", "klinik"] as const)
+      for (const admit of [true, false])
+        for (let k = 0; k < 40; k++) {
+          const line = reactionLine(v, admit, () => k / 40, false);
+          expect(line).not.toMatch(plural);
+          expect(line).not.toContain("~");
+          expect(reactionLine(v, admit, () => k / 40, true)).not.toContain("~");
+        }
   });
 });
