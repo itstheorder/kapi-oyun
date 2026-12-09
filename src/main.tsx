@@ -1,8 +1,16 @@
 import { bootNative } from "./native";
+import { mount } from "./start";
 
-// Uygulamada önce kayıt geri yüklenir (src/native.ts), sonra oyun açılır. Webde bootNative hemen döner.
-// Oyun parçası yüklenemezse index.html'deki açılış güvencesi hata ekranını gösterir (siyah ekran kalmasın).
-const fail = (e: unknown) => (window as unknown as { __kapiFail?: (e: unknown) => void }).__kapiFail?.(e);
+// Oyun tek parça yüklenir (Safari'de ayrı parçanın dinamik yüklenmesi sessizce takılabiliyor).
+// Kayıt localStorage'dan ilk çizimde okunur; uygulamada ondan önce Preferences'tan geri yüklenir (src/native.ts).
+// Bir şey ters giderse index.html'deki açılış güvencesi hata ekranını gösterir.
+type W = { __kapiFail?: (e: unknown) => void; __kapiStep?: (s: string) => void };
+const w = window as unknown as W;
+w.__kapiStep?.("main");
 bootNative()
-  .finally(() => import("./start"))
-  .catch(fail);
+  .finally(() => {
+    w.__kapiStep?.("boot");
+    mount();
+    w.__kapiStep?.("render");
+  })
+  .catch((e) => w.__kapiFail?.(e));

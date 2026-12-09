@@ -5,6 +5,7 @@ import "./styles.css";
 import App from "./App";
 import Gallery from "./components/Gallery";
 import { renderCrowdWav } from "./crowd";
+import { sound } from "./audio";
 // sadece ses testi için
 (window as unknown as { __crowdWav: typeof renderCrowdWav }).__crowdWav = renderCrowdWav;
 
@@ -22,4 +23,8 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-createRoot(document.getElementById("root")!).render(<Guard>{location.hash === "#galeri" ? <Gallery /> : <App />}</Guard>);
+export function mount() {
+  // uygulamada ses ayarları geri yüklenmiş olabilir (src/native.ts)
+  sound.reloadSettings();
+  createRoot(document.getElementById("root")!).render(<Guard>{location.hash === "#galeri" ? <Gallery /> : <App />}</Guard>);
+}

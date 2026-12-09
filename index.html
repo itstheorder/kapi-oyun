@@ -15,37 +15,65 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- Açılış güvencesi: oyun açılamazsa siyah ekran yerine hata ve yeniden dene düğmesi. Düz ES5, eski tarayıcıda da çalışır. Kayda dokunmaz. -->
+    <!-- Açılış güvencesi: oyun açılamazsa siyah ekran yerine hata ve yeniden dene düğmesi. Düz ES5, eski tarayıcıda da çalışır. Kayda dokunmaz, sadece okur. -->
     <script>
       (function () {
-        var errs = [];
+        var t0 = Date.now(), errs = [], steps = [];
+        function ms() { return Math.round((Date.now() - t0) / 100) / 10 + "s"; }
         function note(m) { if (m && errs.length < 5) errs.push(String(m).slice(0, 200)); }
+        window.__kapiStep = function (s) { steps.push(s + "@" + ms()); };
         window.addEventListener("error", function (e) {
           var el = e.target;
-          if (el && el !== window && (el.src || el.href)) note("Yüklenemedi: " + (el.src || el.href).split("/").pop());
+          if (el && el !== window && (el.src || el.href)) { note("Yüklenemedi: " + (el.src || el.href).split("/").pop()); if (el.tagName === "SCRIPT") setTimeout(show, 0); }
           else note((e.message || "Hata") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
         }, true);
         window.addEventListener("unhandledrejection", function (e) { var r = e.reason; note((r && r.message) || r); });
+        function info() {
+          var out = [];
+          if (errs.length) out.push(errs.join("\n"));
+          out.push("adım: " + (steps.join(" ") || "yok") + " | süre " + ms() + " | online " + navigator.onLine + (window.__kapiNoModule ? " | nomodule" : ""));
+          try {
+            var rs = performance.getEntriesByType("resource"), r = [];
+            for (var i = 0; i < rs.length; i++) {
+              var x = rs[i], n = x.name.split("?")[0].split("/").pop();
+              if (/\.(js|css)$/.test(n)) r.push(n + " " + Math.round(x.duration) + "ms " + Math.round((x.transferSize || 0) / 1024) + "KB" + (x.responseStatus ? " " + x.responseStatus : ""));
+            }
+            out.push("dosyalar: " + (r.join(", ") || "yok"));
+          } catch (e) { /* yok */ }
+          try {
+            var k = ["kapi-save", "kapi-settings", "kapi-lang"], s = [];
+            for (var j = 0; j < k.length; j++) { var v = localStorage.getItem(k[j]); s.push(k[j].slice(5) + ":" + (v === null ? "-" : v.length)); }
+            out.push("kayıt: " + s.join(" "));
+          } catch (e) { out.push("kayıt: erişilemiyor"); }
+          out.push(navigator.userAgent);
+          return out.join("\n");
+        }
         function show(err) {
           if (err) note((err && err.message) || err);
-          if (document.getElementById("boot-fail")) return;
-          var d = document.createElement("div");
+          var d = document.getElementById("boot-fail");
+          if (d) { document.getElementById("boot-info").textContent = info(); return; }
+          d = document.createElement("div");
           d.id = "boot-fail";
-          d.setAttribute("style", "position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#0b0a0e;color:#f4eee6;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:32px 22px;text-align:center;overflow:auto");
-          var h = "<p style='font-size:20px;margin:24px 0 6px'><b>Oyun açılamadı</b></p><p style='opacity:.7;margin:0 0 20px'>The game could not start</p>" +
+          d.setAttribute("style", "position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#0b0a0e;color:#f4eee6;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:32px 22px;text-align:center;overflow:auto");
+          d.innerHTML = "<p style='font-size:20px;margin:24px 0 6px'><b>Oyun açılamadı</b></p><p style='opacity:.7;margin:0 0 20px'>The game could not start</p>" +
             "<button id='boot-retry' style='font:inherit;font-size:17px;padding:12px 26px;border:0;border-radius:12px;background:#e8b04a;color:#14121a'>Yeniden dene / Reload</button>" +
             "<p style='opacity:.6;font-size:12px;margin-top:28px;word-break:break-word'>Bu ekranın görüntüsünü bize gönderirsen sorunu bulabiliriz.<br>Please send us a screenshot of this screen.</p>" +
             "<pre id='boot-info' style='opacity:.6;font-size:11px;white-space:pre-wrap;word-break:break-word;text-align:left'></pre>";
-          d.innerHTML = h;
           document.body.appendChild(d);
-          document.getElementById("boot-info").textContent = errs.join("\n") + "\n\n" + navigator.userAgent;
+          document.getElementById("boot-info").textContent = info();
           document.getElementById("boot-retry").onclick = function () { location.reload(); };
         }
         window.__kapiFail = show;
-        // 12 saniyede ekranda hiçbir şey yoksa
-        setTimeout(function () { var r = document.getElementById("root"); if (r && !r.firstChild) show(); }, 12000);
+        // 15 saniyede ekranda hiçbir şey yoksa göster; oyun sonradan açılırsa ekranı kaldır
+        setTimeout(function () { var r = document.getElementById("root"); if (r && !r.firstChild) show(); }, 15000);
+        var iv = setInterval(function () {
+          var r = document.getElementById("root"), d = document.getElementById("boot-fail");
+          if (r && r.firstChild) { clearInterval(iv); if (d && !errs.length) d.parentNode.removeChild(d); }
+          else if (d) document.getElementById("boot-info").textContent = info();
+        }, 1000);
       })();
     </script>
+    <script nomodule>window.__kapiNoModule = true;</script>
     <script type="module" src="/src/main.tsx"></script>
     <noscript><p style="color:#f4eee6;text-align:center;padding:40px">Kapı için JavaScript açık olmalı. / Please enable JavaScript.</p></noscript>
   </body>

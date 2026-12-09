@@ -32,6 +32,10 @@ const AMB = 0.32;
 class Engine {
   ctx: AudioContext | null = null;
   settings: Settings = loadSettings();
+  // uygulamada ayarlar açılışta Preferences'tan geri yüklenebilir; sonra yeniden okunur
+  reloadSettings() {
+    this.settings = loadSettings();
+  }
   venue: SoundVenue = null;
   private master!: GainNode;
   private music!: GainNode;
