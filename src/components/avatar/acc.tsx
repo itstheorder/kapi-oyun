@@ -57,7 +57,10 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; cap
   // ---------------- şapka
   let cap: El = null;
   if (l.cap) {
-    const kind = pk(4, 4); // kasket, bere, fötr, balıkçı
+    // kasket, bere, fötr, balıkçı. Fötr yalnız şık giyimle; yaşlı biri bere/balıkçı yerine kasket ya da fötr takar.
+    const raw = pk(4, 4);
+    const casual = l.outfit === "tisort" || l.outfit === "kapusonlu" || l.outfit === "deri";
+    const kind = l.old ? (raw % 2 ? 0 : 2) : raw === 2 && casual ? (l.outfit === "kapusonlu" ? 1 : 0) : raw;
     let hc = HAT_COLS[pk(5, 6)];
     if (hc === l.outfitColor) hc = HAT_COLS[(pk(5, 6) + 1) % 6];
     const hd = shade(hc, 0.72), hl = mix(hc, "#ffffff", 0.3);

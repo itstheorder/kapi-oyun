@@ -15,6 +15,8 @@ export default {
   "nights.filler.3": "Sustalı çakı",
   "nights.filler.4": "Acelem var {abi}, hadi.",
   "nights.filler.6": "Kocam yoksa ben de yokum.",
+  "nights.filler.7": "Muşta",
+  "nights.filler.8": "Sopa (teleskopik)",
   "nights.RULES_BASE.1": "Kimliği olmayan giremez.",
   "nights.RULES_BASE.2": "Kimlikteki fotoğraf kişiye ait olmalı.",
   "nights.RULES_BASE.3": "18 yaşından küçük giremez.",

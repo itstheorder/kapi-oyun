@@ -1,7 +1,7 @@
 import { memo, useId } from "react";
 import type { Look } from "../game/types";
 import { shade, mix, lighten } from "./avatar/color";
-import { wear, type Box } from "./avatar/wear";
+import { wear, lookHash, type Box } from "./avatar/wear";
 import { accessories } from "./avatar/acc";
 
 // Karakter çizimi: "Sıcak ve tuhaf" (ince sıcak kahverengi kontur, her kafa ayrı biçim, beyaz yuvarlak gözler,
@@ -59,22 +59,40 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   const sleepy = l.eyes === "uykulu" || l.drunk;
   const hidden = l.glasses && l.shades;
 
+  // ifade çeşitliliği: aynı Look'tan türetilen karakter tikleri (bakış yönü, göz kapağı, kaş biçimi, ağız türü).
+  // Kayıtta yok; kimlik fotoğrafında da aynı kişi aynı görünür.
+  const eh = lookHash(l, 5);
+  const gaze = l.drunk ? [0, 0] : [[0, 0], [-2.2, 0], [2.2, 0], [0, -2], [1.6, 1.4], [0, 0]][eh % 6];
+  const pr = (eh >> 3) % 2 ? 3.3 : 2.7;
+  const lid = !sleepy && l.eyes !== "kisik" ? (eh >> 4) % 4 : 0; // 1 ağır kapak, 2 gülen alt kapak
+  const happy = l.mouth === "gulus" || l.mouth === "sirit";
+  const bs = (eh >> 2) % 4; // 0 yay, 1 kalın düz, 2 yüksek kemer, 3 tek kaş kalkık
+  const ms = (eh >> 5) % 3;
+
   const eyes = ex.map((x, i) => {
     const s = i ? 1 : -1;
     if (l.eyes === "kisik") return <path key={x} d={`M${x - 8},${ey + 1} Q${x},${ey - 5} ${x + 8},${ey + 1}`} {...o} strokeWidth={3} fill="none" />;
     const rx = 8.5 * big, ry = 10 * big;
-    const px = x + (l.drunk ? -s * 2 : s * 0.5);
+    const px = x + (l.drunk ? -s * 2 : s * 0.5) + gaze[0];
     return (
       <g key={x}>
         <ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffaf0" {...o} strokeWidth={2.2} />
-        <circle cx={px} cy={ey + 1.5} r={2.8} fill={ln} />
+        <circle cx={px} cy={ey + 1.5 + gaze[1]} r={pr} fill={ln} />
+        {lid === 1 && <path d={`M${x - rx},${ey - ry * 0.25} A${rx},${ry} 0 0,1 ${x + rx},${ey - ry * 0.25} Z`} fill={sk} {...o} strokeWidth={2.2} />}
+        {lid === 2 && happy && <path d={`M${x - rx - 1},${ey + ry * 0.75} Q${x},${ey + ry * 0.35} ${x + rx + 1},${ey + ry * 0.75}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
         {sleepy && <path d={`M${x - rx},${ey} A${rx},${ry} 0 0,1 ${x + rx},${ey} Z`} fill={sk} {...o} strokeWidth={2.2} />}
         {l.makeup && !sleepy && <path d={`M${x + s * rx * 0.7},${ey - ry * 0.7} l${s * 5},-4 M${x + s * rx},${ey - ry * 0.2} l${s * 6},-2`} {...o} strokeWidth={2.2} fill="none" />}
       </g>
     );
   });
   const bt = [0, -10, 14, -16][l.brows % 4];
-  const brows = ex.map((x, i) => <path key={x} d={`M${x - 8},${ey - 16} Q${x},${ey - 20} ${x + 8},${ey - 16}`} stroke={browC(l)} strokeWidth={l.gender === "e" ? 4.4 : 3} strokeLinecap="round" fill="none" transform={`rotate(${i ? -bt : bt} ${x} ${ey - 17})`} />);
+  const brows = ex.map((x, i) => {
+    const up = bs === 2 ? 3 : bs === 3 && i === 1 ? 5 : 0;
+    const arc = bs === 1 ? 1.5 : bs === 2 ? 7 : 4;
+    const w = (l.gender === "e" ? 4.4 : 3) + (bs === 1 ? 1.4 : 0);
+    const y0 = ey - 16 - up;
+    return <path key={x} d={`M${x - 8},${y0} Q${x},${y0 - arc} ${x + 8},${y0}`} stroke={browC(l)} strokeWidth={w} strokeLinecap="round" fill="none" transform={`rotate(${i ? -bt : bt} ${x} ${y0 - 1})`} />;
+  });
 
   // yumuşak burun: yan gölge + ince kanat çizgisi, üst kontur yok
   const v = l.nose % 5;
@@ -88,12 +106,34 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   const my = nb + 16;
   const lip = l.makeup ? l.lip : ln;
   let mouth: JSX.Element;
+  const ml = { stroke: lip, strokeWidth: 2.8, fill: "none", strokeLinecap: "round" as const };
+  const dimple = (x: number, y: number) => <path d={`M${x},${y - 3} q${x < 100 ? -2 : 2},3 0,6`} stroke={mix(sk, ln, 0.55)} strokeWidth={1.6} fill="none" strokeLinecap="round" />;
   switch (l.mouth) {
-    case "gulus": mouth = <g><path d={`M88,${my - 3} Q100,${my + 13} 112,${my - 3} Z`} fill="#6a2232" {...o} strokeWidth={2.2} /><path d={`M90,${my - 2} L110,${my - 2} L108,${my + 1.5} L92,${my + 1.5} Z`} fill="#fff" /></g>; break;
-    case "acik": mouth = <ellipse cx={100} cy={my + 1} rx={5.5} ry={6} fill="#6a2232" {...o} strokeWidth={2.2} />; break;
-    case "sirit": mouth = <path d={`M89,${my} Q101,${my + 5} 112,${my - 5}`} stroke={lip} strokeWidth={2.8} fill="none" strokeLinecap="round" />; break;
-    case "asik": mouth = <path d={`M90,${my + 3} Q100,${my - 3} 110,${my + 3}`} stroke={lip} strokeWidth={2.8} fill="none" strokeLinecap="round" />; break;
-    default: mouth = l.makeup ? <path d={`M90,${my} Q95,${my - 4} 100,${my - 1.5} Q105,${my - 4} 110,${my} Q100,${my + 7} 90,${my} Z`} fill={l.lip} {...o} strokeWidth={1.8} /> : <path d={`M91,${my} Q100,${my + 2} 109,${my}`} stroke={ln} strokeWidth={2.8} fill="none" strokeLinecap="round" />;
+    case "gulus":
+      if (ms === 1) mouth = <g><path d={`M87,${my - 2} Q100,${my + 10} 113,${my - 2}`} {...ml} />{dimple(85, my - 2)}{dimple(115, my - 2)}</g>;
+      else if (ms === 2) mouth = <g><path d={`M86,${my - 4} Q100,${my + 18} 114,${my - 4} Z`} fill="#6a2232" {...o} strokeWidth={2.2} /><path d={`M89,${my - 3} L111,${my - 3} L109,${my + 1} L91,${my + 1} Z`} fill="#fff" /><path d={`M93,${my + 8} Q100,${my + 3} 107,${my + 8} Q100,${my + 12} 93,${my + 8} Z`} fill="#d9606a" /></g>;
+      else mouth = <g><path d={`M88,${my - 3} Q100,${my + 13} 112,${my - 3} Z`} fill="#6a2232" {...o} strokeWidth={2.2} /><path d={`M90,${my - 2} L110,${my - 2} L108,${my + 1.5} L92,${my + 1.5} Z`} fill="#fff" /></g>;
+      break;
+    case "acik":
+      if (ms === 1) mouth = <path d={`M90,${my - 2} L110,${my - 2} Q110,${my + 10} 100,${my + 10} Q90,${my + 10} 90,${my - 2} Z`} fill="#6a2232" {...o} strokeWidth={2.2} />;
+      else if (ms === 2) mouth = <ellipse cx={101} cy={my + 1} rx={3.6} ry={4} fill="#6a2232" {...o} strokeWidth={2.2} />;
+      else mouth = <ellipse cx={100} cy={my + 1} rx={5.5} ry={6} fill="#6a2232" {...o} strokeWidth={2.2} />;
+      break;
+    case "sirit":
+      if (ms === 1) mouth = <path d={`M111,${my} Q99,${my + 5} 88,${my - 5}`} {...ml} />;
+      else if (ms === 2) mouth = <g><path d={`M92,${my + 1} Q103,${my + 4} 110,${my - 4}`} {...ml} />{dimple(113, my - 4)}</g>;
+      else mouth = <path d={`M89,${my} Q101,${my + 5} 112,${my - 5}`} {...ml} />;
+      break;
+    case "asik":
+      if (ms === 1) mouth = <path d={`M89,${my + 2} Q94,${my - 2} 100,${my + 1} Q106,${my + 4} 111,${my}`} {...ml} />;
+      else if (ms === 2) mouth = <g><path d={`M90,${my + 4} Q100,${my - 4} 110,${my + 4}`} {...ml} /><path d={`M95,${my + 7} Q100,${my + 5} 105,${my + 7}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.6} fill="none" strokeLinecap="round" /></g>;
+      else mouth = <path d={`M90,${my + 3} Q100,${my - 3} 110,${my + 3}`} {...ml} />;
+      break;
+    default:
+      if (l.makeup) mouth = <path d={`M90,${my} Q95,${my - 4} 100,${my - 1.5} Q105,${my - 4} 110,${my} Q100,${my + 7} 90,${my} Z`} fill={l.lip} {...o} strokeWidth={1.8} />;
+      else if (ms === 1) mouth = <path d={`M90,${my + 2} Q100,${my - 1} 110,${my + 2}`} {...ml} />;
+      else if (ms === 2) mouth = <path d={`M94,${my} L107,${my - 1}`} {...ml} />;
+      else mouth = <path d={`M91,${my} Q100,${my + 2} 109,${my}`} {...ml} />;
   }
 
   const fhc = l.old ? "#cfcac2" : hc;
@@ -117,22 +157,33 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
 
   const W = wear(l, { o, ln, sk, id });
   const A = accessories(l, { o, ln, b, cy, ex, ey, sleepy: !!sleepy, kisik: l.eyes === "kisik", big });
-  const hairPiece = (d: string, key: string) => (
-    <g key={key} transform={fit}>
-      <path d={d} fill={hc} />
-      <clipPath id={`hp${id}${key}`}><path d={d} /></clipPath>
-      <g clipPath={`url(#hp${id}${key})`}>
-        <path d="M118,-20 C150,10 170,60 170,240 L240,240 L240,-20 Z" fill={hsh} />
-        <path d="M66,44 C76,34 92,30 104,32" stroke={hhl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
+  // arkası olan saçta (uzun, kesik, afro) ön parçanın dış konturu arka saçın içinde ikinci bir kafa hattı gibi
+  // görünüyordu: ön parçanın konturu yalnız kafanın üstünde (alın/perçem çizgisi) çizilir.
+  const hairPiece = (d: string, key: string, inner = false) => {
+    const stroke = <path d={d} fill="none" {...o} strokeWidth={2.6 / ((b.x1 - b.x0) / 100)} />;
+    return (
+      <g key={key}>
+        <g transform={fit}>
+          <path d={d} fill={hc} />
+          <clipPath id={`hp${id}${key}`}><path d={d} /></clipPath>
+          <g clipPath={`url(#hp${id}${key})`}>
+            <path d="M118,-20 C150,10 170,60 170,240 L240,240 L240,-20 Z" fill={hsh} />
+            {!inner && <path d="M66,44 C76,34 92,30 104,32" stroke={hhl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />}
+          </g>
+          {!inner && stroke}
+        </g>
+        {inner && <g clipPath={`url(#hi${id})`}><g transform={fit}>{stroke}</g></g>}
       </g>
-      <path d={d} fill="none" {...o} strokeWidth={2.6 / ((b.x1 - b.x0) / 100)} />
-    </g>
-  );
+    );
+  };
+  // ibik: yanlar kazınmış, kel kafa gibi durmasın
+  const stubble = l.hair === "ibik" && !l.cap ? <path d={FRONT.kazinmis} transform={fit} fill={hc} opacity={0.38} /> : null;
 
   return (
     <svg viewBox={face ? "38 26 124 124" : "0 0 200 240"} preserveAspectRatio="xMidYMid slice" className={className} style={style} aria-hidden>
       <defs>
         <clipPath id={`hd${id}`}><path d={H.d} /></clipPath>
+        {bd && <clipPath id={`hi${id}`}><path d={H.d} transform="translate(100 100) scale(0.97) translate(-100 -100)" /></clipPath>}
         {l.facial === "sakal" && <clipPath id={`bd${id}`}><path d={H.d} /><path d={`${chin} Z`} /></clipPath>}
         {l.facial === "sakal" && <clipPath id={`bl${id}`}><rect x={-50} y={nb - 4} width={300} height={b.bot - 6 - nb + 4} /></clipPath>}
         {/* şapka varken saç şapkanın üstünden taşmasın: yalnız şapka kenarının altında kalan kısmı çizilir */}
@@ -174,7 +225,8 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {nose}
         {mouth}
         {A.temples}
-        {fd && (l.cap ? <g clipPath={`url(#cf${id})`}>{hairPiece(fd, "f")}</g> : hairPiece(fd, "f"))}
+        {stubble}
+        {fd && (l.cap ? <g clipPath={`url(#cf${id})`}>{hairPiece(fd, "f", !!bd)}</g> : hairPiece(fd, "f", !!bd))}
         {l.hair === "dazlak" && <path d={`M${b.x0 + 22},${b.top + 18} Q${b.x0 + 30},${b.top + 8} ${b.x0 + 44},${b.top + 6}`} stroke="#fff" strokeOpacity={0.55} strokeWidth={4} fill="none" strokeLinecap="round" />}
         {A.earrings}
         {A.glasses}

@@ -22,8 +22,9 @@ const pal = (l: Look) => {
 };
 export const lookHash = (l: Look, k = 0) => (l.nose * (3 + k) + l.brows * (5 + k) + l.head * (7 + k) + l.hair.length * (k + 1) + l.skin.charCodeAt(3) + l.outfitColor.charCodeAt(2) * (k + 1)) % 997;
 
-const BODY = "M22,280 C22,228 34,202 66,194 Q100,188 134,194 C166,202 178,228 178,280 Z";
-const SEAM = "M60,195 C51,214 48,244 48,280";
+// omuz: boyundan yatay çıkıp yuvarlak omuz başına iner (eski kubbe biçimi omuz okunmuyordu)
+const BODY = "M20,280 C20,240 24,218 42,209 C56,202 72,197 86,194 Q100,191 114,194 C128,197 144,202 158,209 C176,218 180,240 180,280 Z";
+const SEAM = "M52,205 C46,222 45,248 45,280";
 const SILVER = "#c9ccd2";
 
 const rib = (d: string, ln: string, fill: string, w: number) => (
@@ -70,7 +71,7 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
           <path d={both(`M0,${hy - 7} L49,${hy - 3} L49,${hy + 4} L0,${hy} Z`)} fill={p.osh} />
           <path d={both(`M0,${hy} L49,${hy + 4}`)} {...o} strokeWidth={2.2} fill="none" />
         </>)}
-        <path d={both(`M60,195 C52,212 49,${hy - 8} 49,${hy + 4}`)} {...io} fill="none" />
+        <path d={both(`M52,205 C47,220 47,${hy - 8} 48,${hy + 4}`)} {...io} fill="none" />
         <path d={both(`M49,${hy + 4} L50,280`)} {...o} strokeWidth={2} fill="none" />
       </>);
       over = rib("M80,193 Q100,210 120,193", ln, p.osh, 5);
@@ -95,8 +96,12 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
       break;
     }
     case "gomlek": {
+      // ekose / düz (ince çizgili) / çiçekli; çiçekli yalnız gençlere ve rahat tiplere (yaşlı ya da resmi biri giymez)
+      const k = l.plain ? 1 : h % 3 === 2 && l.old ? 0 : h % 3;
       let pat: JSX.Element;
-      if (h % 2 === 0) {
+      if (k === 1) {
+        pat = cp(<g stroke={p.d ? "#ffffff" : p.dl} strokeOpacity={p.d ? 0.14 : 0.25} strokeWidth={1}>{Array.from({ length: 34 }, (_, i) => <path key={i} d={`M${i * 6},180 L${i * 6},280`} />)}</g>);
+      } else if (k === 0) {
         const xs = Array.from({ length: 12 }, (_, i) => 6 + i * 16), ys = [200, 216, 232, 248, 264];
         pat = cp(<g>
           {xs.map((x) => <rect key={x} x={x} y={180} width={6} height={100} fill={p.osh} opacity={0.5} />)}
@@ -124,7 +129,8 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
     case "ceket": {
       const shirt = "#f6efe2";
       const lapFill = mix(p.oc, "#120a14", 0.45);
-      const tie = h % 3 === 0;
+      // kravat yalnız yetişkin erkekte
+      const tie = h % 3 === 0 && l.gender === "e" && !l.young;
       under = base(p.oc, <>
         {cp(<g stroke={p.d ? "#ffffff" : p.dl} strokeOpacity={p.d ? 0.16 : 0.35} strokeWidth={1}>{Array.from({ length: 30 }, (_, i) => <path key={i} d={`M${i * 7},180 L${i * 7},280`} />)}</g>)}
         <path d="M84,194 L100,252 L116,194 Z" fill={tie ? shirt : "#2a2a33"} {...thin} />
@@ -160,7 +166,7 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
         <rect x={95} y={222} width={7} height={5} rx={1.2} fill={SILVER} stroke={ln} strokeWidth={1} transform="rotate(10 98 224)" />
         {snap(59, 212)}{snap(141, 208)}
         <path d="M122,250 L146,242" stroke={ln} strokeWidth={3.8} /><path d="M122,250 L146,242" stroke={SILVER} strokeWidth={2.2} />
-        <g fill={SILVER} stroke={ln} strokeWidth={0.8}>{[[30, 222], [38, 212], [48, 205], [170, 222], [162, 212], [152, 205]].map(([x, y]) => <path key={x} d={`M${x},${y - 3} L${x + 3},${y} L${x},${y + 3} L${x - 3},${y} Z`} />)}</g>
+        <g fill={SILVER} stroke={ln} strokeWidth={0.8}>{[[34, 224], [42, 214], [53, 207], [166, 224], [158, 214], [147, 207]].map(([x, y]) => <path key={x} d={`M${x},${y - 3} L${x + 3},${y} L${x},${y + 3} L${x - 3},${y} Z`} />)}</g>
         <path d={both(SEAM)} {...stitch} transform="translate(3 0)" />
         <g stroke="#fff" strokeOpacity={0.42} strokeWidth={3.4} fill="none" strokeLinecap="round">
           <path d="M30,228 Q36,208 54,200" />
