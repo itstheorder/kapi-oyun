@@ -68,7 +68,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 - `src/components/Night.tsx`: kapı ekranı (kaydırma, balon, Süleyman/Leyla mesajları). Parçaları `src/components/night/`: `MessageBar` (üst mesaj), `DocsPanel` (belge sekmeleri), `Patience` (sıra sabrı çubuğu).
 - `src/components/Screens.tsx`: Scene (hikaye sahnesi), Summary, Shop, Bills, Gate, End vb.
 - `src/components/Visuals.tsx`: sahne görselleri. `VenueArt.tsx`: mekan sokak sahneleri (SVG). `CallVisual.tsx`: telefon arama/görüşme ekranı.
-- `src/components/Docs.tsx`: kimlik (UV), üye kartı, bilet. `Avatar.tsx`: karakter çizimi. `Notebook.tsx`, `SoundButton.tsx`, `Gallery.tsx`, `Text.tsx`.
+- `src/components/Docs.tsx`: kimlik (UV), üye kartı, bilet. `Avatar.tsx`: karakter çizimi ("Sıcak ve tuhaf" yüz; `avatar/wear.tsx` kıyafet, `avatar/acc.tsx` aksesuar. Tişört/kapüşonlu ve şapka kapı kurallarına bağlı, her türü açıkça okunmalı. Aksesuar ve desen türleri Look'tan hash ile seçilir, kayda bir şey eklenmez). `Notebook.tsx`, `SoundButton.tsx`, `Gallery.tsx`, `Text.tsx`.
 - `src/audio.ts`: ses motoru (müzik, efektler, kapı efekti). `src/crowd.ts`: kalabalık uğultusu.
 - `src/styles.css`: oyun stilleri (sonradan eklenen bloklar "v10", "v15" gibi başlıklarla; ezilmiş tekrar bildirimler temizlendi). Açılış ekranı `src/components/title.css`.
 - `tools/test/`: test betikleri ve örnek kayıtlar.
