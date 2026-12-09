@@ -1,477 +1,188 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import type { Look } from "../game/types";
+import { shade, mix, lighten } from "./avatar/color";
+import { wear, type Box } from "./avatar/wear";
+import { accessories } from "./avatar/acc";
 
-const INK = "#17131d";
-const SW = 4;
+// Karakter çizimi: "Sıcak ve tuhaf" (ince sıcak kahverengi kontur, her kafa ayrı biçim, beyaz yuvarlak gözler,
+// yumuşak burun), "Desenli" kıyafet, "Çeşitli" aksesuar. Aynı Look her yerde (sahne, kimlik fotoğrafı, defter) aynı çizilir.
+// Figür 0.9 küçültülüp göğüs kadraja alınıyor ki kıyafet tipi (kapı kuralları) okunsun.
 
-function shade(hex: string, f: number) {
-  const n = parseInt(hex.slice(1), 16);
-  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)));
-  const r = c(n >> 16), g = c((n >> 8) & 255), b = c(n & 255);
-  return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
-}
+const LN = "#3b2420";
+const FIG = "translate(100 2) scale(0.9) translate(-100 0)";
+const hairC = (l: Look) => (l.old ? "#cfcac2" : l.hairColor);
+const browC = (l: Look) => (l.old ? "#9a958e" : shade(l.hairColor, 0.8));
 
-const HEADS = [
-  { rx: 54, ry: 62 },
-  { rx: 60, ry: 58 },
-  { rx: 49, ry: 67 },
-  { rx: 56, ry: 62 },
+// Kafa tipleri ve sınır kutuları; saçlar 50..150 / üst 34 kutusuna çizilip her kafaya oturtuluyor.
+const HEADS: { d: string; b: Box }[] = [
+  { d: "M100,34 C140,34 150,70 150,104 C150,140 128,162 100,162 C72,162 50,140 50,104 C50,70 60,34 100,34 Z", b: { x0: 50, x1: 150, top: 34, bot: 162 } },
+  { d: "M100,44 C146,44 160,74 158,108 C156,144 132,158 100,158 C68,158 44,144 42,108 C40,74 54,44 100,44 Z", b: { x0: 42, x1: 158, top: 44, bot: 158 } },
+  { d: "M100,30 C134,30 144,62 142,100 C140,138 120,170 100,172 C80,170 60,138 58,100 C56,62 66,30 100,30 Z", b: { x0: 58, x1: 142, top: 30, bot: 172 } },
+  { d: "M100,38 C136,38 152,56 152,92 L150,132 C148,152 130,162 100,162 C70,162 52,152 50,132 L48,92 C48,56 64,38 100,38 Z", b: { x0: 48, x1: 152, top: 38, bot: 162 } },
 ];
-
-const ink = { stroke: INK, strokeWidth: SW, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-
-function fit(rx: number, ry: number) {
-  return `translate(100 100) scale(${rx / 54} ${ry / 62}) translate(-100 -100)`;
-}
-
-// kare kafada bukleler de kafanın köşeli hattını izler (süperelips)
-function curls(rx: number, ry: number, from: number, to: number, count: number, r: number, sq = false) {
-  const out: { x: number; y: number }[] = [];
-  const e = sq ? 2 / 5 : 1;
-  const pw = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
-  for (let i = 0; i < count; i++) {
-    const a = ((from + ((to - from) * i) / (count - 1)) * Math.PI) / 180;
-    out.push({ x: 100 + pw(Math.cos(a)) * (rx + 2), y: 100 + pw(Math.sin(a)) * (ry + 2) });
-  }
-  return out.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} />);
-}
-
-function BackHair(props: { l: Look; rx: number; ry: number }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const { l } = props;
-  if (!l.cap) return <BackHairShape {...props} />;
-  // şapkalıda saçın tepesi şapkanın altında kalır: sadece şapka kenarının altı görünür
-  if (l.hair === "topuz") return null;
-  return (
-    <g>
-      <defs>
-        <clipPath id={`c${id}`}><rect x={-40} y={80} width={280} height={200} /></clipPath>
-      </defs>
-      <g clipPath={`url(#c${id})`}><BackHairShape {...props} /></g>
-    </g>
-  );
-}
-
-function BackHairShape({ l, rx: hrx, ry: hry }: { l: Look; rx: number; ry: number }) {
-  const hc = l.hairColor;
-  const p = { fill: hc, ...ink };
-  const sq = l.head === 3;
-  // kare kafada arka saç köşeleri de örtsün
-  const rx = sq ? hrx + 9 : hrx;
-  const ry = sq ? hry + 5 : hry;
-  switch (l.hair) {
-    case "uzun":
-      return <path {...p} transform={fit(rx, ry)} d="M42,92 Q36,200 52,214 L148,214 Q164,200 158,92 Q150,40 100,36 Q50,40 42,92 Z" />;
-    case "kesik":
-      return <path {...p} transform={fit(rx, ry)} d="M40,96 Q38,160 52,168 L148,168 Q162,160 160,96 Q150,40 100,36 Q50,40 40,96 Z" />;
-    case "topuz":
-      return <circle {...p} cx={100} cy={100 - ry - 10} r={22} />;
-    case "atkuyrugu":
-      return <path {...p} d={`M${100 + rx * 0.7},${100 - ry * 0.6} Q${100 + rx + 34},${110} ${100 + rx + 10},${196} Q${100 + rx - 6},${150} ${100 + rx - 10},${100 - ry * 0.2} Z`} />;
-    case "afro":
-      return l.cap ? <ellipse {...p} cx={100} cy={100} rx={rx + 10} ry={ry + 6} /> : <ellipse {...p} cx={100} cy={86} rx={rx + 26} ry={ry + 14} />;
-    case "kivircik":
-      return <g {...p}>{curls(hrx, hry, 160, 380, 13, 16, sq)}</g>;
-    default:
-      return null;
-  }
-}
-
-const FRONT_D: Record<string, string> = {
-  kisa: "M46,98 Q42,38 100,34 Q158,38 154,98 Q148,68 128,62 Q100,72 72,60 Q52,68 46,98 Z",
-  kazinmis: "M48,86 Q50,42 100,38 Q150,42 152,86 Q140,60 100,57 Q60,60 48,86 Z",
-  uzun: "M46,110 Q40,34 100,32 Q160,34 156,110 Q150,64 112,58 Q86,72 62,66 Q50,82 46,110 Z",
-  topuz: "M48,96 Q46,40 100,37 Q154,40 152,96 Q146,60 100,57 Q54,60 48,96 Z",
-  kesik: "M44,118 Q40,34 100,32 Q160,34 156,118 L150,118 Q150,86 142,76 L58,76 Q50,86 50,118 Z",
-  yanayatik: "M46,98 Q44,34 106,33 Q158,40 154,92 Q150,58 116,56 Q92,58 70,50 Q50,66 46,98 Z",
-  afro: "M48,92 Q50,50 100,48 Q150,50 152,92 Q140,66 100,64 Q60,66 48,92 Z",
-  ibik: "M50,84 Q52,44 100,40 Q148,44 150,84 Q140,60 100,58 Q60,60 50,84 Z",
+const fitT = (b: Box) => `translate(100 ${b.top - 34}) scale(${(b.x1 - b.x0) / 100} 1) translate(-100 0)`;
+const FRONT: Record<string, string> = {
+  kisa: "M47,94 C42,58 58,28 100,26 C146,26 158,58 153,94 C148,72 140,62 128,58 C120,68 100,66 92,56 C82,64 66,62 58,72 C52,78 49,86 47,94 Z",
+  kazinmis: "M52,80 C54,48 72,34 100,32 C132,32 148,48 150,80 C138,58 120,52 100,52 C80,52 62,58 52,80 Z",
+  uzun: "M45,108 C40,52 64,24 100,24 C140,24 162,52 155,108 C152,76 134,54 106,50 C96,64 72,70 58,78 C52,86 48,96 45,108 Z",
+  topuz: "M49,88 C47,50 66,30 100,30 C134,30 153,50 151,88 C142,62 122,50 100,52 C78,50 58,62 49,88 Z",
+  kesik: "M44,116 C40,50 64,26 100,26 C136,26 160,50 156,116 L148,116 C148,94 146,84 140,78 C128,74 120,80 110,76 C100,80 88,74 78,78 C66,74 56,80 52,90 L52,116 Z",
+  yanayatik: "M47,92 C43,48 70,24 110,26 C148,30 160,62 153,92 C148,68 136,54 116,52 C94,50 74,58 62,66 C54,72 50,82 47,92 Z",
+  afro: "M50,82 C50,42 72,28 100,28 C128,28 150,42 150,82 C136,66 118,62 100,62 C82,62 64,66 50,82 Z",
+  kivircik: "M48,88 C40,74 46,58 56,54 C52,40 66,30 78,34 C82,22 98,20 106,28 C116,18 134,24 134,36 C148,36 156,50 150,62 C158,70 156,82 152,88 C146,74 136,66 124,66 C116,74 102,72 96,64 C86,72 72,70 64,64 C56,70 52,78 48,88 Z",
+  ibik: "M86,48 C82,26 88,6 104,-6 C100,10 110,18 118,22 C122,32 118,42 114,50 C104,46 94,46 86,48 Z",
 };
-FRONT_D.atkuyrugu = FRONT_D.topuz;
+FRONT.atkuyrugu = FRONT.topuz;
+const BACK: Record<string, string> = {
+  uzun: "M40,100 C34,48 62,22 100,22 C140,22 166,48 160,100 L166,204 C150,212 122,206 100,210 C78,206 50,212 34,204 Z",
+  kesik: "M42,96 C38,46 64,24 100,24 C136,24 162,46 158,96 L160,146 C146,154 124,148 100,152 C76,148 54,154 40,146 Z",
+  afro: "M100,6 C150,4 176,34 176,74 C178,112 150,130 100,130 C50,130 22,112 24,74 C24,34 50,4 100,6 Z",
+  atkuyrugu: "M140,52 C176,62 186,112 170,156 C164,170 150,178 146,172 C160,140 158,98 132,72 Z",
+};
 
-// Kare kafada ön saç: saç şekli dışa doğru büyütülür, dış hattı kafanın köşeli çizgisiyle kesilir,
-// sonra o köşeli hat saçın üstüne yeniden çizilir. Böylece saç da kafa gibi köşeli görünür.
-function SquareHair({ d, rx, ry, fill, opacity, stroke = true }: { d: string; rx: number; ry: number; fill: string; opacity?: number; stroke?: boolean }) {
+function Avatar({ look, className, style, face }: { look: Look; className?: string; style?: React.CSSProperties; face?: boolean }) {
+  const l = look;
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const t = `${fit(rx, ry)} translate(100 66) scale(1.24 1.18) translate(-100 -66)`;
-  const box = { x: 100 - rx - 1, y: 100 - ry - 1, width: rx * 2 + 2, height: ry * 2 + 2, rx: 31 };
-  return (
-    <g opacity={opacity}>
-      <defs>
-        <clipPath id={`h${id}a`}><rect {...box} /></clipPath>
-        <clipPath id={`h${id}b`}><path d={d} transform={t} /></clipPath>
-      </defs>
-      <g clipPath={`url(#h${id}a)`}>
-        <path d={d} transform={t} fill={fill} {...(stroke ? ink : {})} />
-      </g>
-      {stroke && (
-        <g clipPath={`url(#h${id}b)`}>
-          <rect {...box} fill="none" {...ink} />
-        </g>
-      )}
-    </g>
-  );
-}
+  const H = HEADS[l.head % 4];
+  const b = H.b;
+  const fit = fitT(b);
+  const ln = LN;
+  const o = { stroke: ln, strokeWidth: 2.6, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  const sk = l.skin, sh = mix(sk, "#7a3a5a", 0.22), hc = hairC(l), hsh = mix(hc, "#2a1430", 0.3), hhl = lighten(hc, 0.3);
+  const capOver = l.cap && (l.hair === "ibik" || l.hair === "kivircik" || l.hair === "afro");
+  const fd = l.hair !== "dazlak" && !capOver ? FRONT[l.hair] : null;
+  const bd = BACK[l.hair] && !(l.cap && l.hair === "afro") ? BACK[l.hair] : null;
+  const cy = (b.top + b.bot) / 2;
+  const ey = cy - 2;
+  const ex = [89, 111];
+  const big = l.eyes === "iri" ? 1.18 : 1;
+  const sleepy = l.eyes === "uykulu" || l.drunk;
+  const hidden = l.glasses && l.shades;
 
-function FrontHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
-  const hc = l.hairColor;
-  const p = { fill: hc, ...ink };
-  const t = fit(rx, ry);
-  if (l.cap && (l.hair === "ibik" || l.hair === "kivircik")) return null; // tepe saçı şapkanın altında kalır
-  if (l.head === 3 && l.hair !== "kivircik" && l.hair !== "dazlak" && FRONT_D[l.hair]) {
-    if (l.hair === "ibik")
-      return (
-        <g>
-          <SquareHair d={FRONT_D.ibik} rx={rx} ry={ry} fill={hc} opacity={0.35} stroke={false} />
-          <path {...p} transform={t} d="M88,64 Q82,22 100,8 Q118,22 112,64 Z" />
-        </g>
-      );
+  const eyes = ex.map((x, i) => {
+    const s = i ? 1 : -1;
+    if (l.eyes === "kisik") return <path key={x} d={`M${x - 8},${ey + 1} Q${x},${ey - 5} ${x + 8},${ey + 1}`} {...o} strokeWidth={3} fill="none" />;
+    const rx = 8.5 * big, ry = 10 * big;
+    const px = x + (l.drunk ? -s * 2 : s * 0.5);
     return (
-      <g>
-        <SquareHair d={FRONT_D[l.hair]} rx={rx} ry={ry} fill={hc} opacity={l.hair === "kazinmis" ? 0.75 : undefined} />
-        {l.hair === "yanayatik" && <path transform={t} d="M70,50 Q84,44 96,40" stroke={shade(hc, 1.6)} strokeWidth={3} fill="none" strokeLinecap="round" />}
+      <g key={x}>
+        <ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffaf0" {...o} strokeWidth={2.2} />
+        <circle cx={px} cy={ey + 1.5} r={2.8} fill={ln} />
+        {sleepy && <path d={`M${x - rx},${ey} A${rx},${ry} 0 0,1 ${x + rx},${ey} Z`} fill={sk} {...o} strokeWidth={2.2} />}
+        {l.makeup && !sleepy && <path d={`M${x + s * rx * 0.7},${ey - ry * 0.7} l${s * 5},-4 M${x + s * rx},${ey - ry * 0.2} l${s * 6},-2`} {...o} strokeWidth={2.2} fill="none" />}
       </g>
     );
-  }
-  switch (l.hair) {
-    case "kisa":
-      return <path {...p} transform={t} d="M46,98 Q42,38 100,34 Q158,38 154,98 Q148,68 128,62 Q100,72 72,60 Q52,68 46,98 Z" />;
-    case "kazinmis":
-      return <path {...p} transform={t} opacity={0.75} d="M48,86 Q50,42 100,38 Q150,42 152,86 Q140,60 100,57 Q60,60 48,86 Z" />;
-    case "uzun":
-      return <path {...p} transform={t} d="M46,110 Q40,34 100,32 Q160,34 156,110 Q150,64 112,58 Q86,72 62,66 Q50,82 46,110 Z" />;
-    case "topuz":
-    case "atkuyrugu":
-      return <path {...p} transform={t} d="M48,96 Q46,40 100,37 Q154,40 152,96 Q146,60 100,57 Q54,60 48,96 Z" />;
-    case "kesik":
-      return <path {...p} transform={t} d="M44,118 Q40,34 100,32 Q160,34 156,118 L150,118 Q150,86 142,76 L58,76 Q50,86 50,118 Z" />;
-    case "yanayatik":
-      return (
-        <g transform={t}>
-          <path {...p} d="M46,98 Q44,34 106,33 Q158,40 154,92 Q150,58 116,56 Q92,58 70,50 Q50,66 46,98 Z" />
-          <path d="M70,50 Q84,44 96,40" stroke={shade(hc, 1.6)} strokeWidth={3} fill="none" strokeLinecap="round" />
-        </g>
-      );
-    case "ibik":
-      return (
-        <g transform={t}>
-          <path fill={hc} opacity={0.35} d="M50,84 Q52,44 100,40 Q148,44 150,84 Q140,60 100,58 Q60,60 50,84 Z" />
-          <path {...p} d="M88,64 Q82,22 100,8 Q118,22 112,64 Z" />
-        </g>
-      );
-    case "afro":
-      return <path {...p} transform={t} d="M48,92 Q50,50 100,48 Q150,50 152,92 Q140,66 100,64 Q60,66 48,92 Z" />;
-    case "kivircik":
-      return <g {...p}>{curls(rx - 4, ry - 6, 200, 340, 8, 13, l.head === 3)}</g>;
-    case "dazlak":
-      return (
-        <g>
-          <ellipse cx={100 - rx * 0.35} cy={100 - ry * 0.7} rx={12} ry={6} fill="#fff" opacity={0.35} transform={`rotate(-20 ${100 - rx * 0.35} ${100 - ry * 0.7})`} />
-          {l.old && (
-            <>
-              <path {...p} d={`M${100 - rx + 2},${92} Q${100 - rx - 4},${108} ${100 - rx + 6},${118} Q${100 - rx + 10},${104} ${100 - rx + 2},${92}Z`} />
-              <path {...p} d={`M${100 + rx - 2},${92} Q${100 + rx + 4},${108} ${100 + rx - 6},${118} Q${100 + rx - 10},${104} ${100 + rx - 2},${92}Z`} />
-            </>
-          )}
-        </g>
-      );
-    default:
-      return null;
-  }
-}
+  });
+  const bt = [0, -10, 14, -16][l.brows % 4];
+  const brows = ex.map((x, i) => <path key={x} d={`M${x - 8},${ey - 16} Q${x},${ey - 20} ${x + 8},${ey - 16}`} stroke={browC(l)} strokeWidth={l.gender === "e" ? 4.4 : 3} strokeLinecap="round" fill="none" transform={`rotate(${i ? -bt : bt} ${x} ${ey - 17})`} />);
 
-function Torso({ l }: { l: Look }) {
-  const c = l.outfitColor;
-  const dark = shade(c, 0.75);
-  const body = "M14,240 C18,204 46,188 100,188 C154,188 182,204 186,240 Z";
-  switch (l.outfit) {
-    case "kapusonlu":
-      return (
-        <g>
-          <path fill={c} {...ink} d="M50,200 Q52,176 100,174 Q148,176 150,200 Z" />
-          <path fill={c} {...ink} d={body} />
-          <path d="M88,192 L86,226 M112,192 L114,226" stroke={INK} strokeWidth={3} />
-          <circle cx={86} cy={228} r={3} fill={INK} />
-          <circle cx={114} cy={228} r={3} fill={INK} />
-        </g>
-      );
-    case "gomlek":
-      return (
-        <g>
-          <path fill={c} {...ink} d={body} />
-          <path fill={shade(c, 1.12)} {...ink} d="M80,186 L100,210 L92,214 Z M120,186 L100,210 L108,214 Z" />
-          <path d="M100,210 L100,240" stroke={INK} strokeWidth={3} />
-          <circle cx={100} cy={222} r={2.5} fill={INK} />
-          <circle cx={100} cy={234} r={2.5} fill={INK} />
-        </g>
-      );
-    case "ceket":
-    case "deri":
-      return (
-        <g>
-          <path fill={c} {...ink} d={body} />
-          <path fill="#f4efe6" {...ink} d="M84,188 L100,226 L116,188 Z" />
-          <path fill={dark} {...ink} d="M78,188 L100,232 L84,240 L64,200 Z M122,188 L100,232 L116,240 L136,200 Z" />
-          {l.outfit === "deri" && <path d="M40,214 Q52,206 62,212" stroke="#fff" strokeOpacity={0.4} strokeWidth={4} fill="none" strokeLinecap="round" />}
-        </g>
-      );
-    case "elbise":
-      return (
-        <g>
-          <path fill={l.skin} {...ink} d={body} />
-          <path fill={c} {...ink} d="M30,240 C34,222 52,214 70,212 Q100,232 130,212 C148,214 166,222 170,240 Z" />
-          <path d="M70,212 L74,190 M130,212 L126,190" stroke={c} strokeWidth={5} strokeLinecap="round" />
-        </g>
-      );
-    case "triko":
-      return (
-        <g>
-          <path fill={c} {...ink} d={body} />
-          <path d="M80,190 Q100,206 120,190" stroke={dark} strokeWidth={9} fill="none" strokeLinecap="round" />
-          <path d="M80,190 Q100,206 120,190" stroke={INK} strokeWidth={2} fill="none" />
-          {[52, 70, 130, 148].map((x) => (
-            <path key={x} d={`M${x},${208} L${x},${240}`} stroke={dark} strokeWidth={2.5} />
-          ))}
-        </g>
-      );
-    default:
-      return (
-        <g>
-          <path fill={c} {...ink} d={body} />
-          <path d="M82,189 Q100,206 118,189" stroke={INK} strokeWidth={3} fill="none" />
-        </g>
-      );
-  }
-}
-
-function Eyes({ l }: { l: Look }) {
-  const ys = 100;
-  const xs = [80, 120];
-  const white = l.drunk ? "#ffd9d4" : "#fffdf7";
-  const lid = l.skin;
-  return (
+  // yumuşak burun: yan gölge + ince kanat çizgisi, üst kontur yok
+  const v = l.nose % 5;
+  const nw = [7, 5, 6, 4.5, 9][v], nt = [ey + 6, ey + 2, ey + 1, ey + 10, ey + 6][v], nb = ey + 24;
+  const nose = (
     <g>
-      {xs.map((x, i) => {
-        const dx = l.drunk ? (i === 0 ? 2 : -3) : 1;
-        const dy = l.drunk ? 2 : 1;
-        if (l.eyes === "kisik")
-          return <path key={x} d={`M${x - 9},${ys} Q${x},${ys - 6} ${x + 9},${ys}`} stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />;
-        const rx = l.eyes === "iri" ? 11 : 9;
-        const ry = l.eyes === "iri" ? 12 : 10;
-        const pr = l.eyes === "iri" ? 5 : 4;
-        const sleepy = l.eyes === "uykulu" || l.drunk;
-        return (
-          <g key={x}>
-            <ellipse cx={x} cy={ys} rx={rx} ry={ry} fill={white} stroke={INK} strokeWidth={3} />
-            <circle cx={x + dx} cy={ys + dy} r={pr} fill={INK} />
-            <circle cx={x + dx + 1.5} cy={ys + dy - 1.5} r={1.3} fill="#fff" />
-            {sleepy && (
-              <path d={`M${x - rx - 1},${ys} Q${x},${ys - ry - 4} ${x + rx + 1},${ys} Z`} fill={lid} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-            )}
-            {l.makeup && !sleepy && <path d={`M${x - rx - 1},${ys - 2} Q${x},${ys - ry - 3} ${x + rx + 3},${ys - 5}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />}
-          </g>
-        );
-      })}
+      <path d={`M101,${nt} Q${108 + nw * 0.4 + (v === 2 ? 4 : 0)},${nb - 8} ${101 + nw},${nb} L102,${nb} Q103,${nb - 10} 101,${nt} Z`} fill={l.drunk ? "#e2806f" : sh} />
+      <path d={`M${100 - nw},${nb - 2} Q${100 - nw - 2},${nb + 3} ${100 - nw * 0.4},${nb + 3} Q100,${nb + 5} ${100 + nw * 0.4},${nb + 3} Q${100 + nw + 2},${nb + 3} ${100 + nw},${nb - 2}`} {...o} strokeWidth={2.2} fill="none" />
     </g>
   );
-}
-
-function Brows({ l }: { l: Look }) {
-  const c = l.old ? "#9a958e" : shade(l.hairColor, 0.8);
-  const y = 82;
-  const sets = [
-    ["M68,82 L90,80", "M110,80 L132,82"],
-    ["M68,84 Q79,74 91,80", "M109,80 Q121,74 132,84"],
-    ["M68,76 L91,84", "M109,84 L132,76"],
-    ["M68,82 L91,76", "M109,76 L132,82"],
-  ];
-  const s = sets[l.brows % 4];
-  const thick = l.gender === "e" ? 7 : 5;
-  return (
-    <g stroke={c} strokeWidth={thick} strokeLinecap="round" fill="none" transform={`translate(0 ${y - 82})`}>
-      <path d={s[0]} />
-      <path d={s[1]} />
-    </g>
-  );
-}
-
-function Nose({ l }: { l: Look }) {
-  const f = l.drunk ? "#e9806f" : shade(l.skin, 0.88);
-  const p = { fill: f, stroke: INK, strokeWidth: 3.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-  switch (l.nose % 5) {
-    case 0:
-      return <ellipse {...p} cx={100} cy={124} rx={13} ry={11} />;
-    case 1:
-      return <path {...p} d="M100,98 L92,128 Q100,135 110,128 Z" />;
-    case 2:
-      return <path {...p} d="M98,96 Q120,116 112,130 Q102,134 94,126 Q100,112 98,96 Z" />;
-    case 3:
-      return <ellipse {...p} cx={100} cy={121} rx={8} ry={6.5} />;
-    default:
-      return (
-        <g>
-          <path {...p} d="M88,126 Q100,104 112,126 Q114,134 100,134 Q86,134 88,126 Z" />
-          <circle cx={94} cy={129} r={2} fill={INK} />
-          <circle cx={106} cy={129} r={2} fill={INK} />
-        </g>
-      );
-  }
-}
-
-function Mouth({ l }: { l: Look }) {
-  const lip = l.makeup ? l.lip : INK;
-  const w = l.makeup ? 5 : SW;
-  const base = { stroke: lip, strokeWidth: w, fill: "none", strokeLinecap: "round" as const };
-  const y = 146;
+  const my = nb + 16;
+  const lip = l.makeup ? l.lip : ln;
+  let mouth: JSX.Element;
   switch (l.mouth) {
-    case "gulus":
-      return <path d={`M86,${y - 4} Q100,${y + 12} 114,${y - 4} Z`} fill="#6b1f2a" stroke={lip} strokeWidth={w} strokeLinejoin="round" />;
-    case "duz":
-      return <path {...base} d={`M89,${y} L111,${y}`} />;
-    case "sirit":
-      return <path {...base} d={`M88,${y + 1} Q104,${y + 4} 114,${y - 6}`} />;
-    case "acik":
-      return <ellipse cx={100} cy={y + 1} rx={8} ry={7} fill="#6b1f2a" stroke={lip} strokeWidth={w} />;
-    default:
-      return <path {...base} d={`M88,${y + 4} Q100,${y - 6} 112,${y + 4}`} />;
+    case "gulus": mouth = <g><path d={`M88,${my - 3} Q100,${my + 13} 112,${my - 3} Z`} fill="#6a2232" {...o} strokeWidth={2.2} /><path d={`M90,${my - 2} L110,${my - 2} L108,${my + 1.5} L92,${my + 1.5} Z`} fill="#fff" /></g>; break;
+    case "acik": mouth = <ellipse cx={100} cy={my + 1} rx={5.5} ry={6} fill="#6a2232" {...o} strokeWidth={2.2} />; break;
+    case "sirit": mouth = <path d={`M89,${my} Q101,${my + 5} 112,${my - 5}`} stroke={lip} strokeWidth={2.8} fill="none" strokeLinecap="round" />; break;
+    case "asik": mouth = <path d={`M90,${my + 3} Q100,${my - 3} 110,${my + 3}`} stroke={lip} strokeWidth={2.8} fill="none" strokeLinecap="round" />; break;
+    default: mouth = l.makeup ? <path d={`M90,${my} Q95,${my - 4} 100,${my - 1.5} Q105,${my - 4} 110,${my} Q100,${my + 7} 90,${my} Z`} fill={l.lip} {...o} strokeWidth={1.8} /> : <path d={`M91,${my} Q100,${my + 2} 109,${my}`} stroke={ln} strokeWidth={2.8} fill="none" strokeLinecap="round" />;
   }
-}
 
-// sakalda birkaç kır tel
-function GrayHairs({ rx }: { rx: number }) {
-  const k = rx / 54;
-  const pts: [number, number, number][] = [
-    [100 - 30 * k, 150, -30], [100 + 30 * k, 152, 30], [94, 166, -10], [106, 167, 12], [100 - 42 * k, 132, -50], [100 + 43 * k, 134, 48], [100, 170, 0],
-  ];
-  return (
-    <g stroke="#e6e1d8" strokeWidth={2.2} strokeLinecap="round" opacity={0.75}>
-      {pts.map(([x, y, a], i) => (
-        <path key={i} d={`M${x},${y} l0,6`} transform={`rotate(${a} ${x} ${y})`} />
-      ))}
+  const fhc = l.old ? "#cfcac2" : hc;
+  const stache = <path d={`M86,${my - 5} C90,${my - 12} 97,${my - 10} 100,${my - 7} C103,${my - 10} 110,${my - 12} 114,${my - 5} C108,${my - 3} 104,${my - 4} 100,${my - 5} C96,${my - 4} 92,${my - 3} 86,${my - 5} Z`} fill={fhc} {...o} strokeWidth={2} />;
+  const jaw = `C${b.x0 + 14},${my + 4} 84,${my + 10} 100,${my + 10} C116,${my + 10} ${b.x1 - 14},${my + 4} ${b.x1 - 8}`;
+  let facial: JSX.Element | null = null;
+  if (l.facial === "biyik") facial = stache;
+  // sakal: yanaklar + çene; ağız çevresi (U) açık kalır. Kafa hattından taşmaz, yalnız çenenin altında hafif sarkar.
+  const chinRx = (b.x1 - b.x0) * (l.head % 4 === 2 ? 0.21 : 0.3);
+  const chin = `M${100 - chinRx},${b.bot - 6} A${chinRx},14 0 0,0 ${100 + chinRx},${b.bot - 6}`;
+  if (l.facial === "sakal") facial = <g>
+    <g clipPath={`url(#bd${id})`}><path d={`M0,${nb - 4} L${b.x0 + 8},${nb - 4} ${jaw},${nb - 4} L200,${nb - 4} L200,240 L0,240 Z`} fill={fhc} /></g>
+    <g clipPath={`url(#bl${id})`}><path d={H.d} fill="none" {...o} /></g>
+    <path d={chin} fill="none" {...o} />
+    <path d={`M${b.x0 + 8},${nb - 4} ${jaw},${nb - 4}`} fill="none" {...o} strokeWidth={2} />
+    {l.gray && <path d={`M80,${my + 16} l2,5 M118,${my + 14} l-2,5 M100,${my + 20} l0,5`} stroke="#f4f1ea" strokeWidth={1.8} strokeLinecap="round" />}
+    {stache}
+  </g>;
+  if (l.facial === "kirli") facial = <g clipPath={`url(#hd${id})`}><path d={`M0,${nb - 2} L${b.x0 + 8},${nb - 2} ${jaw},${nb - 2} L200,${nb - 2} L200,240 L0,240 Z`} fill={fhc} opacity={0.22} /></g>;
+  if (l.facial === "kecisakal") facial = <path d={`M94,${my + 6} Q100,${my + 24} 106,${my + 6} Q100,${my + 9} 94,${my + 6} Z`} fill={fhc} {...o} strokeWidth={2} />;
+
+  const W = wear(l, { o, ln, sk, id });
+  const A = accessories(l, { o, ln, b, cy, ex, ey, sleepy: !!sleepy, kisik: l.eyes === "kisik", big });
+  const hairPiece = (d: string, key: string) => (
+    <g key={key} transform={fit}>
+      <path d={d} fill={hc} />
+      <clipPath id={`hp${id}${key}`}><path d={d} /></clipPath>
+      <g clipPath={`url(#hp${id}${key})`}>
+        <path d="M118,-20 C150,10 170,60 170,240 L240,240 L240,-20 Z" fill={hsh} />
+        <path d="M66,44 C76,34 92,30 104,32" stroke={hhl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
+      </g>
+      <path d={d} fill="none" {...o} strokeWidth={2.6 / ((b.x1 - b.x0) / 100)} />
     </g>
   );
-}
 
-// kare kafada sakal da kare çeneyi takip etsin
-function squareBeard(rx: number, ry: number) {
-  const L = 100 - rx, R = 100 + rx, B = 100 + ry + 2, c = 30;
-  return `M${L},104 L${L},${B - c} Q${L},${B} ${L + c},${B} L${R - c},${B} Q${R},${B} ${R},${B - c} L${R},104 Q${R - 4},150 126,152 Q100,168 74,152 Q${L + 4},150 ${L},104 Z`;
-}
-
-function Facial({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
-  const c = l.old ? "#cfcac2" : l.hairColor;
-  const t = fit(rx, ry);
-  const sq = l.head === 3;
-  const cid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  switch (l.facial) {
-    case "biyik":
-      return <path fill={c} {...ink} strokeWidth={3} d="M82,139 Q91,129 100,135 Q109,129 118,139 Q109,143 100,139 Q91,143 82,139 Z" />;
-    case "sakal":
-      return (
-        <g>
-
-          {sq ? (
-            <path fill={c} {...ink} strokeWidth={3} d={squareBeard(rx, ry)} />
-          ) : (
-            <path fill={c} {...ink} strokeWidth={3} transform={t} d="M47,104 Q48,170 100,176 Q152,170 153,104 Q150,148 126,152 Q100,168 74,152 Q50,148 47,104 Z" />
-          )}
-          <path fill={c} {...ink} strokeWidth={3} d="M84,139 Q92,131 100,136 Q108,131 116,139 Q108,142 100,140 Q92,142 84,139 Z" />
-          {l.gray && <GrayHairs rx={rx} />}
-        </g>
-      );
-    case "kirli":
-      // kirli sakal yüzün dışına taşmasın: kafa biçimiyle kırpılır
-      return (
-        <g>
-          <defs>
-            <clipPath id={`k${cid}`}>
-              {sq ? <rect x={100 - rx} y={100 - ry} width={rx * 2} height={ry * 2} rx={30} /> : <ellipse cx={100} cy={100} rx={rx} ry={ry} />}
-            </clipPath>
-          </defs>
-          <g clipPath={`url(#k${cid})`}>
-            {sq ? (
-              <path fill={c} opacity={0.28} d={squareBeard(rx, ry)} />
-            ) : (
-              <path fill={c} opacity={0.28} transform={t} d="M48,108 Q50,170 100,176 Q150,170 152,108 Q146,150 124,154 Q100,168 76,154 Q54,150 48,108 Z" />
-            )}
-          </g>
-        </g>
-      );
-    case "kecisakal":
-      // keçi sakal çenenin ucuna oturur (kafa boyuna göre)
-      return <path fill={c} {...ink} strokeWidth={3} transform={`translate(0 ${ry - 62})`} d="M92,156 Q100,176 108,156 Q100,161 92,156 Z" />;
-    default:
-      return null;
-  }
-}
-
-function HeadShape({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
-  if (l.head === 3) return <rect x={100 - rx} y={100 - ry} width={rx * 2} height={ry * 2} rx={30} fill={l.skin} {...ink} />;
-  return <ellipse cx={100} cy={100} rx={rx} ry={ry} fill={l.skin} {...ink} />;
-}
-
-export default function Avatar({ look, className, style, face }: { look: Look; className?: string; style?: React.CSSProperties; face?: boolean }) {
-  const l = look;
-  const { rx, ry } = HEADS[l.head % 4];
-  const tilt = l.drunk ? -7 : 0;
   return (
-    <svg viewBox={face ? "24 14 152 152" : "0 0 200 240"} preserveAspectRatio="xMidYMid slice" className={className} style={style} aria-hidden>
-      <g transform={`rotate(${tilt} 100 200)`}>
-        <BackHair l={l} rx={rx} ry={ry} />
-        <Torso l={l} />
-        <rect x={84} y={150} width={32} height={44} fill={l.skin} {...ink} />
-        <path d="M84,178 Q100,190 116,178" stroke={shade(l.skin, 0.8)} strokeWidth={3} fill="none" />
-        {l.chain && <path d="M76,194 Q100,222 124,194" stroke="#e2b23c" strokeWidth={3.5} fill="none" strokeDasharray="5 3" />}
-        <ellipse cx={100 - rx} cy={106} rx={9} ry={13} fill={l.skin} {...ink} strokeWidth={3} />
-        <ellipse cx={100 + rx} cy={106} rx={9} ry={13} fill={l.skin} {...ink} strokeWidth={3} />
-        <HeadShape l={l} rx={rx} ry={ry} />
-        {(l.makeup || l.drunk) && (
-          <g opacity={l.drunk ? 0.55 : 0.3} fill={l.drunk ? "#e2473b" : "#e8708a"}>
-            <ellipse cx={72} cy={124} rx={10} ry={6} />
-            <ellipse cx={128} cy={124} rx={10} ry={6} />
-          </g>
-        )}
-        {l.old && (
-          <g stroke={shade(l.skin, 0.7)} strokeWidth={2.5} fill="none" strokeLinecap="round">
-            <path d="M78,66 Q100,60 122,66" />
-            <path d="M82,72 Q100,67 118,72" />
-            <path d="M62,98 L56,96 M62,104 L56,106 M138,98 L144,96 M138,104 L144,106" />
-            <path d="M84,134 Q80,142 82,150 M116,134 Q120,142 118,150" />
-          </g>
-        )}
-        {l.young && (
-          <g fill="#d9584a" opacity={0.75}>
-            <circle cx={70} cy={132} r={2.6} />
-            <circle cx={76} cy={138} r={2} />
-            <circle cx={128} cy={74} r={2.3} />
-          </g>
-        )}
-        <Facial l={l} rx={rx} ry={ry} />
-        <Eyes l={l} />
-        <Brows l={l} />
-        <Nose l={l} />
-        <Mouth l={l} />
-        <FrontHair l={l} rx={rx} ry={ry} />
-        {l.earrings && (
-          <g fill="#e2b23c" stroke={INK} strokeWidth={2}>
-            <circle cx={100 - rx} cy={124} r={5} />
-            <circle cx={100 + rx} cy={124} r={5} />
-          </g>
-        )}
-        {l.glasses && (
-          <g fill={l.shades ? "#15131a" : "#bfe3ff"} fillOpacity={l.shades ? 0.92 : 0.25} stroke={INK} strokeWidth={3.5}>
-            <rect x={66} y={89} width={28} height={22} rx={7} />
-            <rect x={106} y={89} width={28} height={22} rx={7} />
-            <path d="M94,98 Q100,94 106,98" fill="none" />
-          </g>
-        )}
-        {l.cap && (
-          <g>
-            <path fill={l.outfitColor === "#2a2a33" ? "#c23b2f" : "#2a2a33"} {...ink} d={`M${100 - rx - 4},${78} Q${100 - rx},${100 - ry - 8} 100,${100 - ry - 10} Q${100 + rx},${100 - ry - 8} ${100 + rx + 4},${78} Z`} />
-            <path fill={shade(l.outfitColor === "#2a2a33" ? "#c23b2f" : "#2a2a33", 0.7)} {...ink} d={`M${100 - rx - 8},${78} Q100,${68} ${100 + rx + 30},${84} Q${100 + rx + 22},${92} 100,${86} Q${100 - rx + 10},${86} ${100 - rx - 8},${84} Z`} />
-          </g>
-        )}
-      </g>
+    <svg viewBox={face ? "38 26 124 124" : "0 0 200 240"} preserveAspectRatio="xMidYMid slice" className={className} style={style} aria-hidden>
+      <defs>
+        <clipPath id={`hd${id}`}><path d={H.d} /></clipPath>
+        {l.facial === "sakal" && <clipPath id={`bd${id}`}><path d={H.d} /><path d={`${chin} Z`} /></clipPath>}
+        {l.facial === "sakal" && <clipPath id={`bl${id}`}><rect x={-50} y={nb - 4} width={300} height={b.bot - 6 - nb + 4} /></clipPath>}
+        {/* şapka varken saç şapkanın üstünden taşmasın: yalnız şapka kenarının altında kalan kısmı çizilir */}
+        {l.cap && <clipPath id={`cf${id}`}><rect x={-50} y={b.top + 28} width={300} height={400} /></clipPath>}
+        {l.cap && <clipPath id={`cb${id}`}><rect x={-50} y={b.top + 22} width={300} height={400} /></clipPath>}
+      </defs>
+      <g transform={FIG}><g transform={l.drunk ? "rotate(-6 100 200)" : undefined}>
+        {W.back}
+        {bd && (l.cap ? <g clipPath={`url(#cb${id})`}>{hairPiece(bd, "b")}</g> : hairPiece(bd, "b"))}
+        {l.hair === "topuz" && !l.cap && <g transform={fit}><circle cx={100} cy={18} r={18} fill={hc} {...o} /><path d="M88,12 Q96,4 106,6" stroke={hhl} strokeWidth={3} fill="none" strokeLinecap="round" /></g>}
+        {W.under}
+        <path d={`M86,${b.bot - 14} L84,196 Q100,204 116,196 L114,${b.bot - 14} Z`} fill={sk} {...o} />
+        <path d={`M86,${b.bot - 6} Q100,${b.bot + 12} 114,${b.bot - 6} L114,${b.bot + 6} Q100,${b.bot + 16} 86,${b.bot + 6} Z`} fill={sh} />
+        {W.over}
+        {A.chain}
+        <g fill={sk} {...o}>
+          <path d={`M${b.x0 + 3},${cy - 6} C${b.x0 - 10},${cy - 10} ${b.x0 - 12},${cy + 14} ${b.x0 + 4},${cy + 14}`} />
+          <path d={`M${b.x1 - 3},${cy - 6} C${b.x1 + 10},${cy - 10} ${b.x1 + 12},${cy + 14} ${b.x1 - 4},${cy + 14}`} />
+        </g>
+        <path d={`M${b.x0 - 2},${cy - 2} q-3,5 1,9 M${b.x1 + 2},${cy - 2} q3,5 -1,9`} stroke={ln} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+        <path d={H.d} fill={sk} />
+        <g clipPath={`url(#hd${id})`}>
+          <path d={`M${b.x1 - 10},${b.top} C${b.x1 + 6},${cy} ${b.x1 - 6},${b.bot - 10} 100,${b.bot + 4} L240,240 L240,0 Z`} fill={sh} opacity={0.55} />
+          {fd && <path d={fd} transform={`${fit} translate(0 6)`} fill={sh} />}
+        </g>
+        <path d={H.d} fill="none" {...o} />
+        <g fill={l.drunk ? "#e2473b" : "#ff8a7a"} opacity={l.drunk ? 0.5 : l.makeup ? 0.32 : 0.16}>
+          <ellipse cx={ex[0] - 8} cy={ey + 17} rx={8} ry={5} />
+          <ellipse cx={ex[1] + 8} cy={ey + 17} rx={8} ry={5} />
+        </g>
+        {l.old && <path d={`M88,${b.top + 18} Q100,${b.top + 14} 112,${b.top + 18} M${ex[0] - 13},${ey + 2} l-5,-2 M${ex[0] - 13},${ey + 6} l-5,2 M${ex[1] + 13},${ey + 2} l5,-2 M${ex[1] + 13},${ey + 6} l5,2 M86,${my - 8} Q83,${my} 86,${my + 6} M114,${my - 8} Q117,${my} 114,${my + 6}`} stroke={mix(sk, ln, 0.45)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
+        {l.young && <g fill="#d9584a"><circle cx={ex[0] - 10} cy={ey + 22} r={2.2} /><circle cx={ex[0] - 4} cy={ey + 26} r={1.6} /><circle cx={ex[1] + 6} cy={b.top + 22} r={1.8} /></g>}
+        {facial}
+        {/* güneş gözlüğünün arkasındaki göz/kirpik/makyaj camdan taşmasın diye hiç çizilmez */}
+        {!hidden && A.shadow}
+        {!hidden && eyes}
+        {!hidden && A.liner}
+        {brows}
+        {nose}
+        {mouth}
+        {A.temples}
+        {fd && (l.cap ? <g clipPath={`url(#cf${id})`}>{hairPiece(fd, "f")}</g> : hairPiece(fd, "f"))}
+        {l.hair === "dazlak" && <path d={`M${b.x0 + 22},${b.top + 18} Q${b.x0 + 30},${b.top + 8} ${b.x0 + 44},${b.top + 6}`} stroke="#fff" strokeOpacity={0.55} strokeWidth={4} fill="none" strokeLinecap="round" />}
+        {A.earrings}
+        {A.glasses}
+        {A.cap}
+      </g></g>
     </svg>
   );
 }
+
+// Çizim yüzlerce SVG öğesi; kapıda sürükleme her harekette yeniden çiziyor. Aynı Look için tekrar hesaplanmasın.
+export default memo(Avatar);
