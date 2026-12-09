@@ -36,7 +36,23 @@ function curls(rx: number, ry: number, from: number, to: number, count: number, 
   return out.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} />);
 }
 
-function BackHair({ l, rx: hrx, ry: hry }: { l: Look; rx: number; ry: number }) {
+function BackHair(props: { l: Look; rx: number; ry: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const { l } = props;
+  if (!l.cap) return <BackHairShape {...props} />;
+  // şapkalıda saçın tepesi şapkanın altında kalır: sadece şapka kenarının altı görünür
+  if (l.hair === "topuz") return null;
+  return (
+    <g>
+      <defs>
+        <clipPath id={`c${id}`}><rect x={-40} y={80} width={280} height={200} /></clipPath>
+      </defs>
+      <g clipPath={`url(#c${id})`}><BackHairShape {...props} /></g>
+    </g>
+  );
+}
+
+function BackHairShape({ l, rx: hrx, ry: hry }: { l: Look; rx: number; ry: number }) {
   const hc = l.hairColor;
   const p = { fill: hc, ...ink };
   const sq = l.head === 3;
@@ -53,7 +69,7 @@ function BackHair({ l, rx: hrx, ry: hry }: { l: Look; rx: number; ry: number }) 
     case "atkuyrugu":
       return <path {...p} d={`M${100 + rx * 0.7},${100 - ry * 0.6} Q${100 + rx + 34},${110} ${100 + rx + 10},${196} Q${100 + rx - 6},${150} ${100 + rx - 10},${100 - ry * 0.2} Z`} />;
     case "afro":
-      return <ellipse {...p} cx={100} cy={86} rx={rx + 26} ry={ry + 14} />;
+      return l.cap ? <ellipse {...p} cx={100} cy={100} rx={rx + 10} ry={ry + 6} /> : <ellipse {...p} cx={100} cy={86} rx={rx + 26} ry={ry + 14} />;
     case "kivircik":
       return <g {...p}>{curls(hrx, hry, 160, 380, 13, 16, sq)}</g>;
     default:
@@ -101,6 +117,7 @@ function FrontHair({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
   const hc = l.hairColor;
   const p = { fill: hc, ...ink };
   const t = fit(rx, ry);
+  if (l.cap && (l.hair === "ibik" || l.hair === "kivircik")) return null; // tepe saçı şapkanın altında kalır
   if (l.head === 3 && l.hair !== "kivircik" && l.hair !== "dazlak" && FRONT_D[l.hair]) {
     if (l.hair === "ibik")
       return (
@@ -345,6 +362,7 @@ function Facial({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
   const c = l.old ? "#cfcac2" : l.hairColor;
   const t = fit(rx, ry);
   const sq = l.head === 3;
+  const cid = useId().replace(/[^a-zA-Z0-9]/g, "");
   switch (l.facial) {
     case "biyik":
       return <path fill={c} {...ink} strokeWidth={3} d="M82,139 Q91,129 100,135 Q109,129 118,139 Q109,143 100,139 Q91,143 82,139 Z" />;
@@ -362,13 +380,26 @@ function Facial({ l, rx, ry }: { l: Look; rx: number; ry: number }) {
         </g>
       );
     case "kirli":
-      return sq ? (
-        <path fill={c} opacity={0.28} d={squareBeard(rx, ry)} />
-      ) : (
-        <path fill={c} opacity={0.28} transform={t} d="M48,108 Q50,170 100,176 Q150,170 152,108 Q146,150 124,154 Q100,168 76,154 Q54,150 48,108 Z" />
+      // kirli sakal yüzün dışına taşmasın: kafa biçimiyle kırpılır
+      return (
+        <g>
+          <defs>
+            <clipPath id={`k${cid}`}>
+              {sq ? <rect x={100 - rx} y={100 - ry} width={rx * 2} height={ry * 2} rx={30} /> : <ellipse cx={100} cy={100} rx={rx} ry={ry} />}
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#k${cid})`}>
+            {sq ? (
+              <path fill={c} opacity={0.28} d={squareBeard(rx, ry)} />
+            ) : (
+              <path fill={c} opacity={0.28} transform={t} d="M48,108 Q50,170 100,176 Q150,170 152,108 Q146,150 124,154 Q100,168 76,154 Q54,150 48,108 Z" />
+            )}
+          </g>
+        </g>
       );
     case "kecisakal":
-      return <path fill={c} {...ink} strokeWidth={3} d="M92,156 Q100,176 108,156 Q100,161 92,156 Z" />;
+      // keçi sakal çenenin ucuna oturur (kafa boyuna göre)
+      return <path fill={c} {...ink} strokeWidth={3} transform={`translate(0 ${ry - 62})`} d="M92,156 Q100,176 108,156 Q100,161 92,156 Z" />;
     default:
       return null;
   }

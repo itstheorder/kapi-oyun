@@ -93,6 +93,7 @@ export interface Party {
   lines: string[];
   story?: string; // hikaye olayı anahtarı
   coach?: string; // Süleyman'ın ipucu
+  coachElse?: { who: string; text: string }; // Süleyman kapıda değilse aynı sözü başkası söyler (CAST anahtarı)
   mustRead?: boolean; // kritik karakter: diyalog bitmeden karar verilemez
   bond?: { key: string; line: string }; // bu kişi, gruptan biri alınmazsa o da girmez
   vip?: boolean; // kurallar işlemez, bekletmenin bedeli ağır

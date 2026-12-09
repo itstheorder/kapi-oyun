@@ -98,4 +98,16 @@ describe("belge ipuçları", () => {
       expect(c.parties).toHaveLength(buildNight("klinik", n, "Emir", 0).parties.length);
     }
   });
+
+  test("sohbetçi misafirler: Murat Kaya (Klinik 2) ve Ayhan Vural (Bortie 2) kurallara uyar, kalabalık sayısı aynı kalır", () => {
+    for (const [v, n, who, len] of [["klinik", 2, "Murat Kaya", 6], ["bortie", 2, "Ayhan Vural", 14]] as const) {
+      const c = buildNight(v, n, "Emir");
+      const p = c.parties.find((x) => x.members[0]?.name === who);
+      expect(p).toBeTruthy();
+      expect(p!.lines).toHaveLength(len);
+      expect(p!.mustRead).toBe(true);
+      for (const m of p!.members) expect(issuesOf(m, c)).toHaveLength(0);
+    }
+    expect(buildNight("bortie", 2, "Emir").parties.find((x) => x.members[0]?.name === "Ayhan Vural")!.coach).toContain("Ayhan");
+  });
 });

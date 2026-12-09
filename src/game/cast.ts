@@ -43,6 +43,8 @@ export const CAST = {
   hakan: L({ head: 1, hair: "kazinmis", hairColor: "#1a1512", outfit: "deri", outfitColor: "#151518", nose: 1, brows: 2, mouth: "sirit", facial: "kirli", chain: true, skin: "#d9a272", eyes: "kisik" }),
   ajda: L({ gender: "k", head: 2, hair: "topuz", hairColor: "#e8cf8a", outfit: "elbise", outfitColor: "#5b1428", nose: 2, brows: 2, mouth: "duz", earrings: true, makeup: true, lip: "#8e1d32", chain: true, old: true, skin: "#f3d0b0", shades: true }),
   ali: L({ head: 3, hair: "kisa", hairColor: "#8a8580", outfit: "ceket", outfitColor: "#1c2230", nose: 4, brows: 1, mouth: "duz", facial: "biyik", glasses: true, old: true, skin: "#e8b48a" }),
+  murat: L({ head: 0, hair: "kisa", hairColor: "#4a3426", outfit: "ceket", outfitColor: "#2d3e5c", nose: 0, brows: 1, mouth: "gulus", eyes: "iri", facial: "kirli", skin: "#eebf98" }),
+  ayhan: L({ head: 3, hair: "dazlak", hairColor: "#8a8580", outfit: "deri", outfitColor: "#18171c", nose: 4, brows: 2, mouth: "duz", eyes: "kisik", facial: "biyik", gray: true, old: true, chain: true, skin: "#c98c5e" }),
 };
 export type CastKey = keyof typeof CAST;
 
