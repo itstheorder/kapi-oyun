@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import { makeRng, type Rng } from "./rng";
-import { makePerson, makeCard, randomLook, randomName, SURNAMES, type PersonOpts } from "./people";
+import { makePerson, makeCard, randomLook, randomName, asWoman, SURNAMES, type PersonOpts } from "./people";
 import { CAST, familyLook } from "./cast";
 import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard, IdCard } from "./types";
 import { gtext } from "./gender";
@@ -89,6 +89,7 @@ function filler(r: Rng, o: FillOpts): Party {
   const x = r.next();
   const size = x < 0.35 ? 1 : x < 0.75 ? 2 : x < 0.92 ? 3 : 4;
   const members: Person[] = [];
+  const fem: Person[] = [];
   let line = "";
   let lineKey = "";
   // sorunu belgeden anlaşılan misafir (yaş, kimlik, bıçak) çoğu zaman sıradan konuşur; cümle cevabı ele vermesin
@@ -108,7 +109,13 @@ function filler(r: Rng, o: FillOpts): Party {
       else if (k === "kimliksiz") { members.push(P(r, { gender, age: r.int(20, 35), noId: true })); say("noid"); }
       else if (k === "sahte" && o.forged && r.chance(0.5)) { members.push(P(r, { gender, age: r.int(16, 17), forged: true, fakeAge: r.int(19, 22), look: { young: true } })); say("vague"); }
       else if (k === "sahte") { members.push(P(r, { gender, age: 17, fakeId: true, fakeAge: r.int(21, 25), look: { young: true } })); say("vague"); }
-      else { members.push(P(r, { gender: "e", age: r.int(20, 34), weapon: r.pick([t("nights.filler.1"), t("nights.filler.2"), t("nights.filler.3")]), look: { brows: 2 } })); say("vague"); }
+      else {
+        // yasaklı eşya kadında da çıkabilir; çekiliş sırası değişmesin diye kişi erkek üretilip çevrilir (asWoman)
+        const w = P(r, { gender: "e", age: r.int(20, 34), weapon: r.pick([t("nights.filler.1"), t("nights.filler.2"), t("nights.filler.3"), t("nights.filler.7"), t("nights.filler.8")]), look: { brows: 2 } });
+        members.push(w);
+        if (gender === "k") fem.push(w);
+        say("vague");
+      }
     } else {
       members.push(P(r, { gender }));
     }
@@ -126,6 +133,7 @@ function filler(r: Rng, o: FillOpts): Party {
     });
   }
   if (o.spendMul) members.forEach((m) => (m.spend = Math.round(m.spend * o.spendMul!)));
+  fem.forEach((w) => (members[members.indexOf(w)] = asWoman(w, !!o.formal)));
   if (!line) line = size === 1 ? CH.greet1(members[0].vibe) : CH.greetN(NUM[size]);
   let bond: Party["bond"];
   if (o.group && size >= 2 && r.chance(0.35)) {

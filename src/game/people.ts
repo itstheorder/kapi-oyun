@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import type { Gender, IdCard, Look, Person, HairStyle, Outfit, Eyes, Mouth, Facial } from "./types";
-import type { Rng } from "./rng";
+import { makeRng, type Rng } from "./rng";
 
 export const GAME_YEAR = 2026;
 export const GAME_MONTH = 10;
@@ -23,6 +23,15 @@ const EYES: Eyes[] = ["normal", "normal", "iri", "kisik", "uykulu"];
 const MOUTHS: Mouth[] = ["gulus", "duz", "sirit", "acik", "asik", "gulus"];
 const FACIAL: Facial[] = ["yok", "yok", "biyik", "sakal", "kirli", "kecisakal", "kirli"];
 
+// yaşlı biri tişört/kapüşonlu giymez (kadın deri ceket de giymez); çekiliş sayısı aynı kalsın diye eşleme
+function ageWear(o: Outfit, g: Gender, old: boolean): Outfit {
+  if (!old) return o;
+  if (o === "tisort") return g === "k" ? "triko" : "gomlek";
+  if (o === "kapusonlu") return "triko";
+  if (o === "deri" && g === "k") return "ceket";
+  return o;
+}
+
 export function randomLook(r: Rng, gender: Gender, age: number, extra: Partial<Look> = {}): Look {
   const old = age >= 55;
   const young = age <= 19;
@@ -38,7 +47,7 @@ export function randomLook(r: Rng, gender: Gender, age: number, extra: Partial<L
     nose: r.int(0, 4),
     mouth: r.pick(MOUTHS),
     facial: gender === "e" && !young ? r.pick(FACIAL) : "yok",
-    outfit: r.pick(gender === "k" ? F_OUT : M_OUT),
+    outfit: ageWear(r.pick(gender === "k" ? F_OUT : M_OUT), gender, old),
     outfitColor: r.pick(OUTFITS),
     glasses: r.chance(0.18),
     cap: gender === "e" && r.chance(0.1),
@@ -74,7 +83,24 @@ export function ageFromCard(c: IdCard) {
   return GAME_YEAR - c.birthYear - (c.birthMonth > GAME_MONTH ? 1 : 0);
 }
 
-const POCKET = [t("people.POCKET.1"), t("people.POCKET.2"), t("people.POCKET.3"), t("people.POCKET.4"), t("people.POCKET.5"), t("people.POCKET.6"), t("people.POCKET.7"), t("people.POCKET.8"), t("people.POCKET.9"), t("people.POCKET.10"), t("people.POCKET.11")];
+// Üst aramada çıkanlar kişiye uysun: erkekte ruj/toka, kelde tarak olmaz. Yaş ipucu vermesin diye reşit olmayana
+// ayrı eşya yok (yalnız yaşlılara ilaç, gözlüklüye gözlük bezi gibi). Kişi başı yine iki çekiliş + telefon.
+const COMMON = [t("people.POCKET.1"), t("people.POCKET.3"), t("people.POCKET.5"), t("people.POCKET.6"), t("people.POCKET.8"), t("people.POCKET.11"), t("people.POCKET.12"), t("people.POCKET.13"), t("people.POCKET.14"), t("people.POCKET.15"), t("people.POCKET.16"), t("people.POCKET.17"), t("people.POCKET.18")];
+const SMOKE = [t("people.POCKET.4"), t("people.POCKET.9")];
+export function pocket(r: Rng, l: Look): string[] {
+  const pool = [...COMMON, ...SMOKE];
+  if (l.gender === "k") {
+    pool.push(t("people.POCKET.10"), t("people.POCKET.19"), t("people.POCKET.20"));
+    pool.push(...(l.makeup ? [t("people.POCKET.7"), t("people.POCKET.21"), t("people.POCKET.22")] : [t("people.POCKET.23")]));
+  } else {
+    pool.push(t("people.POCKET.24"), t("people.POCKET.25"));
+    if (l.hair !== "dazlak" && l.hair !== "kazinmis") pool.push(t("people.POCKET.26"));
+  }
+  if (l.glasses && !l.shades) pool.push(t("people.POCKET.27"));
+  if (l.shades) pool.push(t("people.POCKET.28"));
+  if (l.old) pool.push(t("people.POCKET.29"), t("people.POCKET.30"), t("people.POCKET.31"));
+  return [r.pick(pool), r.pick(pool), t("people.POCKET.2")].filter((v, i, a) => a.indexOf(v) === i);
+}
 
 export interface PersonOpts {
   gender?: Gender;
@@ -113,7 +139,7 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
       card = makeCard(r, name, age, { ...look, drunk: false, mouth: "duz", eyes: look.eyes === "uykulu" ? "normal" : look.eyes });
     }
   }
-  const items = [r.pick(POCKET), r.pick(POCKET), t("people.POCKET.2")].filter((v, i, a) => a.indexOf(v) === i);
+  const items = pocket(r, look);
   if (o.weapon) items.push(o.weapon);
   return {
     key,
@@ -130,4 +156,16 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
     spend: r.int(3, 9) * 400,
     vibe: r.int(0, 2),
   };
+}
+
+// Yasaklı eşya taşıyan kadın: kişi önce erkek olarak üretilir (ana çekiliş sırası, dolayısıyla gecenin geri kalan
+// kalabalığı ve kasası aynı kalsın), sonra kimlik numarasından tohumlanan ayrı bir akışla kadına çevrilir.
+export function asWoman(p: Person, formal = false): Person {
+  const rr = makeRng(Number((p.card?.idNo ?? p.key).replace(/\D/g, "").slice(-9)) || 7);
+  const look = randomLook(rr, "k", p.age, { drunk: p.drunk, brows: p.look.brows });
+  if (formal && look.outfit === "tisort") look.outfit = rr.pick(["elbise", "ceket", "gomlek"] as Outfit[]);
+  const name = randomName(rr, "k");
+  const card = p.card ? makeCard(rr, name, p.age, { ...look, drunk: false, mouth: "duz", eyes: look.eyes === "uykulu" ? "normal" : look.eyes }) : null;
+  const extra = p.weapon ? [p.items[p.items.length - 1]] : [];
+  return { ...p, look, name, card, items: [...pocket(rr, look), ...extra] };
 }

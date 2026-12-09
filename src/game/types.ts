@@ -32,6 +32,7 @@ export interface Look {
   drunk: boolean;
   gray?: boolean; // sakalda hafif kırlar
   shades?: boolean; // güneş gözlüğü
+  plain?: boolean; // desensiz, ciddi kıyafet (polis gibi)
 }
 
 // Klinik üye kartı: kartın sahibi, fotoğrafı ve geçerlilik tarihi
