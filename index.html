@@ -15,6 +15,38 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Açılış güvencesi: oyun açılamazsa siyah ekran yerine hata ve yeniden dene düğmesi. Düz ES5, eski tarayıcıda da çalışır. Kayda dokunmaz. -->
+    <script>
+      (function () {
+        var errs = [];
+        function note(m) { if (m && errs.length < 5) errs.push(String(m).slice(0, 200)); }
+        window.addEventListener("error", function (e) {
+          var el = e.target;
+          if (el && el !== window && (el.src || el.href)) note("Yüklenemedi: " + (el.src || el.href).split("/").pop());
+          else note((e.message || "Hata") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
+        }, true);
+        window.addEventListener("unhandledrejection", function (e) { var r = e.reason; note((r && r.message) || r); });
+        function show(err) {
+          if (err) note((err && err.message) || err);
+          if (document.getElementById("boot-fail")) return;
+          var d = document.createElement("div");
+          d.id = "boot-fail";
+          d.setAttribute("style", "position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#0b0a0e;color:#f4eee6;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:32px 22px;text-align:center;overflow:auto");
+          var h = "<p style='font-size:20px;margin:24px 0 6px'><b>Oyun açılamadı</b></p><p style='opacity:.7;margin:0 0 20px'>The game could not start</p>" +
+            "<button id='boot-retry' style='font:inherit;font-size:17px;padding:12px 26px;border:0;border-radius:12px;background:#e8b04a;color:#14121a'>Yeniden dene / Reload</button>" +
+            "<p style='opacity:.6;font-size:12px;margin-top:28px;word-break:break-word'>Bu ekranın görüntüsünü bize gönderirsen sorunu bulabiliriz.<br>Please send us a screenshot of this screen.</p>" +
+            "<pre id='boot-info' style='opacity:.6;font-size:11px;white-space:pre-wrap;word-break:break-word;text-align:left'></pre>";
+          d.innerHTML = h;
+          document.body.appendChild(d);
+          document.getElementById("boot-info").textContent = errs.join("\n") + "\n\n" + navigator.userAgent;
+          document.getElementById("boot-retry").onclick = function () { location.reload(); };
+        }
+        window.__kapiFail = show;
+        // 12 saniyede ekranda hiçbir şey yoksa
+        setTimeout(function () { var r = document.getElementById("root"); if (r && !r.firstChild) show(); }, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
+    <noscript><p style="color:#f4eee6;text-align:center;padding:40px">Kapı için JavaScript açık olmalı. / Please enable JavaScript.</p></noscript>
   </body>
 </html>
