@@ -56,6 +56,7 @@ Son güncelleme: 7 Aralık 2026, v17 (mimari temizlik, sıra sabrı, tek gecelik
 - Para: bütün miktarlar kodda oyundaki değeriyle yazılı (eski `money.ts`/`m()` kaldırıldı). `save.ts` içindeki yerel `m` sadece v5 öncesi kayıtları çevirmek için.
 - `src/game/gender.ts`: `gtext` cinsiyet sözcükleri: `{abi}` `{Abi}` `{cocuk}` `{adam}` `{yakisiklimissin}` `{nazli}` `{nazlinin}` `{nazliya}` `{karsi}`. Kadın oyuncuda Nazlı yerine Mesut gelir.
 - `src/game/notebook.ts`: defter kişileri ve ipuçları.
+- Mobil uygulama (Capacitor, `ios/`, `android/`, `capacitor.config.ts`, `src/native.ts` kayıt yedeği): ayrıntı `docs/MOBIL.md`. Mağaza metin ve görselleri `store/`.
 - `src/edition.ts`: `DEMO` bayrağı. `demo.html` (normal build'de ikinci giriş, `vite.config.ts`) `window.__KAPI_DEMO__ = true` koyar. Demo Arka Soda geçilince "Arka Soda kapandı" son ekranıyla biter (`flow.ts` `closeVenue`), kaydı tam oyundan ayrıdır. Canlı link: kapi-oyun.vercel.app/demo.html. Tek dosyalık sürümde demo yok.
 - `src/game/arcs.ts`: NPC yolları (v19). Müdavim hafızası bayraklarda: `m_<kişi>` son karar, `m_<kişi>_<mekan><n>` o gecenin kararı (al/ret), `t_<kişi>` görülen son an. Defterin "Tanıdıklar" sekmesi (`knownPeople`) ve finaldeki "Sonra" kağıdı (`epilogue`, en fazla 6 satır) buradan. Anların gecelere yerleşmesi `nights.ts` `addArcs`, metinler `src/i18n/tr/arcs.ts`.
 - `src/game/chatter.ts`: rastgele kalabalığın cümleleri. Havuzlar `src/i18n/tr/crowd.ts` içinde, her anahtar `|` ile ayrılmış cümleler; ortak havuz + mekan havuzu (Arka Soda sokak ağzı, Loca orta halli şık, Bortie züppe, Klinik çok zengin). Seçim karılmış deste gibi: deste bitmeden aynı cümle gelmez, gece numarasıyla kayar, aynı gece hep aynı. Selamda mizaç (`vibe` 0 ters, 2 sıcak), saat (açılış, 02:00 sonrası) ve gecenin havası etkili.
@@ -219,5 +220,5 @@ Süleyman Ağabey: Babanın eski dostu · Ağabey: Gecelerin müdavimi · Rıza 
 - Emir onay verince:
   1. Free roam (başlangıcı sona göre değişecek). Henüz yapılmayacak.
   2. İngilizce sürüm (Guest List): metinler `src/i18n/tr` içinde hazır; `src/i18n/en` sözlüğü yazılacak.
-  3. Capacitor ile native uygulama ve mağaza görselleri.
+  3. Mağaza hesapları (Google Play, Apple Developer) Emir açacak; mobil paket hazır (`docs/MOBIL.md`).
   4. Kayıt yedeği.

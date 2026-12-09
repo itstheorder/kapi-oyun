@@ -18,10 +18,12 @@ import type { Look, NightResult } from "../game/types";
 import type { SaveData } from "../game/save";
 import "./title.css";
 import TitleBG from "./TitleBG";
+import { IS_NATIVE } from "../native";
 
 export interface Goal { goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }
 
 function iosBrowser() {
+  if (IS_NATIVE) return false; // mobil uygulamada "Ana Ekrana Ekle" ipucu yok
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = (navigator as unknown as { standalone?: boolean }).standalone || window.matchMedia("(display-mode: standalone)").matches;

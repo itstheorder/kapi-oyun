@@ -1,0 +1,51 @@
+# Kapı · Mobil uygulama (iOS + Android)
+
+Oyun Capacitor ile paketlenir: web sürümü olduğu gibi telefonda bir uygulamanın içinde çalışır. Kod tek; web (Vercel) ve uygulama aynı `src/` klasöründen çıkar.
+
+## Yapı
+- `capacitor.config.ts`: uygulama kimliği `com.itstheorder.kapi`, adı "Kapı", web klasörü `dist`.
+  - Kimlik mağazaya ilk yüklemeden sonra değişmez. Değişirse oyuncuların kaydı yeni uygulamaya geçmez.
+- `ios/`: Xcode projesi (Swift Package Manager, CocoaPods gerekmez). Sadece iPhone, sadece dikey.
+- `android/`: Android Studio projesi. Sadece dikey.
+- `assets/`: ikon ve açılış görselinin kaynakları. Değişirse:
+  `npx @capacitor/assets generate --ios --android --iconBackgroundColor '#1a1418' --iconBackgroundColorDark '#1a1418' --splashBackgroundColor '#14121a' --splashBackgroundColorDark '#14121a'`
+- `src/native.ts`: uygulamada kayıt localStorage'a ek olarak telefonun kalıcı ayarlarına (Preferences) da yazılır. iOS WebView verisini silerse açılışta oradan geri yüklenir. Webde hiçbir şey yapmaz. Testi `src/__tests__/native.test.ts`.
+- `src/main.tsx` önce `bootNative()` çalıştırır, sonra oyunu (`src/start.tsx`) açar.
+- Uygulamada "Ana Ekrana Ekle" ipucu çıkmaz.
+- Webdeki (PWA) kayıt uygulamaya geçmez; ikisi ayrı depolama.
+
+## Komutlar
+Capacitor komut satırı Node 24 ister (`node -v` 24 ya da üstü olmalı).
+- `npm run app`: web sürümünü derler, `ios/` ve `android/` içine kopyalar.
+- `npm run ios`: derler ve Xcode'u açar.
+- `npm run android`: derler ve Android Studio'yu açar.
+
+Kodda her değişiklikten sonra `npm run app`, sonra Xcode ya da Android Studio'da tekrar Çalıştır.
+
+## Mac'te ilk kurulum
+1. App Store'dan Xcode'u kur, bir kez aç, istenen bileşenleri (iOS) kur.
+2. https://nodejs.org adresinden Node 24 LTS'i kur.
+3. Terminal:
+   ```
+   git clone https://github.com/itstheorder/kapi-oyun.git
+   cd kapi-oyun
+   npm install
+   npm run ios
+   ```
+4. Xcode açılınca solda en üstteki mavi "App" simgesi, ortada "Signing & Capabilities" sekmesi. "Team" kısmında "Add an Account" ile Apple kimliğinle gir, "Personal Team"i seç. (Ücretli geliştirici hesabı açılınca o takımı seçersin.)
+5. iPhone'u kabloyla bağla, telefonda "Bu bilgisayara güven" de. Telefonda Ayarlar > Gizlilik ve Güvenlik > Geliştirici Modu'nu aç, telefon yeniden başlar.
+6. Xcode'un üstündeki cihaz listesinden iPhone'unu seç, sol üstteki Oynat (▶) tuşuna bas.
+7. İlk açılışta telefon "güvenilmeyen geliştirici" derse: Ayarlar > Genel > VPN ve Cihaz Yönetimi > Apple kimliğin > Güven.
+
+Ücretsiz hesapla yüklenen uygulama 7 gün sonra açılmaz, tekrar Oynat'a basınca yenilenir. Ücretli hesapta bu sınır yok.
+
+## Android
+1. https://developer.android.com/studio adresinden Android Studio'yu kur, ilk açılıştaki kurulumu bitir.
+2. `npm run android`. Android Studio açılır, alttaki Gradle işlemi bitene kadar bekle (ilk sefer birkaç dakika).
+3. Android telefonda Geliştirici seçenekleri > USB hata ayıklama açık olsun, kabloyla bağla. Ya da Android Studio'daki sanal telefonu (Device Manager) kullan.
+4. Üstte cihazı seç, yeşil Oynat tuşuna bas.
+
+## Mağazaya gönderme (hesaplar açılınca)
+- iOS: Xcode > Product > Archive > Distribute App > App Store Connect. Her yeni yüklemede Build numarası (`CURRENT_PROJECT_VERSION`) bir artar.
+- Android: Build > Generate Signed App Bundle (.aab). İmza anahtarını (keystore) ve şifresini kaybetme, güvenli yerde yedekle. Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artar.
+- Mağaza metinleri: `store/metinler.md`. Gizlilik sayfası: `public/gizlilik.html` (kapi-oyun.vercel.app/gizlilik.html).

@@ -1,10 +1,4 @@
-import { createRoot } from "react-dom/client";
-import "./fonts/baloo.css";
-import "./styles.css";
-import App from "./App";
-import Gallery from "./components/Gallery";
-import { renderCrowdWav } from "./crowd";
-// sadece ses testi için
-(window as unknown as { __crowdWav: typeof renderCrowdWav }).__crowdWav = renderCrowdWav;
+import { bootNative } from "./native";
 
-createRoot(document.getElementById("root")!).render(location.hash === "#galeri" ? <Gallery /> : <App />);
+// Uygulamada önce kayıt geri yüklenir (src/native.ts), sonra oyun açılır. Webde bootNative hemen döner.
+bootNative().finally(() => import("./start"));
