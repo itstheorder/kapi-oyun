@@ -621,7 +621,6 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                 </>
               )}
               <div className="rope" />
-              {cfg.patience && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} teach={teach} />}
               {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && (!party.bribe.late || lateOpen) && !anim && (
@@ -644,6 +643,12 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
           {anim === "in" && <div className="hand-stamp">{cfg.stamp}</div>}
           {done && <div className="closing">{t("ui.Night.Night.15")}</div>}
         </div>
+        {/* sabır çubuğu sahnenin altında kendi şeridinde: misafirin kıyafetini kapatmasın (kıyafet kuralı okunabilsin) */}
+        {cfg.patience && (
+          <div className="patience-row">
+            {party && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} teach={teach} />}
+          </div>
+        )}
 
         {react && !queue.length && !(coach && mentorHere) && (
           <div key={react.k} className={`react-bubble ${react.side}`}>

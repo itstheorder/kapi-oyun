@@ -1061,3 +1061,8 @@ body { line-height: 1.35; }
 .v-barin-stool::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 6px; background: #8e2f3a; }
 .v-barin-stool::after { content: ""; position: absolute; left: 13px; top: 8px; width: 4px; height: 32px; background: #4a4450; }
 .v-barin-stool.s1 { left: 40px; } .v-barin-stool.s2 { left: 120px; } .v-barin-stool.s3 { left: 200px; }
+
+/* v24: sabır çubuğu sahnenin üstünde değil, sahne ile belge paneli arasındaki şeritte; misafirin kıyafeti açık kalır */
+.patience-row { flex: none; position: relative; z-index: 7; height: 30px; display: flex; align-items: center; justify-content: center; background: linear-gradient(to bottom, rgba(12, 10, 16, .55), rgba(12, 10, 16, .9)); }
+.patience-row .patience { position: static; transform: none; width: min(70%, 280px); padding: 3px 8px 3px 9px; }
+.toast { bottom: 40px; }
