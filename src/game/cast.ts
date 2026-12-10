@@ -9,7 +9,8 @@ const base: Look = {
 const L = (o: Partial<Look>): Look => ({ ...base, ...o });
 
 export const CAST = {
-  suleyman: L({ head: 3, hair: "dazlak", facial: "sakal", hairColor: "#4a4542", brows: 2, nose: 4, outfit: "ceket", outfitColor: "#22222b", skin: "#d9a272", mouth: "duz", eyes: "kisik" }),
+  // Emir'in fotoğrafına göre: yukarı taranmış koyu saç (şakaklar kırlaşmış), kısa sakal + ince bıyık, deri ceket altında kapüşonlu
+  suleyman: L({ head: 0, hair: "kabarik", facial: "kisasakal", hairColor: "#2a201b", gray: true, brows: 2, nose: 2, outfit: "deri", hood: true, outfitColor: "#18171b", skin: "#e8b991", mouth: "duz", eyes: "kisik" }),
   profesor: L({ head: 1, hair: "kisa", hairColor: "#3b2a20", facial: "sakal", gray: true, outfit: "triko", outfitColor: "#1d1a22", nose: 0, brows: 1, mouth: "sirit", eyes: "kisik", skin: "#eebf98" }),
   tamer: L({ head: 1, hair: "kisa", facial: "biyik", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#3c5fa8", nose: 0, mouth: "gulus", brows: 1, chain: true, skin: "#d9a272" }),
   kenan: L({ head: 3, hair: "kazinmis", facial: "kirli", hairColor: "#3b2a20", outfit: "deri", outfitColor: "#2a2a33", nose: 4, brows: 2, mouth: "sirit", eyes: "kisik", skin: "#eebf98" }),

@@ -3,7 +3,7 @@ import { CAST } from "../game/cast";
 import { makeRng } from "../game/rng";
 import { randomLook } from "../game/people";
 
-const HAIRS = ["kisa", "kazinmis", "yanayatik", "ibik", "kivircik", "dazlak", "uzun", "kesik", "topuz", "atkuyrugu", "afro"] as const;
+const HAIRS = ["kisa", "kazinmis", "yanayatik", "ibik", "kivircik", "dazlak", "kabarik", "ortaayrik", "acilmis", "erkektopuz", "uzun", "kesik", "topuz", "atkuyrugu", "afro", "kakul", "dalgali", "orgu", "pixie"] as const;
 
 // Görsel kontrol için: adres sonuna #galeri yazınca açılır
 export default function Gallery() {
@@ -23,7 +23,7 @@ export default function Gallery() {
       <h3>Kare kafa saç</h3>
       <div className="g-grid">
         {HAIRS.map((h, i) => (
-          <figure key={h}><Avatar look={{ ...randomLook(makeRng(i + 7), i > 5 ? "k" : "e", 30), head: 3, hair: h, cap: false, glasses: false, facial: "yok" }} /><figcaption>{h}</figcaption></figure>
+          <figure key={h}><Avatar look={{ ...randomLook(makeRng(i + 7), i > 9 ? "k" : "e", 30), head: 3, hair: h, cap: false, glasses: false, facial: "yok" }} /><figcaption>{h}</figcaption></figure>
         ))}
       </div>
       <h3>Rastgele (tek erkek, çift kadın)</h3>
