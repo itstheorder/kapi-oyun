@@ -9,7 +9,7 @@ const base: Look = {
 const L = (o: Partial<Look>): Look => ({ ...base, ...o });
 
 export const CAST = {
-  // Emir'in fotoğrafına göre: yukarı taranmış koyu saç (şakaklar kırlaşmış), kısa sakal + ince bıyık, deri ceket altında kapüşonlu
+  // babanın arkadaşı, babası yaşında: açık ten, yuvarlak yüz, çekik gözler, temiz yüz, düz lacivert kazak, geriye taranmış saç, kır şakaklar
   suleyman: L({ head: 1, hair: "geritarama", hairColor: "#18161a", gray: true, brows: 1, nose: 4, outfit: "triko", outfitColor: "#3d4256", plain: true, skin: "#f1cba6", mouth: "duz", eyes: "kisik" }),
   profesor: L({ head: 1, hair: "kisa", hairColor: "#3b2a20", facial: "sakal", gray: true, outfit: "triko", outfitColor: "#1d1a22", nose: 0, brows: 1, mouth: "sirit", eyes: "kisik", skin: "#eebf98" }),
   tamer: L({ head: 1, hair: "kisa", facial: "biyik", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#3c5fa8", nose: 0, mouth: "gulus", brows: 1, chain: true, skin: "#d9a272" }),
@@ -17,20 +17,20 @@ export const CAST = {
   sinan: L({ head: 1, hair: "ibik", hairColor: "#1d1a1f", outfit: "kapusonlu", outfitColor: "#4b7d3a", nose: 1, brows: 2, mouth: "duz", skin: "#b97f52" }),
   ece: L({ gender: "k", head: 2, hair: "kesik", hairColor: "#1d1a1f", outfit: "ceket", outfitColor: "#f2b134", nose: 3, brows: 1, mouth: "duz", earrings: true, makeup: true, lip: "#a8325e", eyes: "iri", skin: "#f3c9a5" }),
   anne: L({ gender: "k", head: 0, hair: "topuz", hairColor: "#9a958e", old: true, earrings: true, makeup: true, lip: "#a8325e", outfit: "triko", outfitColor: "#8a2a3c", nose: 0, brows: 3, mouth: "asik", skin: "#eebf98" }),
-  defne: L({ gender: "k", head: 0, hair: "uzun", hairColor: "#6b4428", outfit: "tisort", outfitColor: "#2f8f83", nose: 3, brows: 1, mouth: "gulus", earrings: true, makeup: true, eyes: "iri", skin: "#eebf98" }),
-  riza: L({ head: 1, hair: "yanayatik", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#f0eadc", nose: 2, brows: 0, mouth: "sirit", facial: "biyik", chain: true, skin: "#d9a272" }),
+  defne: L({ gender: "k", head: 0, hair: "uzun", hairColor: "#6b4428", outfit: "tisort", outfitColor: "#2f8f83", nose: 3, brows: 1, mouth: "gulus", earrings: true, makeup: true, eyes: "iri", freckles: true, skin: "#eebf98" }),
+  riza: L({ head: 1, hair: "yanayatik", hairColor: "#2b2b33", outfit: "gomlek", outfitColor: "#f0eadc", nose: 2, brows: 0, mouth: "sirit", facial: "palabiyik", chain: true, skin: "#d9a272" }),
   selim: L({ head: 2, hair: "yanayatik", hairColor: "#3b2a20", outfit: "ceket", outfitColor: "#1f2b3a", nose: 1, brows: 0, mouth: "duz", glasses: true, skin: "#f3c9a5" }),
   haluk: L({ head: 1, hair: "kazinmis", hairColor: "#1d1a1f", facial: "sakal", outfit: "gomlek", outfitColor: "#1d1a1f", nose: 4, brows: 2, mouth: "sirit", chain: true, eyes: "kisik", skin: "#d9a272" }),
-  orhan: L({ head: 1, hair: "yanayatik", hairColor: "#2b2b33", outfit: "ceket", outfitColor: "#2a2a33", nose: 2, brows: 0, mouth: "duz", facial: "kirli", eyes: "kisik", skin: "#d9a272" }),
+  orhan: L({ head: 1, hair: "yanayatik", hairColor: "#2b2b33", outfit: "ceket", outfitColor: "#2a2a33", nose: 2, brows: 0, mouth: "duz", facial: "kirli", tattoo: 3, eyes: "kisik", skin: "#d9a272" }),
   melis: L({ gender: "k", head: 0, hair: "atkuyrugu", hairColor: "#d9b05a", outfit: "elbise", outfitColor: "#1d1a1f", nose: 3, brows: 1, mouth: "duz", earrings: true, makeup: true, lip: "#c2304a", eyes: "iri", skin: "#f6d3b3" }),
   nazli: L({ gender: "k", head: 2, hair: "atkuyrugu", hairColor: "#3b2a20", outfit: "deri", outfitColor: "#3a3a44", nose: 1, brows: 2, mouth: "duz", eyes: "kisik", skin: "#eebf98", makeup: true, lip: "#8a2a3c", earrings: true }),
   nur: L({ gender: "k", head: 0, hair: "kesik", hairColor: "#e6e3dc", old: true, outfit: "ceket", outfitColor: "#8e4fa0", nose: 2, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#a8325e", chain: true, skin: "#f3c9a5" }),
-  duru: L({ gender: "k", head: 2, hair: "uzun", hairColor: "#d96a9a", outfit: "elbise", outfitColor: "#f2b134", nose: 3, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#d4505a", eyes: "iri", skin: "#eebf98" }),
+  duru: L({ gender: "k", head: 2, hair: "uzun", hairColor: "#d96a9a", outfit: "elbise", outfitColor: "#f2b134", nose: 3, brows: 1, mouth: "gulus", earrings: true, makeup: true, lip: "#d4505a", eyes: "iri", piercing: 1, skin: "#eebf98" }),
   arda: L({ head: 0, hair: "ibik", hairColor: "#f4d23c", outfit: "ceket", outfitColor: "#3c5fa8", nose: 1, brows: 1, mouth: "sirit", chain: true, facial: "kirli", skin: "#f6d3b3" }),
   bora: L({ head: 2, hair: "uzun", hairColor: "#3b2a20", outfit: "deri", outfitColor: "#2a2a33", nose: 2, brows: 3, mouth: "gulus", facial: "sakal", skin: "#eebf98" }),
   ozan: L({ head: 2, hair: "yanayatik", hairColor: "#1d1a1f", outfit: "deri", outfitColor: "#5a2a2a", nose: 1, brows: 0, mouth: "sirit", chain: true, glasses: true, shades: true, facial: "kirli", skin: "#d9a272" }),
   can: L({ head: 0, hair: "kivircik", hairColor: "#6b4428", outfit: "kapusonlu", outfitColor: "#ef7f2e", nose: 3, brows: 3, mouth: "acik", young: true, skin: "#f6d3b3" }),
-  kerem: L({ head: 2, hair: "kisa", hairColor: "#6b6560", outfit: "gomlek", outfitColor: "#7a2a2a", nose: 2, brows: 3, mouth: "asik", facial: "kirli", eyes: "uykulu", skin: "#f3c9a5", chain: true }),
+  kerem: L({ head: 2, hair: "yanayrik", hairColor: "#6b6560", outfit: "gomlek", outfitColor: "#7a2a2a", nose: 2, brows: 3, mouth: "asik", facial: "kirli", eyes: "uykulu", skin: "#f3c9a5", chain: true }),
   mesut: L({ head: 0, hair: "kisa", hairColor: "#2a211c", outfit: "deri", outfitColor: "#3a3a44", nose: 2, brows: 2, mouth: "duz", eyes: "kisik", facial: "kirli", skin: "#e8b991" }),
   leyla: L({ gender: "k", head: 1, hair: "topuz", hairColor: "#1c1714", outfit: "ceket", outfitColor: "#14141a", nose: 1, brows: 2, mouth: "duz", eyes: "normal", skin: "#e9c3a3", makeup: true, lip: "#6b1f2a", earrings: true, glasses: true }),
   // NPC yolları (v19)
@@ -45,7 +45,7 @@ export const CAST = {
   ajda: L({ gender: "k", head: 2, hair: "topuz", hairColor: "#e8cf8a", outfit: "elbise", outfitColor: "#5b1428", nose: 2, brows: 2, mouth: "duz", earrings: true, makeup: true, lip: "#8e1d32", chain: true, old: true, skin: "#f3d0b0", shades: true }),
   ali: L({ head: 3, hair: "kisa", hairColor: "#8a8580", outfit: "ceket", outfitColor: "#1c2230", nose: 4, brows: 1, mouth: "duz", facial: "biyik", glasses: true, old: true, skin: "#e8b48a" }),
   murat: L({ head: 0, hair: "kisa", hairColor: "#4a3426", outfit: "ceket", outfitColor: "#2d3e5c", nose: 0, brows: 1, mouth: "gulus", eyes: "iri", facial: "kirli", skin: "#eebf98" }),
-  ayhan: L({ head: 3, hair: "dazlak", hairColor: "#8a8580", outfit: "deri", outfitColor: "#18171c", nose: 4, brows: 2, mouth: "duz", eyes: "kisik", facial: "biyik", gray: true, old: true, chain: true, skin: "#c98c5e" }),
+  ayhan: L({ head: 3, hair: "dazlak", hairColor: "#8a8580", outfit: "deri", outfitColor: "#18171c", nose: 4, brows: 2, mouth: "duz", eyes: "kisik", facial: "biyik", gray: true, old: true, chain: true, tattoo: 1, skin: "#c98c5e" }),
 };
 export type CastKey = keyof typeof CAST;
 

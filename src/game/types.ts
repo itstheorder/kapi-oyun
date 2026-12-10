@@ -41,6 +41,11 @@ export interface Look {
   gray?: boolean; // sakalda hafif kırlar
   shades?: boolean; // güneş gözlüğü
   plain?: boolean; // desensiz, ciddi kıyafet (polis gibi)
+  // kalabalık çeşitliliği (kayıtta yok, görünüşten türetilir): çil, ben (1-3 yer), piercing (1 burun taşı, 2 burun halkası, 3 kaş halkası), boyunda dövme (1-3)
+  freckles?: boolean;
+  mole?: number;
+  piercing?: number;
+  tattoo?: number;
 }
 
 // Klinik üye kartı: kartın sahibi, fotoğrafı ve geçerlilik tarihi
