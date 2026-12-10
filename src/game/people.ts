@@ -15,13 +15,13 @@ const F_NAMES = ["Elif", "Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "
 const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Berk", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Eren", "Oğuz", "Yiğit", "Koray", "Kutay", "Hakan", "Murat", "Efe", "Doruk", "Batu"];
 export const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
 
-const F_HAIR: HairStyle[] = ["uzun", "uzun", "dalgali", "kakul", "topuz", "atkuyrugu", "kesik", "kesik", "afro", "orgu", "pixie", "uzun"];
-const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa", "kabarik", "ortaayrik", "erkektopuz", "kabarik"];
+const F_HAIR: HairStyle[] = ["uzun", "uzun", "dalgali", "kakul", "topuz", "atkuyrugu", "kesik", "kesik", "afro", "orgu", "pixie", "uzun", "kivircikuzun", "yantaraf"];
+const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa", "kabarik", "ortaayrik", "erkektopuz", "kabarik", "geritarama", "kirpi", "yanayrik"];
 const F_OUT: Outfit[] = ["elbise", "elbise", "tisort", "ceket", "deri", "triko", "gomlek"];
 const M_OUT: Outfit[] = ["tisort", "gomlek", "ceket", "kapusonlu", "deri", "triko"];
 const EYES: Eyes[] = ["normal", "normal", "iri", "kisik", "uykulu"];
 const MOUTHS: Mouth[] = ["gulus", "duz", "sirit", "acik", "asik", "gulus"];
-const FACIAL: Facial[] = ["yok", "yok", "yok", "biyik", "sakal", "kirli", "kecisakal", "kirli", "kisasakal", "palabiyik", "cenesakal", "vandyke"];
+const FACIAL: Facial[] = ["yok", "yok", "yok", "biyik", "sakal", "kirli", "kecisakal", "kirli", "kisasakal", "palabiyik", "cenesakal", "vandyke", "favori", "uzunsakal"];
 
 // yaşlı biri tişört/kapüşonlu giymez (kadın deri ceket de giymez); çekiliş sayısı aynı kalsın diye eşleme
 function ageWear(o: Outfit, g: Gender, old: boolean): Outfit {

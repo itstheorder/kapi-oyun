@@ -5,12 +5,16 @@ export type HairStyle =
   | "ibik" | "atkuyrugu" | "kesik" | "yanayatik" | "afro"
   // erkek: kabarık (yukarı taranmış), orta ayrık, açılmış (yanlar kalmış, yaşlı), erkek topuzu
   | "kabarik" | "ortaayrik" | "acilmis" | "erkektopuz"
+  // erkek: geriye taranmış, kirpi, yandan ayrık
+  | "geritarama" | "kirpi" | "yanayrik"
   // kadın: kâküllü uzun, dalgalı uzun, yandan örgü, kısa (pixie)
-  | "kakul" | "dalgali" | "orgu" | "pixie";
+  | "kakul" | "dalgali" | "orgu" | "pixie"
+  // kadın: uzun kıvırcık, yana taranmış uzun
+  | "kivircikuzun" | "yantaraf";
 export type Outfit = "tisort" | "gomlek" | "ceket" | "kapusonlu" | "elbise" | "deri" | "triko";
 export type Eyes = "normal" | "uykulu" | "iri" | "kisik";
 export type Mouth = "gulus" | "duz" | "sirit" | "acik" | "asik";
-export type Facial = "yok" | "biyik" | "sakal" | "kirli" | "kecisakal" | "kisasakal" | "palabiyik" | "cenesakal" | "vandyke";
+export type Facial = "yok" | "biyik" | "sakal" | "kirli" | "kecisakal" | "kisasakal" | "palabiyik" | "cenesakal" | "vandyke" | "favori" | "uzunsakal";
 
 export interface Look {
   gender: Gender;
@@ -37,7 +41,6 @@ export interface Look {
   gray?: boolean; // sakalda hafif kırlar
   shades?: boolean; // güneş gözlüğü
   plain?: boolean; // desensiz, ciddi kıyafet (polis gibi)
-  hood?: boolean; // deri ceketin altında kapüşonlu
 }
 
 // Klinik üye kartı: kartın sahibi, fotoğrafı ve geçerlilik tarihi

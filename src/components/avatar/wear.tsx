@@ -151,20 +151,7 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
       break;
     }
     case "deri": {
-      // altında kapüşonlu varsa: kapüşon boynun arkasında, yakada ip, göğüste baskı
-      const HOOD = "#1f1e24";
-      const tee = l.hood ? HOOD : p.d ? "#ece4d6" : "#2a2a33";
-      if (l.hood) {
-        back = <g>
-          <path d="M54,214 C46,182 68,162 100,162 C132,162 154,182 146,214 Z" fill={HOOD} {...o} />
-          <path d="M72,204 C72,182 84,174 100,174 C116,174 128,182 128,204 Z" fill="#0e0d12" />
-        </g>;
-        over = <g>
-          {rib("M74,196 Q100,216 126,196", ln, "#2c2b33", 6)}
-          <path d="M93,206 L92,222 M107,206 L108,222" stroke={ln} strokeWidth={4} fill="none" strokeLinecap="round" />
-          <path d="M93,206 L92,222 M107,206 L108,222" stroke="#e9e4da" strokeWidth={2} fill="none" strokeLinecap="round" />
-        </g>;
-      }
+      const tee = p.d ? "#ece4d6" : "#2a2a33";
       const lapL = "M86,194 L100,218 L82,240 L56,212 L68,199 Z";
       const lapR = "M114,194 L100,218 L122,234 L144,208 L132,198 Z";
       const lapFill = p.d ? lighten(p.oc, 0.1) : p.osh;
@@ -173,7 +160,6 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
       const snap = (x: number, y: number) => <circle key={x} cx={x} cy={y} r={2.4} fill={SILVER} stroke={ln} strokeWidth={1} />;
       under = base(p.oc, <>
         <path d="M86,194 L100,218 L114,194 Z" fill={tee} {...thin} />
-        {l.hood && <path d="M84,240 L90,236 L92,246 M95,236 L100,248 L104,236" stroke="#e9e4da" strokeWidth={3} fill="none" strokeLinecap="round" />}
         <path d={lapL} fill={lapFill} {...lo} />
         <path d={lapR} fill={lapFill} {...lo} />
         <path d={lapL} {...stitch} transform="translate(100 218) scale(0.84) translate(-100 -218)" />

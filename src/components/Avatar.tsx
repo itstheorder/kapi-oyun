@@ -36,6 +36,11 @@ const FRONT: Record<string, string> = {
   acilmis: "M47,104 C44,84 46,68 52,58 C55,56 58,58 59,62 C55,72 55,88 57,104 Z M153,104 C156,84 154,68 148,58 C145,56 142,58 141,62 C145,72 145,88 143,104 Z",
   kakul: "M44,108 C40,50 64,24 100,24 C136,24 160,50 156,108 L148,108 C148,90 147,80 143,72 C128,76 72,76 57,72 C53,80 52,90 52,108 Z",
   pixie: "M46,96 C40,54 64,28 100,28 C138,28 158,52 154,92 C148,70 136,58 118,56 C102,64 82,70 62,72 C55,78 50,86 46,96 Z",
+  geritarama: "M47,94 C43,52 64,24 100,24 C136,24 157,52 153,94 C151,78 149,64 142,52 C134,46 118,46 100,52 C82,46 66,46 58,52 C51,64 49,78 47,94 Z",
+  kirpi: "M48,90 C46,72 50,58 56,52 L52,42 L63,45 L64,33 L75,38 L80,26 L90,33 L99,21 L107,32 L117,25 L121,37 L132,32 L134,44 L146,41 L144,52 C150,60 154,74 152,90 C146,72 136,62 124,60 C108,58 92,58 76,60 C64,62 54,72 48,90 Z",
+  yanayrik: "M47,96 C42,56 62,28 100,28 C140,28 158,56 153,96 C150,74 142,62 130,58 C112,54 94,58 80,54 C76,62 66,66 58,70 C52,78 49,86 47,96 Z",
+  kivircikuzun: "M44,110 C36,96 42,84 46,78 C38,64 46,48 58,46 C58,32 72,24 84,28 C90,18 108,18 114,26 C126,20 142,28 142,40 C156,44 160,60 154,72 C162,82 160,98 156,110 L148,110 C150,96 146,84 140,76 C132,80 124,76 120,70 C110,78 98,76 92,70 C84,78 72,78 66,72 C58,78 54,88 52,110 Z",
+  yantaraf: "M44,108 C40,50 64,24 100,24 C136,24 160,50 156,108 L148,108 C148,88 146,76 140,68 C124,62 100,62 80,72 C68,78 58,88 52,108 Z",
 };
 FRONT.atkuyrugu = FRONT.topuz;
 FRONT.erkektopuz = FRONT.topuz;
@@ -50,6 +55,10 @@ const BACK: Record<string, string> = {
   orgu: "M134,92 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M138,108 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M134,124 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M138,140 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M134,156 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M138,172 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0",
 };
 BACK.kakul = BACK.uzun;
+BACK.yantaraf = BACK.uzun;
+BACK.kivircikuzun = "M38,100 C28,84 34,62 46,52 C44,30 70,14 100,16 C130,14 156,30 154,52 C166,62 172,84 162,100 C172,114 164,128 170,142 C178,158 166,172 172,186 C176,200 160,212 148,208 C134,216 118,210 100,214 C82,210 66,216 52,208 C40,212 24,200 28,186 C34,172 22,158 30,142 C36,128 28,114 38,100 Z";
+// ön saçın yanda bittiği yükseklik (saç kutusunda): favori buradan kulağın ortasına iner
+const SIDE: Record<string, number> = { geritarama: 94, kirpi: 90, yanayrik: 96, kisa: 94, kazinmis: 80, ibik: 80, yanayatik: 92, kivircik: 88, afro: 82, kabarik: 92, ortaayrik: 104, acilmis: 104, erkektopuz: 88 };
 
 function Avatar({ look, className, style, face }: { look: Look; className?: string; style?: React.CSSProperties; face?: boolean }) {
   const l = look;
@@ -70,7 +79,14 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   const sleepy = l.eyes === "uykulu" || l.drunk;
   const hidden = l.glasses && l.shades;
   // uzun ve küt saç kulağı örter: küpe saç tutamının alt ucuna kadar saçın altında kalır, yalnız altta kalan kısmı görünür
-  const earHid = !!fd && (l.hair === "uzun" || l.hair === "kesik" || l.hair === "kakul" || l.hair === "dalgali");
+  const earHid = !!fd && (l.hair === "uzun" || l.hair === "kesik" || l.hair === "kakul" || l.hair === "dalgali" || l.hair === "kivircikuzun" || l.hair === "yantaraf");
+  // kulak: kaş hizasının biraz altından burun ucuna. Kulağı örtmeyen saçta ön saç kafa hattının dışında kulağın
+  // üstünde kesilir (saç kulağın üstüne oturmasın); erkekte kulağın önünden favori iner.
+  const earTop = cy - 12;
+  const earClip = !!fd && !earHid;
+  const side = l.gender === "e" && l.hair !== "dazlak" && SIDE[l.hair] !== undefined ? SIDE[l.hair] + b.top - 34 : null;
+  const sbTop = side === null ? 0 : Math.min(cy - 16, side - 3);
+  const sbc = hc;
 
   // ifade çeşitliliği: aynı Look'tan türetilen karakter tikleri (bakış yönü, göz kapağı, kaş biçimi, ağız türü).
   // Kayıtta yok; kimlik fotoğrafında da aynı kişi aynı görünür.
@@ -157,6 +173,29 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   const mU = `C84,${my + 8} 92,${my + 12} 100,${my + 12} C108,${my + 12} 116,${my + 8} 114,${my - 3}`;
   const beardTop = `M-10,${cy - 14} L${b.x0 + 2},${cy - 12} Q${b.x0 + 8},${cy - 6} ${b.x0 + 8},${cy + 4} C${b.x0 + 9},${my - 6} 76,${my - 7} 86,${my - 3} ${mU} C124,${my - 7} ${b.x1 - 9},${my - 6} ${b.x1 - 8},${cy + 4} Q${b.x1 - 8},${cy - 6} ${b.x1 - 2},${cy - 12} L210,${cy - 14}`;
   const beardFill = `${beardTop} L210,260 L-10,260 Z`;
+  // yanak sınırı boyunca kıl uçları: eğriden örnek noktalar, her noktada yüze doğru küçük sivri tutam
+  const tufts = !(l.facial === "sakal" || l.facial === "kirli" || l.facial === "kisasakal" || l.facial === "favori" || l.facial === "uzunsakal") ? "" : (() => {
+    const q = (t: number, a: number[], c: number[], e: number[]) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * e[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * e[1]];
+    const cu = (t: number, a: number[], c1: number[], c2: number[], e: number[]) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * e[k]); };
+    const p0 = [b.x0 + 2, cy - 12], c0 = [b.x0 + 8, cy - 6], p1 = [b.x0 + 8, cy + 4], c1 = [b.x0 + 9, my - 6], c2 = [76, my - 7], p2 = [86, my - 3];
+    const pts: number[][] = [];
+    for (let i = 1; i <= 3; i++) pts.push(q(i / 4, p0, c0, p1));
+    for (let i = 0; i <= 6; i++) pts.push(cu(i / 7.5, p1, c1, c2, p2));
+    let d = "";
+    pts.forEach((p, i) => {
+      const nx = pts[Math.min(i + 1, pts.length - 1)], pv = pts[Math.max(i - 1, 0)];
+      let tx = nx[0] - pv[0], ty = nx[1] - pv[1];
+      const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
+      const nX = ty, nY = -tx; // yüze doğru
+      const h = 1.8 + ((i * 7) % 3) * 0.6;
+      for (const s of [1, -1]) {
+        const X = (x: number) => (s > 0 ? x : 200 - x);
+        const bx = p[0] - nX * 1.5, by = p[1] - nY * 1.5;
+        d += `M${X(bx - tx * 2.6)},${by - ty * 2.6} Q${X(p[0] + nX * h * 1.3)},${p[1] + nY * h * 1.3} ${X(bx + tx * 2.6)},${by + ty * 2.6} Z`;
+      }
+    });
+    return d;
+  })();
   let facial: JSX.Element | null = null;
   if (l.facial === "biyik") facial = stache;
   // ince bıyık (kısa sakal ve vandyke için)
@@ -165,11 +204,17 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   // sakal: yanaklar + çene; ağız çevresi (U) açık kalır. Kafa hattından taşmaz, yalnız çenenin altında hafif sarkar.
   const chinRx = (b.x1 - b.x0) * (l.head % 4 === 2 ? 0.21 : 0.3);
   const chin = `M${100 - chinRx},${b.bot - 6} A${chinRx},14 0 0,0 ${100 + chinRx},${b.bot - 6}`;
-  if (l.facial === "sakal") facial = <g>
+  const full = l.facial === "sakal" || l.facial === "uzunsakal";
+  if (full) facial = <g>
+    {/* uzun sakal çenenin altına sarkar, boynun önünü örter */}
+    {l.facial === "uzunsakal" && <g>
+      <path d={`M${100 - chinRx - 8},${b.bot - 18} Q${100 - chinRx - 4},${b.bot + 20} 100,${b.bot + 32} Q${100 + chinRx + 4},${b.bot + 20} ${100 + chinRx + 8},${b.bot - 18} Z`} fill={fhc} {...o} />
+      <path d={`M92,${b.bot + 8} q2,10 6,16 M108,${b.bot + 8} q-2,10 -6,16`} stroke={mix(fhc, ln, 0.45)} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+    </g>}
     <g clipPath={`url(#bd${id})`}>
-      {/* sakal yanakta keskin başlamasın: üstünde kirli sakal gibi açık bir geçiş bandı */}
-      <path d={beardFill} fill={fhc} opacity={0.3} transform="translate(0 -5)" />
       <path d={beardFill} fill={fhc} />
+      {/* sakal yanakta düz bir çizgiyle başlamasın: üst kenarda yüze doğru kısa kıl uçları */}
+      <path d={tufts} fill={fhc} />
     </g>
     <g clipPath={`url(#bl${id})`}><path d={H.d} fill="none" {...o} /></g>
     <path d={chin} fill="none" {...o} />
@@ -177,13 +222,15 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
     {l.gray && <path d={`M80,${my + 16} l2,5 M118,${my + 14} l-2,5 M100,${my + 20} l0,5`} stroke="#f4f1ea" strokeWidth={1.8} strokeLinecap="round" />}
     {stache}
   </g>;
-  if (l.facial === "kirli") facial = <g clipPath={`url(#hd${id})`}><path d={beardFill} fill={fhc} opacity={0.22} /></g>;
+  // favori: yanaklarda sakal, çene ve bıyık açık
+  if (l.facial === "favori") facial = <g clipPath={`url(#hd${id})`}><g clipPath={`url(#fv${id})`} fill={fhc}><path d={beardFill} /><path d={tufts} /></g></g>;
+  if (l.facial === "kirli") facial = <g clipPath={`url(#hd${id})`}><g opacity={0.22} fill={fhc}><path d={beardFill} /><path d={tufts} /></g></g>;
   // keçi sakal ağzın altından başlar (geniş gülüşte dişlere değmesin)
   const gt = my + (l.mouth === "gulus" ? (ms === 2 ? 15 : ms === 1 ? 9 : 11) : l.mouth === "acik" ? 10 : 6);
   const gt0 = Math.min(gt, b.bot - 14);
   // kısa sakal: yanak ve çene hattında sık kirli sakal, ince bıyık, çenede kısa tutam (fotoğraftaki Süleyman)
   if (l.facial === "kisasakal") facial = <g>
-    <g clipPath={`url(#hd${id})`}><path d={beardFill} fill={fhc} opacity={0.18} transform="translate(0 -4)" /><path d={beardFill} fill={fhc} opacity={0.42} /></g>
+    <g clipPath={`url(#hd${id})`}><g opacity={0.42} fill={fhc}><path d={beardFill} /><path d={tufts} /></g></g>
     {thin}{chinTuft(9)}
   </g>;
   // pala bıyık: uçları ağzın iki yanından çeneye doğru iner
@@ -207,8 +254,11 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
           <g clipPath={`url(#hp${id}${key})`}>
             <path d="M118,-20 C150,10 170,60 170,240 L240,240 L240,-20 Z" fill={hsh} />
             {!inner && l.hair !== "acilmis" && <path d="M66,44 C76,34 92,30 104,32" stroke={hhl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />}
+            {/* taranmış saçta tarak izleri, yandan ayrıkta ayrım çizgisi */}
+            {key === "f" && l.hair === "geritarama" && <path d="M64,50 C70,40 82,32 96,30 M82,48 C86,38 96,32 108,32 M102,50 C106,40 116,34 128,36 M120,48 C126,42 134,42 142,48" stroke={hhl} strokeOpacity={0.45} strokeWidth={2} fill="none" strokeLinecap="round" />}
+            {key === "f" && l.hair === "yanayrik" && <path d="M80,54 C78,44 76,36 78,28" stroke={hsh} strokeWidth={2.4} fill="none" strokeLinecap="round" />}
             {/* kır şakaklar (yaş) */}
-            {key === "f" && l.gray && !l.old && <path d="M40,74 Q50,74 56,84 Q58,96 56,110 L40,110 Z M160,74 Q150,74 144,84 Q142,96 144,110 L160,110 Z" fill="#cfcac2" opacity={0.6} />}
+            {key === "f" && l.gray && !l.old && <path d="M50,64 Q49,76 48.5,90 M54,56 Q51,64 51,74 M150,64 Q151,76 151.5,90 M146,56 Q149,64 149,74" stroke="#ddd8cf" strokeOpacity={0.75} strokeWidth={1.6} fill="none" strokeLinecap="round" />}
           </g>
           {!inner && stroke}
         </g>
@@ -224,11 +274,13 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
       <defs>
         <clipPath id={`hd${id}`}><path d={H.d} /></clipPath>
         {bd && <clipPath id={`hi${id}`}><path d={H.d} transform="translate(100 100) scale(0.97) translate(-100 -100)" /></clipPath>}
-        {l.facial === "sakal" && <clipPath id={`bd${id}`}><path d={H.d} /><path d={`${chin} Z`} /></clipPath>}
-        {l.facial === "sakal" && <clipPath id={`bl${id}`}><rect x={-50} y={cy - 4} width={300} height={b.bot - 6 - cy + 4} /></clipPath>}
+        {full && <clipPath id={`bd${id}`}><path d={H.d} /><path d={`${chin} Z`} /></clipPath>}
+        {full && <clipPath id={`bl${id}`}><rect x={-50} y={cy - 4} width={300} height={b.bot - 6 - cy + 4} /></clipPath>}
         {/* şapka varken saç şapkanın üstünden taşmasın: yalnız şapka kenarının altında kalan kısmı çizilir */}
+        {l.facial === "favori" && <clipPath id={`fv${id}`}><path d={`M-50,-50 L84,-50 L84,${my + 4} Q80,${my + 18} 70,${b.bot} L-50,300 Z M250,-50 L116,-50 L116,${my + 4} Q120,${my + 18} 130,${b.bot} L250,300 Z`} /></clipPath>}
         {l.facial === "cenesakal" && <clipPath id={`lo${id}`}><rect x={-50} y={cy + 2} width={300} height={300} /></clipPath>}
         {earHid && <clipPath id={`eh${id}`}><rect x={-50} y={Math.max((l.hair === "kesik" ? 116 : 108) + b.top - 34, cy + 16)} width={300} height={300} /></clipPath>}
+        {earClip && <clipPath id={`ec${id}`}><path d={`M-50,-100 L250,-100 L250,${earTop - 10} L${b.x1 + 8},${earTop - 8} Q${b.x1 + 2},${earTop - 4} ${b.x1 - 1.5},${earTop + 4} L${b.x1 - 1.5},400 L${b.x0 + 1.5},400 L${b.x0 + 1.5},${earTop + 4} Q${b.x0 - 2},${earTop - 4} ${b.x0 - 8},${earTop - 8} L-50,${earTop - 10} Z`} /></clipPath>}
         {l.cap && <clipPath id={`cf${id}`}><rect x={-50} y={b.top + 28} width={300} height={400} /></clipPath>}
         {l.cap && <clipPath id={`cb${id}`}><rect x={-50} y={b.top + 22} width={300} height={400} /></clipPath>}
       </defs>
@@ -243,14 +295,18 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {W.over}
         {A.chain}
         <g fill={sk} {...o}>
-          <path d={`M${b.x0 + 3},${cy - 6} C${b.x0 - 10},${cy - 10} ${b.x0 - 12},${cy + 14} ${b.x0 + 4},${cy + 14}`} />
-          <path d={`M${b.x1 - 3},${cy - 6} C${b.x1 + 10},${cy - 10} ${b.x1 + 12},${cy + 14} ${b.x1 - 4},${cy + 14}`} />
+          <path d={`M${b.x0 + 3},${cy - 8} C${b.x0 - 11},${cy - 13} ${b.x0 - 13},${cy + 15} ${b.x0 + 4},${cy + 15}`} />
+          <path d={`M${b.x1 - 3},${cy - 8} C${b.x1 + 11},${cy - 13} ${b.x1 + 13},${cy + 15} ${b.x1 - 4},${cy + 15}`} />
         </g>
-        <path d={`M${b.x0 - 2},${cy - 2} q-3,5 1,9 M${b.x1 + 2},${cy - 2} q3,5 -1,9`} stroke={ln} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+        <path d={`M${b.x0 - 2},${cy - 3} q-4,6 1,11 M${b.x1 + 2},${cy - 3} q4,6 -1,11`} stroke={ln} strokeWidth={1.8} fill="none" strokeLinecap="round" />
         <path d={H.d} fill={sk} />
         <g clipPath={`url(#hd${id})`}>
           <path d={`M${b.x1 - 10},${b.top} C${b.x1 + 6},${cy} ${b.x1 - 6},${b.bot - 10} 100,${b.bot + 4} L240,240 L240,0 Z`} fill={sh} opacity={0.55} />
           {fd && <path d={fd} transform={`${fit} translate(0 6)`} fill={sh} />}
+          {/* favori: kulağın önünde, kulak ortasına kadar */}
+          {side !== null && <g fill={sbc} opacity={l.hair === "ibik" && !l.cap ? 0.4 : 1}>
+            {[-1, 1].map((s) => { const x = s < 0 ? b.x0 : b.x1; return <path key={s} d={`M${x + s * 4},${sbTop - 40} L${x - s * 9},${sbTop - 40} C${x - s * 8},${sbTop - 6} ${x - s * 8},${cy - 4} ${x - s * 7},${cy} C${x - s * 6},${cy + 4} ${x - s * 5},${cy + 6} ${x - s * 4},${cy + 8} L${x + s * 4},${cy + 9} Z`} />; })}
+          </g>}
         </g>
         <path d={H.d} fill="none" {...o} />
         <g fill={l.drunk ? "#e2473b" : "#ff8a7a"} opacity={l.drunk ? 0.5 : l.makeup ? 0.32 : 0.16}>
@@ -272,7 +328,10 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {/* küpe kulağa takılı: önde saç varsa küpenin üstünü saç örter, yalnız sarkan kısmı görünür */}
         {earHid ? <g clipPath={`url(#eh${id})`}>{A.earrings}</g> : A.earrings}
         {stubble}
-        {fd && (l.cap ? <g clipPath={`url(#cf${id})`}>{hairPiece(fd, "f", !!bd)}</g> : hairPiece(fd, "f", !!bd))}
+        {fd && (() => {
+          const f = l.cap ? <g clipPath={`url(#cf${id})`}>{hairPiece(fd, "f", !!bd)}</g> : hairPiece(fd, "f", !!bd);
+          return earClip ? <g clipPath={`url(#ec${id})`}>{f}</g> : f;
+        })()}
         {l.hair === "dazlak" && <path d={`M${b.x0 + 22},${b.top + 18} Q${b.x0 + 30},${b.top + 8} ${b.x0 + 44},${b.top + 6}`} stroke="#fff" strokeOpacity={0.55} strokeWidth={4} fill="none" strokeLinecap="round" />}
         {A.glasses}
         {A.cap}
