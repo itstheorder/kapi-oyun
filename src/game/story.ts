@@ -2,7 +2,7 @@ import { t, srcText } from "../i18n";
 import type { CastKey } from "./cast";
 import { senetDue } from "./gear";
 
-export type Visual = "bar" | "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
+export type Visual = "bar" | "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj" | "senet" | "makbuz" | "kayit" | "kalem" | "zarfk";
 
 export interface ChoiceOption {
   key: string;
@@ -565,8 +565,8 @@ export function afterBortie4(name: string, flags: Flags = {}, money: { owed: num
     id: "b4",
     beats: [
       { place: t("story.afterBortie4.1"), who: "anlati", visual: "otopark", text: t("story.afterBortie4.2") },
-      { who: "anlati", visual: "otopark", text: t("story.afterBortie4.3") },
-      { who: "anlati", visual: "otopark", text: t("story.afterBortie4.4") },
+      { who: "anlati", visual: "zarfk", text: t("story.afterBortie4.3") },
+      { who: "anlati", visual: "kalem", text: t("story.afterBortie4.4") },
       ...(flags.nazli === "anlat" ? ([{ who: "anlati", text: t("story.afterBortie4.5") }] as Beat[]) : []),
       { who: "suleyman", text: t("story.afterBortie4.6", { name }) },
       { who: "suleyman", text: t("story.afterBortie4.7") },
@@ -671,7 +671,7 @@ export function afterKlinik2(repaid = 0): SceneDef {
   return {
     id: "k2",
     beats: [
-      { place: t("story.afterKlinik2.1"), who: "leyla", text: t("story.afterKlinik2.2") },
+      { place: t("story.afterKlinik2.1"), who: "leyla", visual: "senet", text: t("story.afterKlinik2.2") },
       { who: "leyla", text: t("story.afterKlinik2.3") },
       ...(repaid > 0
         ? ([
@@ -694,7 +694,7 @@ export function afterKlinik2(repaid = 0): SceneDef {
               cep: -due,
               gear: "senet",
               beats: [
-                { who: "leyla", text: t("story.afterKlinik2.9") },
+                { who: "leyla", visual: "makbuz", text: t("story.afterKlinik2.9") },
                 { who: "anlati", text: t("story.afterKlinik2.10") },
               ],
             },
@@ -829,12 +829,13 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
     id: "k5",
     beats: [
       { place: t("story.afterKlinik5.1"), who: "anlati", text: t("story.afterKlinik5.2") },
-      ...(hasRecorder ? ([{ who: "anlati", text: t("story.afterKlinik5.3") }] as Beat[]) : []),
+      ...(hasRecorder ? ([{ who: "anlati", visual: "kayit", text: t("story.afterKlinik5.3") }] as Beat[]) : []),
       { who: "profesor", text: t("story.afterKlinik5.4") },
       { who: "profesor", text: t("story.afterKlinik5.5") },
       { who: "profesor", text: t("story.afterKlinik5.6") },
       {
         who: "anlati",
+        visual: "zarfk",
         text: t("story.afterKlinik5.7"),
         choice: {
           id: "teklif",
@@ -908,7 +909,7 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
         ...trust.minus.slice(0, 3).map((x) => ({ who: "nazli", text: x }) as Beat),
         ...(trust.plus.length ? ([{ who: "nazli", text: t("story.finaleScene.7", { p0: trust.plus[0] }) }] as Beat[]) : []),
         { who: "nazli", text: t("story.finaleScene.8") },
-        ...(rec ? ([{ who: "anlati", text: t("story.finaleScene.9") }] as Beat[]) : []),
+        ...(rec ? ([{ who: "anlati", visual: "kayit", text: t("story.finaleScene.9") }] as Beat[]) : []),
       ];
 
   const tape = mic
@@ -928,7 +929,7 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
       : ([
           { who: "sen", text: t("story.finaleScene.17") },
           { who: "profesor", text: t("story.finaleScene.18") },
-          { place: t("story.finaleScene.19"), who: "anlati", text: t("story.finaleScene.20") },
+          { place: t("story.finaleScene.19"), who: "anlati", visual: "kayit", text: t("story.finaleScene.20") },
           { who: "anlati", text: t("story.finaleScene.21") },
           { who: "nazli", text: t("story.finaleScene.22") },
           { place: t("story.finaleScene.23"), who: "anlati", text: t("story.finaleScene.24") },
@@ -964,10 +965,10 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
       { place: t("story.finaleScene.48"), who: "anlati", visual: "ofis", text: t("story.finaleScene.49") },
       { who: "profesor", text: t("story.finaleScene.50") },
       { who: "profesor", text: t("story.finaleScene.51") },
-      { who: "anlati", text: t("story.finaleScene.52") },
+      { who: "anlati", visual: "kalem", text: t("story.finaleScene.52") },
       { who: "sen", text: t("story.finaleScene.53") },
       { who: "profesor", text: t("story.finaleScene.54") },
-      { who: "anlati", text: tape },
+      { who: "anlati", ...(rec && !mic ? { visual: "kayit" as const } : {}), text: tape },
       { who: "profesor", text: t("story.finaleScene.55") },
       { who: "profesor", text: t("story.finaleScene.56") },
       { who: "profesor", text: t("story.finaleScene.57") },
@@ -1113,6 +1114,38 @@ export function roleOf(who: Beat["who"], sceneId: string, beatsSoFar: Beat[]): s
 }
 
 // Görseli olmayan anlatı ekranında üst kısım boş kalmasın: yere ve metne göre uygun görsel
+// konuşanların arkasındaki yer: sahnenin geçtiği yer (Türkçe aslına bakılır). Yer belli değilse ya da telefonsa yok.
+export type SceneBd =
+  | "arkasoda" | "loca" | "bortie" | "klinik"
+  | "annev" | "annevGun" | "evin" | "karakol"
+  | "sokakBebek" | "sokakNis" | "arkakapi"
+  | "bar" | "otopark" | "sahilSafak" | "taksi"
+  | "ofis" | "ustkat" | "otel" | "yol";
+
+export function backdropFor(place: string): SceneBd | null {
+  const p = srcText(place).toLocaleLowerCase("tr-TR");
+  if (!p || p.startsWith("telefon") || p.includes("gizli numara")) return null;
+  if (p.includes("otopark")) return "otopark";
+  if (p.includes("taksi")) return "taksi";
+  if (p.includes("edirne")) return "yol";
+  if (p.includes("sahil yolu")) return "sahilSafak";
+  if (p.includes("sahil")) return "loca";
+  if (p.includes("arka kapı")) return "arkakapi";
+  if (p.includes("arka sokak")) return p.includes("nişantaşı") ? "sokakNis" : "sokakBebek";
+  if (p.includes("otel")) return "otel";
+  if (p.includes("üst kat")) return "ustkat";
+  if (p.includes("ofis")) return "ofis";
+  if (/(^|, )bar(,|$)/.test(p)) return "bar";
+  if (p.includes("karakol")) return "karakol";
+  if (p.includes("kadıköy") && p.includes("evin")) return "evin";
+  if (p.includes("moda, ev")) return /öğle|pazar|ertesi gün/.test(p) ? "annevGun" : "annev";
+  if (p.includes("arka soda") || p.includes("moda")) return "arkasoda";
+  if (p.includes("loca") || p.includes("bebek")) return "loca";
+  if (p.includes("bortie") || p.includes("maslak")) return "bortie";
+  if (p.includes("klinik") || p.includes("nişantaşı")) return "klinik";
+  return null;
+}
+
 export function sceneVisualFor(place: string, text: string): Visual {
   // dil ne olursa olsun Türkçe aslına bakılır
   const p = srcText(place).toLocaleLowerCase("tr-TR");

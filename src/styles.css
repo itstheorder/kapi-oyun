@@ -1129,3 +1129,54 @@ body { line-height: 1.35; }
 
 /* girişi daha önce oynamış oyuncu için: sol üst köşede, ses butonunun karşısında */
 .skip-btn { position: absolute; top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); left: 14px; z-index: 6; background: rgba(15,13,19,.7); color: #f3e9d2; border: 2px solid rgba(243,233,210,.45); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 14px; }
+
+/* hikaye sahnesi: yerin arka planı, konuşan iki kişi */
+.scene-stage { position: relative; }
+.scene-bd { position: absolute; left: -20px; right: -20px; top: -62px; bottom: -40px; z-index: 0; pointer-events: none; animation: fadeIn .5s;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.scene-bd .bd { width: 100%; height: 100%; display: block; filter: blur(1px) saturate(.95) brightness(.78); }
+.scene-place { text-shadow: 0 1px 3px #000, 0 0 10px #000; z-index: 1; }
+.scene-visual { position: relative; z-index: 1; }
+.scene-people { position: relative; z-index: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; animation: pop .3s ease-out; }
+.scene-people .scene-face { animation: none; transition: filter .25s, transform .25s; transform-origin: 50% 100%; }
+.scene-people.two .scene-face { width: 52%; max-width: 215px; }
+.scene-people.two .scene-face + .scene-face { margin-left: -14%; }
+.scene-face.talk { z-index: 1; }
+.scene-face.listen { z-index: 0; transform: scale(.88); filter: brightness(.92) blur(.7px) drop-shadow(0 10px 16px rgba(0,0,0,.5)); } /* karartma ten rengini değiştiriyordu: dinleyen biraz geride ve flu */
+.scene-face.hush { filter: drop-shadow(0 10px 16px rgba(0,0,0,.5)); }
+.scene .snd.corner { z-index: 6; }
+
+/* nesne görselleri: senet, makbuz, ses kayıt cihazı, dolma kalem, kapalı zarf */
+.v-zarf.closed .v-zarf-flap { height: 86px; }
+.v-senet { position: relative; width: 270px; background: #efe6cf; color: #2a2418; padding: 14px 16px 16px; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 16px 30px rgba(0,0,0,.55); font-family: var(--mono); font-size: 12.5px; line-height: 1.4;
+  background-image: repeating-linear-gradient(0deg, transparent 0 21px, rgba(42,36,24,.08) 21px 22px); }
+.v-senet::before { content: ""; position: absolute; inset: 5px; border: 1.5px solid rgba(122,90,40,.45); pointer-events: none; }
+.v-senet-head { text-align: center; font-weight: 800; letter-spacing: .3em; font-size: 18px; color: #5a3a14; margin-bottom: 6px; }
+.v-senet-line { font-style: italic; margin-bottom: 8px; }
+.v-senet-row { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; }
+.v-senet-row span { color: #6a5a40; min-width: 64px; }
+.v-senet-sign { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.v-senet-sign span { color: #6a5a40; min-width: 64px; }
+.v-senet-sign svg { width: 110px; height: 36px; }
+.v-senet-stamp { position: absolute; right: 14px; bottom: 30px; color: #b3261e; border: 2px solid #b3261e; border-radius: 4px; padding: 1px 8px; font-weight: 800; transform: rotate(-12deg); opacity: .7; letter-spacing: .1em; }
+.v-makbuz { position: relative; width: 240px; background: #f6f3ea; color: #1d1a14; padding: 12px 14px 22px; transform: rotate(4deg); box-shadow: 0 16px 30px rgba(0,0,0,.55); font-family: var(--mono); font-size: 13px;
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 100%, 84% 94%, 76% 100%, 68% 94%, 60% 100%, 52% 94%, 44% 100%, 36% 94%, 28% 100%, 20% 94%, 12% 100%, 4% 94%, 0 100%); }
+.v-makbuz-head { font-weight: 800; text-align: center; border-bottom: 1.5px dashed #8a8270; padding-bottom: 6px; margin-bottom: 6px; letter-spacing: .06em; }
+.v-makbuz-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.v-makbuz-row span { color: #6a6458; }
+.v-makbuz-stamp { margin: 12px auto 0; width: max-content; color: #1f6a46; border: 2.5px solid #1f6a46; border-radius: 6px; padding: 2px 12px; font-weight: 800; font-size: 17px; transform: rotate(-8deg); letter-spacing: .12em; }
+.v-rec { width: 120px; height: 220px; background: linear-gradient(90deg, #2a2a30, #3a3a42 40%, #1e1e24); border-radius: 22px; border: 3px solid #0e0e12; box-shadow: 0 18px 34px rgba(0,0,0,.6); padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; align-items: center; transform: rotate(6deg); }
+.v-rec-screen { width: 100%; background: #9fb8a0; color: #12200f; border-radius: 6px; padding: 6px 8px; font-family: var(--mono); display: flex; align-items: center; gap: 6px; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.v-rec-screen span { font-weight: 800; font-size: 12px; }
+.v-rec-screen b { margin-left: auto; font-size: 13px; }
+.v-rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #e02424; box-shadow: 0 0 8px #ff3a3a; animation: recBlink 1.1s steps(1) infinite; }
+@keyframes recBlink { 50% { opacity: .15; } }
+.v-rec-wave { display: flex; align-items: center; gap: 2px; height: 22px; }
+.v-rec-wave i { width: 3px; background: #9fb8a0; border-radius: 2px; animation: recWave .9s ease-in-out infinite alternate; }
+@keyframes recWave { to { transform: scaleY(.35); } }
+.v-rec-grill { width: 70px; height: 60px; border-radius: 10px; background: radial-gradient(circle, #0e0e12 1.6px, transparent 2px) 0 0 / 8px 8px; opacity: .8; }
+.v-rec-btns { display: flex; gap: 10px; margin-top: auto; }
+.v-rec-btns i { width: 18px; height: 18px; border-radius: 50%; background: #50505a; border: 2px solid #0e0e12; }
+.v-rec-btns i.red { background: #b3261e; }
+.v-pen { width: 300px; filter: drop-shadow(0 14px 18px rgba(0,0,0,.55)); }
+.v-pen svg { width: 100%; display: block; }

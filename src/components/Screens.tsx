@@ -6,9 +6,10 @@ import type { VenueKey } from "../game/types";
 import { Fragment, useEffect, useState } from "react";
 import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
+import SceneBackdrop from "./scene/SceneBackdrop";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, roleOf, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, roleOf, FINAL_MESSAGES, ENDINGS, sceneVisualFor, backdropFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { epilogue } from "../game/arcs";
 import { DEMO } from "../edition";
@@ -197,6 +198,10 @@ const SKIPPABLE = new Set(["intro", "brifing"]);
 export const PLAYED_KEY = "kapi-played";
 const playedBefore = () => { try { return localStorage.getItem(PLAYED_KEY) === "1"; } catch { return false; } };
 
+// arka plan yeri zaten gösterdiğinde ayrıca çizilmeyen yer görselleri; mekan dış görselleri yalnız açıkça istendiğinde çıkar
+const PLACE_V = new Set(["sokak", "sahil", "taksi", "ev", "bar", "ofis", "otopark", "arkakapi"]);
+const VENUE_V = new Set(["arkasoda", "locadis", "bortiedis", "klinikdis"]);
+
 export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void; cep?: number }) {
   // para şartı seçim anındaki cebe göre
   const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? t("ui.Screens.Scene.1", { p0: o.needCep.toLocaleString("tr-TR") }) : undefined);
@@ -219,11 +224,27 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   const waiting = !!b.choice && !picked[i];
   // seçim anında sahne boş kalmasın: son konuşan kişi ya da son görsel ekranda kalır
   let stageBeat: Beat = b;
+  let stageIdx = i;
   if (b.choice && b.who === "anlati" && !b.visual)
-    for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; break; }
-  // anlatı ekranında görsel yoksa yere göre ortam görseli
-  if (stageBeat === b && b.who === "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: sceneVisualFor(place, b.text) };
-  else if (stageBeat.who === "anlati" && !stageBeat.visual) stageBeat = { ...stageBeat, visual: sceneVisualFor(place, stageBeat.text) };
+    for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; stageIdx = k; break; }
+  // sahnenin geçtiği yer konuşanların arkasında durur; yer görseli (sokak, ev, ofis...) artık bu arka plan
+  const bd = backdropFor(place);
+  let segStart = 0;
+  for (let k = i; k >= 0; k--) if (beats[k].place) { segStart = k; break; }
+  let segEnd = beats.length;
+  for (let k = i + 1; k < beats.length; k++) if (beats[k].place) { segEnd = k; break; }
+  let quiet = false;
+  if (stageBeat.who === "anlati") {
+    const auto = !stageBeat.visual;
+    const v = stageBeat.visual ?? sceneVisualFor(place, stageBeat.text);
+    if (bd && (PLACE_V.has(v) || (auto && VENUE_V.has(v)))) {
+      // anlatı konuşmanın ortasındaysa az önce konuşanlar sahnede kalır, sessizce
+      stageBeat = { ...stageBeat, visual: undefined };
+      for (let k = stageIdx - 1; k >= segStart; k--)
+        if (beats[k].visual) break;
+        else if (beats[k].who !== "anlati") { stageBeat = beats[k]; stageIdx = k; quiet = true; break; }
+    } else if (auto) stageBeat = { ...stageBeat, visual: v };
+  }
   // gizli numaradan telefon görüşmesi: konuşulurken telefon ekranı kalır, süre işler
   let clock = "05:10";
   for (let k = 0; k <= i; k++) {
@@ -238,8 +259,20 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     }
     if (b.who !== "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: "gorusme" };
   }
-  const stageLook: Look | null =
-    stageBeat.who === b.who && stageBeat.text === b.text ? look : lookOf(stageBeat.who);
+  // iki kişi konuşuyorsa ikisi de sahnede: konuşan önde ve aydınlık, dinleyen yanında, gölgede
+  const speaker = !stageBeat.visual && stageBeat.who !== "anlati" ? stageBeat.who : null;
+  let partner: Beat["who"] | null = null;
+  if (speaker && !talkLook) {
+    const other = (k: number) => beats[k].who !== "anlati" && beats[k].who !== speaker && !beats[k].visual;
+    for (let k = stageIdx - 1; k >= segStart && !partner; k--) if (other(k)) partner = beats[k].who;
+    for (let k = stageIdx + 1; k < segEnd && !partner; k++) if (other(k)) partner = beats[k].who;
+  }
+  // yerleri sabit: sen hep solda, yoksa sahneye önce giren solda
+  let cast: Beat["who"][] = speaker ? [speaker] : [];
+  if (speaker && partner) {
+    const first = (w: Beat["who"]) => { for (let k = segStart; k < segEnd; k++) if (beats[k].who === w) return k; return segEnd; };
+    cast = speaker === "sen" ? [speaker, partner] : partner === "sen" ? [partner, speaker] : first(partner) < first(speaker) ? [partner, speaker] : [speaker, partner];
+  }
   // isim ortaya çıktığı an
   useEffect(() => {
     if (stageBeat.visual === "oner" && (i === 0 || beats[i - 1].visual !== "oner")) sound.sfx("bad");
@@ -269,14 +302,22 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
       {canSkip && <button className="skip-btn" onClick={(e) => { e.stopPropagation(); sound.sfx("page"); onDone(); }}>{t("ui.Screens.Scene.skip")}</button>}
       <div className="scene-place" key={place}>{place}</div>
       <div className="scene-stage">
+        {bd && <SceneBackdrop k={bd} key={bd} />}
         {stageBeat.visual ? (
           <div className="scene-visual" key={stageBeat.visual}>
             <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} talkLook={talkLook} time={clock} callKey={`${def.id}|${place}`} text={gtext(stageBeat.text, player.gender)} />
           </div>
         ) : (
-          stageLook && (
-            <div className={`scene-face ${stageBeat.who === "sen" ? "me" : ""}`} key={stageBeat.who}>
-              <Avatar look={stageLook} />
+          cast.length > 0 && (
+            <div className={`scene-people ${cast.length > 1 ? "two" : ""}`} key={cast.length > 1 ? [...cast].sort().join("+") : cast[0]}>
+              {cast.map((w) => {
+                const lk = lookOf(w);
+                return lk && (
+                  <div className={`scene-face ${w === "sen" ? "me" : ""} ${cast.length > 1 ? (w === speaker && !quiet ? "talk" : "listen") : quiet ? "hush" : ""}`} key={w}>
+                    <Avatar look={lk} />
+                  </div>
+                );
+              })}
             </div>
           )
         )}
