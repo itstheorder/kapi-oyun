@@ -1,7 +1,7 @@
 import { t } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Night from "./components/Night";
-import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop } from "./components/Screens";
+import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, Unlock } from "./components/Screens";
 import Notebook, { NotebookButton } from "./components/Notebook";
 import { buildNight, VENUES } from "./game/nights";
 import { finaleScene, type SceneDef, type ChoiceOption } from "./game/story";
@@ -14,6 +14,10 @@ import {
 } from "./game/flow";
 import { sound } from "./audio";
 import { DEMO } from "./edition";
+import { App as CapApp } from "@capacitor/app";
+import { IS_NATIVE } from "./native";
+import { closeTop, useBack } from "./back";
+import { needsUnlock, refreshOwned } from "./unlock";
 import type { NightResult, VenueKey } from "./game/types";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -32,6 +36,23 @@ export default function App() {
   const [nbOpen, setNbOpen] = useState(false);
   const [nbSeen, setNbSeen] = useState(0);
   const [run, setRun] = useState(0);
+  // Android geri tuşu: oyundayken önce "Çıkılsın mı?" sorulur
+  const [quitAsk, setQuitAsk] = useState(false);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  useBack(quitAsk, () => setQuitAsk(false));
+  useEffect(() => {
+    if (!IS_NATIVE) return;
+    void refreshOwned();
+    const sub = CapApp.addListener("backButton", () => {
+      if (closeTop()) return;
+      if (phaseRef.current.k === "title") void CapApp.exitApp();
+      else setQuitAsk(true);
+    });
+    return () => {
+      void sub.then((h) => h.remove());
+    };
+  }, []);
   const upd = (f: (s: GameState) => Partial<GameState>) => setG((s) => ({ ...s, ...f(s) }));
 
   const player = PLAYER_LOOKS[g.look] ?? PLAYER_LOOKS[0];
@@ -124,6 +145,12 @@ export default function App() {
 
   function enterPhase(p: Phase) {
     const introOf = p.k === "scene" ? venueOfIntro(p.def.id) : null;
+    // uygulamada Arka Soda ücretsiz; Loca'ya geçerken tam oyun alınmamışsa satın alma ekranı.
+    // Kayıt noktası değişmez: "Sonra" deyip dönen oyuncu Arka Soda'nın kapanışından devam eder.
+    if (introOf === "loca" && needsUnlock()) {
+      go({ k: "unlock", next: p });
+      return;
+    }
     if (introOf) {
       // mekan kapanınca bir sonrakine geçerken sayaçlar sıfırlanır
       const prev = VENUES[VENUE_ORDER[VENUE_ORDER.indexOf(introOf) - 1]];
@@ -231,7 +258,7 @@ export default function App() {
               onNotebook={openNb}
               gear={g.gear}
               onFlag={(id, v) => upd((s) => ({ flags: { ...s.flags, [id]: v } }))}
-              paused={nbOpen}
+              paused={nbOpen || quitAsk}
             />
           )}
           {phase.k === "summary" && (
@@ -278,9 +305,30 @@ export default function App() {
               }}
             />
           )}
+          {phase.k === "unlock" && (
+            <Unlock
+              onUnlocked={() => enterPhase(phase.next)}
+              onLater={() => {
+                setSaved(loadSave());
+                go({ k: "title" });
+              }}
+            />
+          )}
           {phase.k === "phone" && <Phone items={g.items} onDone={() => enterPhase(phase.next)} />}
           {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} demo={DEMO} onRestart={restart} />}
         </div>
+        {quitAsk && (
+          <div className="ask-wrap" onClick={() => setQuitAsk(false)}>
+            <div className="ask paper" onClick={(e) => e.stopPropagation()}>
+              <div className="paper-head">{t("ui.App.quit.1")}</div>
+              <p className="end-note">{phase.k === "night" ? t("ui.App.quit.night") : t("ui.App.quit.other")}</p>
+              <div className="ask-row">
+                <button className="link-btn dark" onClick={() => setQuitAsk(false)}>{t("ui.App.quit.stay")}</button>
+                <button className="big-btn" onClick={() => void CapApp.exitApp()}>{t("ui.App.quit.go")}</button>
+              </div>
+            </div>
+          </div>
+        )}
         {nbOpen && <Notebook clues={g.clues} flags={g.flags} debt={g.debt} player={player} onClose={() => setNbOpen(false)} />}
       </div>
     </div>

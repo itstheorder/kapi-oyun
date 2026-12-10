@@ -1,10 +1,13 @@
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { sound, useSoundSettings } from "../audio";
+import { CAN_BUZZ } from "../haptics";
+import { useBack } from "../back";
 
 export default function SoundButton({ className }: { className?: string }) {
   const s = useSoundSettings();
   const [open, setOpen] = useState(false);
+  useBack(open, () => setOpen(false));
   const off = !s.music && !s.sfx && !s.crowd;
   // dışarı dokununca kapanır
   useEffect(() => {
@@ -37,6 +40,11 @@ export default function SoundButton({ className }: { className?: string }) {
           <button className={s.crowd ? "on" : ""} onClick={() => sound.toggle("crowd")}>
             <span>{t("ui.SoundButton.SoundButton.4")}</span><i />
           </button>
+          {CAN_BUZZ && (
+            <button className={s.vibe ? "on" : ""} onClick={() => sound.toggle("vibe")}>
+              <span>{t("ui.SoundButton.SoundButton.5")}</span><i />
+            </button>
+          )}
         </div>
       )}
     </div>

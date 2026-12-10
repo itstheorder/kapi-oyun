@@ -6,6 +6,7 @@ import { visibleEntries } from "../game/notebook";
 import { knownPeople } from "../game/arcs";
 import { gtext } from "../game/gender";
 import type { Look } from "../game/types";
+import { useBack } from "../back";
 
 export default function Notebook({ clues, flags, debt, player, onClose }: { clues: string[]; flags: Record<string, string>; debt: number; player: Look; onClose: () => void }) {
   const [tab, setTab] = useState<"kisi" | "ipucu" | "tanidik">("kisi");
@@ -19,6 +20,7 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
     setClosing(true);
     setTimeout(onClose, 220);
   };
+  useBack(true, close);
   return (
     <div className={`nb-wrap ${closing ? "closing" : ""}`} onClick={close}>
       <div className="nb" onClick={(e) => e.stopPropagation()}>
