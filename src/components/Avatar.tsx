@@ -79,7 +79,7 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         <ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffaf0" {...o} strokeWidth={2.2} />
         <circle cx={px} cy={ey + 1.5 + gaze[1]} r={pr} fill={ln} />
         {lid === 1 && <path d={`M${x - rx},${ey - ry * 0.25} A${rx},${ry} 0 0,1 ${x + rx},${ey - ry * 0.25} Z`} fill={sk} {...o} strokeWidth={2.2} />}
-        {lid === 2 && happy && <path d={`M${x - rx - 1},${ey + ry * 0.75} Q${x},${ey + ry * 0.35} ${x + rx + 1},${ey + ry * 0.75}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
+        {lid === 2 && happy && <path d={`M${x - rx * 0.8},${ey + ry + 5} Q${x},${ey + ry + 1} ${x + rx * 0.8},${ey + ry + 5}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
         {sleepy && <path d={`M${x - rx},${ey} A${rx},${ry} 0 0,1 ${x + rx},${ey} Z`} fill={sk} {...o} strokeWidth={2.2} />}
         {l.makeup && !sleepy && <path d={`M${x + s * rx * 0.7},${ey - ry * 0.7} l${s * 5},-4 M${x + s * rx},${ey - ry * 0.2} l${s * 6},-2`} {...o} strokeWidth={2.2} fill="none" />}
       </g>
