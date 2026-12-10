@@ -15,13 +15,13 @@ const F_NAMES = ["Elif", "Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "
 const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Berk", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Eren", "Oğuz", "Yiğit", "Koray", "Kutay", "Hakan", "Murat", "Efe", "Doruk", "Batu"];
 export const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
 
-const F_HAIR: HairStyle[] = ["uzun", "uzun", "uzun", "topuz", "atkuyrugu", "kesik", "kesik", "afro"];
-const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa"];
+const F_HAIR: HairStyle[] = ["uzun", "uzun", "dalgali", "kakul", "topuz", "atkuyrugu", "kesik", "kesik", "afro", "orgu", "pixie", "uzun", "kivircikuzun", "yantaraf"];
+const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa", "kabarik", "ortaayrik", "erkektopuz", "kabarik", "geritarama", "kirpi", "yanayrik"];
 const F_OUT: Outfit[] = ["elbise", "elbise", "tisort", "ceket", "deri", "triko", "gomlek"];
 const M_OUT: Outfit[] = ["tisort", "gomlek", "ceket", "kapusonlu", "deri", "triko"];
 const EYES: Eyes[] = ["normal", "normal", "iri", "kisik", "uykulu"];
 const MOUTHS: Mouth[] = ["gulus", "duz", "sirit", "acik", "asik", "gulus"];
-const FACIAL: Facial[] = ["yok", "yok", "biyik", "sakal", "kirli", "kecisakal", "kirli"];
+const FACIAL: Facial[] = ["yok", "yok", "yok", "biyik", "sakal", "kirli", "kecisakal", "kirli", "kisasakal", "palabiyik", "cenesakal", "vandyke", "favori", "uzunsakal"];
 
 // yaşlı biri tişört/kapüşonlu giymez (kadın deri ceket de giymez); çekiliş sayısı aynı kalsın diye eşleme
 function ageWear(o: Outfit, g: Gender, old: boolean): Outfit {
@@ -32,15 +32,38 @@ function ageWear(o: Outfit, g: Gender, old: boolean): Outfit {
   return o;
 }
 
+// Kalabalık sıradan durmasın ama yaşına ve tipine uysun. Hepsi çekilen değerlerden türetilir (ek çekiliş yok),
+// gecelerin kalabalığı, kasası ve kapı kuralları aynı kalır. Kimlik fotoğrafı aynı görünüşten çıkar.
+const DYED = ["#d96a9a", "#4a7fd0", "#e8e0c8", "#d0602a", "#8e4fa0", "#2f8f83"];
+const AGED_M: Partial<Record<HairStyle, HairStyle>> = { ibik: "yanayrik", erkektopuz: "geritarama", kirpi: "kisa", kabarik: "ortaayrik" };
+const YOUNG_M: Partial<Record<HairStyle, HairStyle>> = { geritarama: "kirpi", yanayatik: "kabarik" };
+function flavor(l: Look, age: number): Look {
+  const h = (l.skin.charCodeAt(2) * 7 + l.head * 13 + l.nose * 29 + l.brows * 31 + l.hair.length * 17 + l.outfitColor.charCodeAt(3) * 11 + age * 3) % 1009;
+  const out = { ...l };
+  if (l.gender === "e" && age >= 40 && AGED_M[l.hair]) out.hair = AGED_M[l.hair]!;
+  if (l.gender === "e" && age <= 25 && h % 2 && YOUNG_M[l.hair]) out.hair = YOUNG_M[l.hair]!;
+  if (l.gender === "k" && age >= 45 && l.hair === "orgu") out.hair = "topuz";
+  if (age <= 22 && (l.facial === "uzunsakal" || l.facial === "favori")) out.facial = "kirli";
+  if (age >= 45 && !l.old) out.gray = true;
+  if (age <= 32 && !l.old && h % (l.gender === "k" ? 6 : 10) === 0) out.hairColor = DYED[(h >> 3) % DYED.length];
+  const light = l.skin === "#f6d3b3" || l.skin === "#f3c9a5" || l.skin === "#eebf98";
+  if (light && h % 7 === 3) out.freckles = true;
+  if (h % 9 === 4) out.mole = 1 + ((h >> 2) % 3);
+  if (age <= 35 && h % 11 === 5) out.piercing = 1 + ((h >> 4) % 3);
+  if (age <= 45 && h % 13 === 6) out.tattoo = 1 + ((h >> 3) % 3);
+  return out;
+}
+
 export function randomLook(r: Rng, gender: Gender, age: number, extra: Partial<Look> = {}): Look {
   const old = age >= 55;
   const young = age <= 19;
   const hair = r.pick(gender === "k" ? F_HAIR : M_HAIR);
-  return {
+  return { ...flavor({
     gender,
     skin: r.pick(SKINS),
     head: r.int(0, 3),
-    hair: old && gender === "e" && r.chance(0.5) ? "dazlak" : hair,
+    // yaşlı erkeğin yarısı kel; kellerin bir kısmında yanlar kalmış (açılmış)
+    hair: old && gender === "e" && r.chance(0.5) ? (hair.length % 2 ? "acilmis" : "dazlak") : hair,
     hairColor: old ? r.pick(["#bdbab4", "#e6e3dc", "#8a8580"]) : r.pick(HAIRS),
     eyes: r.pick(EYES),
     brows: r.int(0, 3),
@@ -58,8 +81,7 @@ export function randomLook(r: Rng, gender: Gender, age: number, extra: Partial<L
     old,
     young,
     drunk: false,
-    ...extra,
-  };
+  }, age), ...extra };
 }
 
 export function randomName(r: Rng, g: Gender) {
@@ -141,6 +163,13 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
   }
   const items = pocket(r, look);
   if (o.weapon) items.push(o.weapon);
+  const spend = r.int(3, 9) * 400;
+  const vibe = r.int(0, 2);
+  // yüz ifadesi kişinin tavrına uysun: huysuz gülmez, güler yüzlü asık durmaz (çekiliş yok)
+  if (!o.look?.mouth) {
+    if (vibe === 0 && (look.mouth === "gulus" || look.mouth === "sirit")) look.mouth = look.nose % 2 ? "duz" : "asik";
+    if (vibe === 2 && look.mouth === "asik") look.mouth = "sirit";
+  }
   return {
     key,
     name: card && !o.fakeId ? card.name : name,
@@ -153,8 +182,8 @@ export function makePerson(r: Rng, key: string, o: PersonOpts = {}): Person {
     blacklisted: false,
     items,
     weapon: !!o.weapon,
-    spend: r.int(3, 9) * 400,
-    vibe: r.int(0, 2),
+    spend,
+    vibe,
   };
 }
 

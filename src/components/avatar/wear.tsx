@@ -79,16 +79,19 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
     }
     case "kapusonlu": {
       const string = p.d ? "#f4efe6" : lighten(p.oc, 0.6);
-      back = <path d="M52,216 C44,182 66,160 100,160 C134,160 156,182 148,216 Z" fill={p.osh} {...o} />;
+      // kapüşon boynun arkasında durur; iç gölgesi de boynun arkasında kalır (önde yarım daire gibi duruyordu)
+      back = <g>
+        <path d="M52,216 C44,182 66,160 100,160 C134,160 156,182 148,216 Z" fill={p.osh} {...o} />
+        <path d="M72,204 C72,180 84,172 100,172 C116,172 128,180 128,204 Z" fill={mix(p.osh, "#120a14", 0.5)} />
+      </g>;
       under = base(p.oc, <>
-        <path d="M70,232 Q100,214 130,232 L128,242 Q100,226 72,242 Z" fill={p.acc} {...thin} />
+        <path d="M76,226 L124,226 L124,235 L76,235 Z" fill={p.acc} {...thin} />
         {cp(<path d={both("M0,244 L50,248 M0,252 L50,256")} stroke={p.acc} strokeWidth={4} fill="none" />)}
         <path d="M58,280 C60,254 66,248 74,248 L126,248 C134,248 140,254 142,280" {...io} fill={mix(p.oc, "#2a1430", 0.1)} />
         <path d="M66,254 Q70,266 68,280 M134,254 Q130,266 132,280" {...det} />
         {seams}
       </>);
       over = <g>
-        <path d="M72,198 C72,180 84,172 100,172 C116,172 128,180 128,198 Q100,214 72,198 Z" fill={mix(p.osh, "#120a14", 0.5)} />
         {rib("M70,195 Q100,222 130,195", ln, p.acc, 8)}
         <path d="M91,208 L89,232 M109,208 L111,232" stroke={ln} strokeWidth={4.6} fill="none" strokeLinecap="round" />
         <path d="M91,208 L89,232 M109,208 L111,232" stroke={string} strokeWidth={2.4} fill="none" strokeLinecap="round" />
@@ -179,8 +182,9 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
     case "triko": {
       const zz = Array.from({ length: 26 }, (_, i) => `${i * 8},${i % 2 ? 220 : 230}`).join(" L");
       under = base(p.oc, <>
-        {cp(<g>{Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${4 + i * 8},246 L${4 + i * 8},280`} stroke={p.dl} strokeWidth={1.3} opacity={0.4} />)}</g>)}
-        {cp(<g>
+        {cp(<g>{Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${4 + i * 8},${l.plain ? 200 : 246} L${4 + i * 8},280`} stroke={p.dl} strokeWidth={1.3} opacity={0.4} />)}</g>)}
+        {/* desensiz (plain): yalnız örgü dokusu, göğüs bandı yok */}
+        {!l.plain && cp(<g>
           <rect x={0} y={212} width={200} height={26} fill={p.acc} />
           <path d={`M${zz}`} stroke={p.oc} strokeWidth={3.4} fill="none" />
           {Array.from({ length: 25 }, (_, i) => <circle key={i} cx={4 + i * 8} cy={216} r={1.4} fill={p.oc} />)}

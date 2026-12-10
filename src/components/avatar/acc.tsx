@@ -4,7 +4,7 @@ import { lookHash, type Box } from "./wear";
 
 // Aksesuarlar ("Çeşitli" tarz): her aksesuarın 3-4 türü var, kişinin görünüşünden (lookHash) seçilir,
 // kayda hiçbir şey eklenmez. Şapkanın her türü (kasket, bere, fötr, balıkçı) kapıdaki şapka kuralında şapka sayılır.
-export type AccCtx = { o: Record<string, unknown>; ln: string; b: Box; cy: number; ex: number[]; ey: number; sleepy: boolean; kisik: boolean; big: number };
+export type AccCtx = { o: Record<string, unknown>; ln: string; b: Box; cy: number; ex: number[]; ey: number; sleepy: boolean; kisik: boolean; big: number; id: string };
 type El = JSX.Element | null;
 
 const GOLD = "#e8b93c", GOLD_D = "#a87a1c", SILVER = "#c9ccd2", LENS = "#2a1a24";
@@ -13,43 +13,68 @@ const FRAME_COLS = ["#3b2420", "#1d1a1f", "#8a4a22", "#c23b2f", "#2f6f8f"];
 const SHADOW_COLS = ["#8e4fa0", "#2f8f83", "#d9a53a", "#d96a9a"];
 const qpt = (t: number, a: number[], c: number[], e: number[]) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * e[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * e[1]];
 
-export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; cap: El; earrings: El; chain: El; shadow: El; liner: El } {
+export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; lensFill: El; lens: ((x: number, i: number) => string) | null; cap: El; earrings: El; earBack: El; chain: El; shadow: El; liner: El } {
   const { o, ln, b, cy, ex, ey } = c;
   const pk = (k: number, n: number) => lookHash(l, k) % n;
   const thin = { ...o, strokeWidth: 2 };
   const fem = l.gender === "k";
 
   // ---------------- gözlük / güneş gözlüğü
-  let glasses: El = null, temples: El = null;
+  // Gözlük: göz camı doldurur (camın içi gözün beyazı, çerçeve gözün kenarı), camda çapraz yansıma, yüze düşen
+  // yumuşak gölge. Güneş gözlüğü de aynı yapıda (koyu cam). Saplar ön saçın altından geçer (Avatar sırası).
+  let glasses: El = null, temples: El = null, lensFill: El = null;
+  let lens: ((x: number, i: number) => string) | null = null;
+  const softShadow = (d: string, key: string | number, fill: boolean) => <g key={key} transform="translate(1.2 3.6)">
+    <path d={d} fill={fill ? "#3a1a2a" : "none"} stroke="#3a1a2a" strokeWidth={5} strokeLinejoin="round" opacity={0.1} />
+    <path d={d} fill={fill ? "#3a1a2a" : "none"} stroke="#3a1a2a" strokeWidth={2.4} strokeLinejoin="round" opacity={0.12} />
+  </g>;
+  const band = (x: number, op: number) => <path d={`M${x - 4},${ey - 22} L${x + 4},${ey - 22} L${x - 11},${ey + 22} L${x - 19},${ey + 22} Z M${x + 8},${ey - 22} L${x + 11},${ey - 22} L${x - 4},${ey + 22} L${x - 7},${ey + 22} Z`} fill="#fff" opacity={op} />;
   if (l.glasses) {
     const fc = FRAME_COLS[pk(1, 5)];
-    // saplar saçın altından geçsin diye ayrı katmanda (Avatar ön saçtan önce çizer)
-    temples = <path d={`M${ex[0] - 12},${ey - 4} L${b.x0 + 2},${ey - 7} M${ex[1] + 12},${ey - 4} L${b.x1 - 2},${ey - 7}`} stroke={l.shades ? ln : fc} strokeWidth={2.4} strokeLinecap="round" />;
     if (l.shades) {
       const kind = pk(2, 4); // pilot, yuvarlak, wayfarer, tek parça
-      const glint = (x: number) => <path key={x} d={`M${x - 6},${ey - 4} l5,-3 M${x - 4},${ey + 1} l3,-2`} stroke="#fff" strokeOpacity={0.55} strokeWidth={2.2} strokeLinecap="round" />;
-      let lens: JSX.Element;
-      if (kind === 0) lens = <g>{ex.map((x) => <path key={x} d={`M${x - 11},${ey - 8} L${x + 11},${ey - 8} C${x + 13},${ey + 4} ${x + 6},${ey + 12} ${x},${ey + 12} C${x - 7},${ey + 12} ${x - 13},${ey + 4} ${x - 11},${ey - 8} Z`} fill={LENS} stroke={GOLD_D} strokeWidth={2} />)}<path d={`M${ex[0] + 11},${ey - 8} Q100,${ey - 11} ${ex[1] - 11},${ey - 8} M${ex[0] + 9},${ey - 4} L${ex[1] - 9},${ey - 4}`} stroke={GOLD_D} strokeWidth={1.8} fill="none" /></g>;
-      else if (kind === 1) lens = <g>{ex.map((x) => <circle key={x} cx={x} cy={ey} r={9.5} fill={LENS} {...thin} />)}<path d={`M${ex[0] + 9},${ey - 2} Q100,${ey - 7} ${ex[1] - 9},${ey - 2}`} {...thin} fill="none" /></g>;
-      else if (kind === 2) lens = <g>{ex.map((x) => <path key={x} d={`M${x - 13},${ey - 9} L${x + 12},${ey - 9} L${x + 10},${ey + 7} Q${x},${ey + 11} ${x - 10},${ey + 7} Z`} fill={LENS} {...o} strokeWidth={2.4} />)}<path d={`M${ex[0] - 13},${ey - 9} L${ex[1] + 12},${ey - 9}`} stroke={ln} strokeWidth={5} strokeLinecap="round" /></g>;
-      else lens = <path d={`M${ex[0] - 18},${ey - 11} Q100,${ey - 15} ${ex[1] + 18},${ey - 11} L${ex[1] + 15},${ey + 6} Q${ex[1]},${ey + 14} 104,${ey + 6} Q100,${ey + 2} 96,${ey + 6} Q${ex[0]},${ey + 14} ${ex[0] - 15},${ey + 6} Z`} fill={LENS} {...o} strokeWidth={2.6} />;
-      glasses = <g>{lens}{ex.map(glint)}</g>;
+      const circ = (x: number, r: number) => `M${x - r},${ey} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z`;
+      const parts: string[] = kind === 0 ? ex.map((x) => `M${x - 11},${ey - 8} L${x + 11},${ey - 8} C${x + 13},${ey + 4} ${x + 6},${ey + 12} ${x},${ey + 12} C${x - 7},${ey + 12} ${x - 13},${ey + 4} ${x - 11},${ey - 8} Z`)
+        : kind === 1 ? ex.map((x) => circ(x, 9.5))
+        : kind === 2 ? ex.map((x) => `M${x - 13},${ey - 9} L${x + 12},${ey - 9} L${x + 10},${ey + 7} Q${x},${ey + 11} ${x - 10},${ey + 7} Z`)
+        : [`M${ex[0] - 18},${ey - 11} Q100,${ey - 15} ${ex[1] + 18},${ey - 11} L${ex[1] + 15},${ey + 6} Q${ex[1]},${ey + 14} 104,${ey + 6} Q100,${ey + 2} 96,${ey + 6} Q${ex[0]},${ey + 14} ${ex[0] - 15},${ey + 6} Z`];
+      const frame = kind === 0 ? { stroke: GOLD_D, strokeWidth: 2 } : kind === 1 ? { stroke: ln, strokeWidth: 2 } : { stroke: ln, strokeWidth: 2.4 };
+      temples = <path d={`M${ex[0] - 12},${ey - 4} L${b.x0 + 2},${ey - 7} M${ex[1] + 12},${ey - 4} L${b.x1 - 2},${ey - 7}`} stroke={ln} strokeWidth={2.4} strokeLinecap="round" />;
+      const cid = `sg${c.id}`;
+      glasses = <g>
+        {parts.map((d, i) => softShadow(d, i, true))}
+        <clipPath id={cid}>{parts.map((d, i) => <path key={i} d={d} />)}</clipPath>
+        {parts.map((d, i) => <path key={i} d={d} fill={LENS} />)}
+        <g clipPath={`url(#${cid})`}>{ex.map((x) => <g key={x}>{band(x, 0.2)}</g>)}</g>
+        {parts.map((d, i) => <path key={i} d={d} fill="none" {...frame} strokeLinejoin="round" />)}
+        {kind === 0 && <path d={`M${ex[0] + 11},${ey - 8} Q100,${ey - 11} ${ex[1] - 11},${ey - 8} M${ex[0] + 9},${ey - 4} L${ex[1] - 9},${ey - 4}`} stroke={GOLD_D} strokeWidth={1.8} fill="none" />}
+        {kind === 1 && <path d={`M${ex[0] + 9},${ey - 2} Q100,${ey - 7} ${ex[1] - 9},${ey - 2}`} {...thin} fill="none" />}
+        {kind === 2 && <path d={`M${ex[0] - 13},${ey - 9} L${ex[1] + 12},${ey - 9}`} stroke={ln} strokeWidth={5} strokeLinecap="round" />}
+      </g>;
     } else {
       const kind = pk(3, fem ? 4 : 3); // yuvarlak, yumuşak köşeli, kalın çerçeve, kedi göz (kadın)
-      const sw = kind === 2 ? 4.4 : 2.6;
-      const fo = { stroke: fc, strokeWidth: sw, fill: "#d8efff", fillOpacity: 0.22, strokeLinejoin: "round" as const };
-      const shape = (x: number, i: number) => {
-        const s = i ? 1 : -1;
-        if (kind === 0) return <circle key={x} cx={x} cy={ey} r={11} {...fo} />;
-        if (kind === 1) return <rect key={x} x={x - 12} y={ey - 10} width={24} height={19} rx={7} {...fo} />;
-        if (kind === 2) return <rect key={x} x={x - 12.5} y={ey - 10} width={25} height={18} rx={3} {...fo} />;
-        return <path key={x} d={`M${x - 11 * s},${ey - 7} Q${x},${ey - 10} ${x + 14 * s},${ey - 12} Q${x + 12 * s},${ey + 8} ${x},${ey + 9} Q${x - 11 * s},${ey + 8} ${x - 11 * s},${ey - 7} Z`} {...fo} />;
+      // iki cam arasında köprü görünsün, çerçeveler birbirine değmesin: cam merkezi gözden biraz dışarıda
+      const W = 9.2, Ht = 11.8;
+      lens = (xe: number, i: number) => {
+        const s = i ? 1 : -1, x = xe + s * 1.2;
+        if (kind === 0) return `M${x - 9.8},${ey} a9.8,9.8 0 1,0 19.6,0 a9.8,9.8 0 1,0 -19.6,0 Z`;
+        if (kind === 3) { const k = 0.88; return `M${x - 11 * k * s},${ey - 8 * k} Q${x},${ey - 12 * k} ${x + 16 * k * s},${ey - 14 * k} Q${x + 13 * k * s},${ey + 10 * k} ${x},${ey + 11 * k} Q${x - 11 * k * s},${ey + 10 * k} ${x - 11 * k * s},${ey - 8 * k} Z`; }
+        const r = kind === 1 ? 7 : 3, x0 = x - W, x1 = x + W, y0 = ey - Ht + (kind === 2 ? 1 : 0), y1 = ey + Ht - 1;
+        return `M${x0 + r},${y0} L${x1 - r},${y0} Q${x1},${y0} ${x1},${y0 + r} L${x1},${y1 - r} Q${x1},${y1} ${x1 - r},${y1} L${x0 + r},${y1} Q${x0},${y1} ${x0},${y1 - r} L${x0},${y0 + r} Q${x0},${y0} ${x0 + r},${y0} Z`;
       };
-      const bx = kind === 0 ? 11 : 12;
+      const L = lens;
+      const tY = kind === 0 ? ey - 3 : ey - Ht + 3;
+      temples = <path d={`M${ex[0] - 10.4},${tY} L${b.x0 - 2},${tY - 3} M${ex[1] + 10.4},${tY} L${b.x1 + 2},${tY - 3}`} stroke={fc} strokeWidth={2.2} strokeLinecap="round" />;
+      // camın içi gözün beyazı; kısık/uykulu gözde açık cam rengi
+      lensFill = <g>{ex.map((x, i) => <path key={x} d={L(x, i)} fill={c.kisik ? "#eef6fb" : "#fffaf0"} />)}</g>;
+      const cid = `gl${c.id}`;
       glasses = <g>
-        {ex.map(shape)}
-        <path d={`M${ex[0] + bx},${ey - 2} Q100,${ey - 7} ${ex[1] - bx},${ey - 2}`} stroke={fc} strokeWidth={2.4} fill="none" />
-        {ex.map((x) => <path key={x} d={`M${x - 7},${ey - 3} l4,-4`} stroke="#fff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" />)}
+        {ex.map((x, i) => softShadow(L(x, i), x, false))}
+        <clipPath id={cid}>{ex.map((x, i) => <path key={x} d={L(x, i)} />)}</clipPath>
+        {ex.map((x, i) => <path key={x} d={L(x, i)} fill="#cfe6f5" fillOpacity={0.2} />)}
+        <g clipPath={`url(#${cid})`}>{ex.map((x) => <g key={x}>{band(x, 0.32)}</g>)}</g>
+        {ex.map((x, i) => <path key={x} d={L(x, i)} fill="none" stroke={fc} strokeWidth={kind === 2 ? 4 : 2.8} strokeLinejoin="round" />)}
+        <path d={`M${ex[0] + 7.6},${ey - 4} Q100,${ey - 8} ${ex[1] - 7.6},${ey - 4}`} stroke={fc} strokeWidth={2.6} fill="none" />
       </g>;
     }
   }
@@ -101,18 +126,23 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; cap
 
   // ---------------- küpe
   let earrings: El = null;
+  let earBack: El = null;
   if (l.earrings) {
     const kind = pk(6, 4); // top, halka, damla taş, büyük halka
     const gem = ["#c23b2f", "#2f8f83", "#8e4fa0", "#3c5fa8"][pk(7, 4)];
     // kulak memesine asılı: kulak yolu Avatar'da b.x0-12..b.x0+4, cy-6..cy+14
     const one = (x: number) => {
-      const y = cy + 12;
+      const y = cy + 8.5;
       if (kind === 0) return <circle key={x} cx={x} cy={y + 1} r={3.4} fill={GOLD} {...thin} strokeWidth={1.6} />;
       if (kind === 1) return <g key={x}><circle cx={x} cy={y + 7} r={6} fill="none" stroke={ln} strokeWidth={4.4} /><circle cx={x} cy={y + 7} r={6} fill="none" stroke={GOLD} strokeWidth={2.4} /></g>;
       if (kind === 2) return <g key={x}><circle cx={x} cy={y + 1} r={2.2} fill={GOLD} stroke={ln} strokeWidth={1.2} /><path d={`M${x},${y + 2} L${x},${y + 8}`} stroke={GOLD_D} strokeWidth={1.8} /><path d={`M${x},${y + 7} Q${x + 5},${y + 13} ${x},${y + 18} Q${x - 5},${y + 13} ${x},${y + 7} Z`} fill={gem} {...thin} strokeWidth={1.6} /><circle cx={x - 1} cy={y + 12} r={1.2} fill="#fff" opacity={0.7} /></g>;
       return <g key={x}><circle cx={x} cy={y + 12} r={11} fill="none" stroke={ln} strokeWidth={5} /><circle cx={x} cy={y + 12} r={11} fill="none" stroke={GOLD} strokeWidth={3} /></g>;
     };
-    earrings = <g>{one(b.x0 - 3)}{one(b.x1 + 3)}</g>;
+    // kulak memesinin içi (kulak eğrisi alt ucu b.x0-4, cy+12 civarı): küpe memeden geçer, kulaktan kopuk durmaz
+    const pair = <g>{one(b.x0 - 2.5)}{one(b.x1 + 2.5)}</g>;
+    // halka kulak memesinin önünden sarkar; yüzle kesişen kısmı yüzün arkasında kalır (Avatar'da yüzden önce çizilir)
+    if (kind === 1 || kind === 3) earBack = pair;
+    else earrings = pair;
   }
 
   // ---------------- kolye
@@ -144,5 +174,5 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; cap
     </g>; })}</g>;
     if (kind === 1) liner = <g fill="#fff" opacity={0.85}>{ex.map((x) => <g key={x}><circle cx={x - 6} cy={ey - ry - 3} r={1} /><circle cx={x + 1} cy={ey - ry - 6} r={0.9} /><circle cx={x + 7} cy={ey - ry - 2} r={1} /></g>)}</g>;
   }
-  return { glasses, temples, cap, earrings, chain, shadow, liner };
+  return { glasses, temples, lensFill, lens, cap, earrings, earBack, chain, shadow, liner };
 }
