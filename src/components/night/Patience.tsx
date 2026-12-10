@@ -7,7 +7,8 @@ export const PATIENCE_MS = 25_000;
 export const STEP_MS = 10_000;
 const TICK = 200;
 
-export default function Patience({ active, resetKey, onOverdue, teach = false }: { active: boolean; resetKey: string | number; onOverdue: (step: number) => void; teach?: boolean }) {
+// slow: termos çay alındıysa sıra daha geç sabırsızlanır (sabır süresi uzar)
+export default function Patience({ active, resetKey, onOverdue, teach = false, slow = 1 }: { active: boolean; resetKey: string | number; onOverdue: (step: number) => void; teach?: boolean; slow?: number }) {
   const elapsed = useRef(0);
   const fired = useRef(-1);
   const [pct, setPct] = useState(100);
@@ -26,10 +27,11 @@ export default function Patience({ active, resetKey, onOverdue, teach = false }:
       if (document.visibilityState === "hidden") return;
       elapsed.current += TICK;
       const e = elapsed.current;
-      setPct(Math.max(0, 100 - (e / PATIENCE_MS) * 100));
-      if (e >= PATIENCE_MS) {
+      const limit = PATIENCE_MS * slow;
+      setPct(Math.max(0, 100 - (e / limit) * 100));
+      if (e >= limit) {
         // 0: sıra söylenmeye başlar; 1, 2, ...: her adımda itibar -1
-        const k = Math.floor((e - PATIENCE_MS) / STEP_MS);
+        const k = Math.floor((e - limit) / STEP_MS);
         if (k > fired.current) {
           fired.current = k;
           cb.current(k);
@@ -37,7 +39,7 @@ export default function Patience({ active, resetKey, onOverdue, teach = false }:
       }
     }, TICK);
     return () => clearInterval(id);
-  }, [active, resetKey]);
+  }, [active, resetKey, slow]);
 
   return (
     <div className={`patience ${pct <= 0 ? "over" : pct < 35 ? "warn" : pct < 65 ? "mid" : ""} ${active ? "" : "paused"} ${teach ? "teach" : ""}`} aria-hidden>

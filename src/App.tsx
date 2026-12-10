@@ -1,13 +1,13 @@
 import { t } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Night from "./components/Night";
-import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, Unlock } from "./components/Screens";
+import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, Unlock, PLAYED_KEY } from "./components/Screens";
 import Notebook, { NotebookButton } from "./components/Notebook";
 import { buildNight, VENUES } from "./game/nights";
 import { finaleScene, type SceneDef, type ChoiceOption } from "./game/story";
 import { PLAYER_LOOKS } from "./game/cast";
 import { SCENE_CLUES, choiceClues, sceneExtraClues } from "./game/notebook";
-import { loadSave, writeSave, clearSave, newGame, type GameState, type SaveData } from "./game/save";
+import { loadSave, writeSave, clearSave, newGame, debtTotal, type GameState, type SaveData } from "./game/save";
 import {
   phaseAfter, phaseFromCheckpoint, upcomingBill, checkpointLabel, introPhase, venueOfIntro, introCheckpoint, choiceIds, applyChoice, VENUE_ORDER,
   type Phase, type Run,
@@ -21,7 +21,7 @@ import { needsUnlock, refreshOwned } from "./unlock";
 import type { NightResult, VenueKey } from "./game/types";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
-const runOf = (s: GameState): Run => ({ name: s.name, ext: s.ext, kasa: s.kasa, rep: s.rep, flags: s.flags, paid: s.paid, gear: s.gear });
+const runOf = (s: GameState): Run => ({ name: s.name, ext: s.ext, kasa: s.kasa, rep: s.rep, flags: s.flags, paid: s.paid, gear: s.gear, debts: s.debts, repaid: s.repaid });
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>({ k: "title" });
@@ -85,7 +85,7 @@ export default function App() {
 
   // final sahnesi girildiği andaki para, ekipman ve kararlarla bir kez kurulur
   const finalDef = useMemo(
-    () => (phase.k === "final" ? finaleScene(g.name, g.flags, { cep: g.cep - (g.applied.son?.cep ?? 0), gear: g.gear, bribeTotal: g.bribeTotal }) : null),
+    () => (phase.k === "final" ? finaleScene(g.name, g.flags, { cep: g.cep - (g.applied.son?.cep ?? 0), gear: g.gear, bribeTotal: g.bribeTotal, leylaDebt: g.debts.leyla }) : null),
     [phase], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const nightCfg = useMemo(
@@ -96,17 +96,22 @@ export default function App() {
   function endNight(r: NightResult, got: string[]) {
     if (phase.k !== "night") return;
     const fines = r.violations.reduce((s, v) => s + v.money, 0);
+    // Kerem'in avansı Klinik'te yevmiyenin yarısından kesilir (Kerem'in borçları da Doktor'un defterine geçti)
+    // ilk gece bittiyse bir sonraki yeni oyunda giriş atlanabilir
+    try { localStorage.setItem(PLAYED_KEY, "1"); } catch { /* depolama kapalı */ }
+    const cut = phase.venue === "klinik" ? Math.min(g.debts.kerem, Math.round(r.wage / 2)) : 0;
     // gecenin sonucu kayıt noktasıyla aynı anda yazılır, gece iki kez sayılmaz
     upd((s) => ({
       kasa: s.kasa + r.revenue - fines,
-      cep: s.cep + r.wage + r.tips + (r.bribes ?? 0),
+      cep: s.cep + r.wage - cut + r.tips + (r.bribes ?? 0),
+      debts: cut ? { ...s.debts, kerem: s.debts.kerem - cut } : s.debts,
       bribeTotal: s.bribeTotal + (r.bribes ?? 0),
       rep: clamp(s.rep + r.repDelta),
       items: [...s.items, ...got],
       profRejected: s.profRejected + (r.rejectedProfesor ? 1 : 0),
       cp: { at: "after", venue: phase.venue, n: phase.n, extra: phase.extra },
     }));
-    go({ k: "summary", r, venue: phase.venue, n: phase.n, extra: phase.extra });
+    go({ k: "summary", r: cut ? { ...r, advanceCut: cut } : r, venue: phase.venue, n: phase.n, extra: phase.extra });
   }
 
   function afterSummary() {
@@ -118,19 +123,26 @@ export default function App() {
     if (phase.k !== "bills") return;
     const total = phase.lines.reduce((x, l) => x + l.amount, 0);
     const id = phase.id;
-    upd((s) => {
-      const pay = Math.min(s.cep, total);
-      const short = total - pay;
-      let left = s.cep - pay;
-      let d = s.debt + short;
-      if (repay && short === 0) {
-        const r = Math.min(left, d);
-        left -= r;
-        d -= r;
-      }
-      return { cep: left, debt: d, paid: [...s.paid, id] };
-    });
-    go(phase.next);
+    const s = g;
+    const pay = Math.min(s.cep, total);
+    const short = total - pay;
+    let left = s.cep - pay;
+    // eksik kalan, bu hesabın borç verenine yazılır. Geri ödeme de ona yapılır; Süleyman'a ödenen taksitlere gider (senet)
+    const who = phase.lender.key;
+    const debts = { ...s.debts, [who]: s.debts[who] + short };
+    let repaid = s.repaid;
+    if (repay && short === 0 && who !== "kerem") {
+      const r = Math.min(left, debts[who]);
+      left -= r;
+      debts[who] -= r;
+      if (who === "suleyman") repaid += r;
+    }
+    const flags = who === "kerem" && short > 0 ? { ...s.flags, kerem_avans: "1" } : s.flags;
+    const patch = { cep: left, debts, repaid, flags, paid: [...s.paid, id] };
+    upd(() => patch);
+    // sonraki sahneler ödemeden sonraki duruma göre yeniden kurulur (borç ve avans sahneleri ödemeyi görsün)
+    const [venue, n] = id.split("-");
+    go(phaseAfter(runOf({ ...s, ...patch }), venue as VenueKey, Number(n), 0));
   }
 
   function sceneDone(def: SceneDef, next: Phase) {
@@ -277,13 +289,14 @@ export default function App() {
               notebook={<NotebookButton fresh={fresh} onClick={openNb} />}
             />
           )}
-          {phase.k === "bills" && <Bills title={phase.title} lines={phase.lines} cep={g.cep} debt={g.debt} onPay={payBills} lender={phase.lender} />}
+          {phase.k === "bills" && <Bills title={phase.title} lines={phase.lines} cep={g.cep} debts={g.debts} onPay={payBills} lender={phase.lender} />}
           {phase.k === "shop" && (
             <Shop
               cep={g.cep}
               owned={g.gear}
               venue={phase.id.split("-")[0] as VenueKey}
               flags={g.flags}
+              repaid={g.repaid}
               onBuy={(id, price) => upd((s) => ({ cep: s.cep - price, gear: [...s.gear, id], rep: id === "takim" ? clamp(s.rep + 5) : s.rep }))}
               onDone={() => {
                 const id = phase.id;
@@ -315,7 +328,7 @@ export default function App() {
             />
           )}
           {phase.k === "phone" && <Phone items={g.items} onDone={() => enterPhase(phase.next)} />}
-          {phase.k === "end" && <End cep={g.cep} debt={g.debt} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} demo={DEMO} onRestart={restart} />}
+          {phase.k === "end" && <End cep={g.cep} debt={debtTotal(g.debts)} profRejected={g.profRejected} stats={g.history} ending={g.flags.son} flags={g.flags} demo={DEMO} onRestart={restart} />}
         </div>
         {quitAsk && (
           <div className="ask-wrap" onClick={() => setQuitAsk(false)}>
@@ -329,7 +342,7 @@ export default function App() {
             </div>
           </div>
         )}
-        {nbOpen && <Notebook clues={g.clues} flags={g.flags} debt={g.debt} player={player} onClose={() => setNbOpen(false)} />}
+        {nbOpen && <Notebook clues={g.clues} flags={g.flags} debts={g.debts} player={player} onClose={() => setNbOpen(false)} />}
       </div>
     </div>
   );

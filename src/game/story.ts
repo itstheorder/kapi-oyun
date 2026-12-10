@@ -1,5 +1,6 @@
 import { t, srcText } from "../i18n";
 import type { CastKey } from "./cast";
+import { senetDue } from "./gear";
 
 export type Visual = "bar" | "defne" | "phone" | "door" | "arkasoda" | "hud" | "sonuc" | "loca" | "dosya" | "takvim" | "takvim3" | "takvim4" | "kartvizit" | "locadis" | "ladder2" | "arkakapi" | "zarf" | "bortiedis" | "ladder3" | "otopark" | "uyari" | "klinik" | "arama" | "sokak" | "sahil" | "taksi" | "ev" | "ofis" | "klinikdis" | "gorusme" | "kurucular" | "oner" | "mesaj";
 
@@ -63,15 +64,10 @@ export function briefing(name: string): SceneDef {
     id: "brifing",
     beats: [
       { place: t("story.briefing.1"), who: "anlati", visual: "arkasoda", text: t("story.briefing.2") },
-      { who: "suleyman", text: t("story.briefing.3", { name }) },
-      { who: "suleyman", visual: "sonuc", text: t("story.briefing.4") },
-      { who: "suleyman", visual: "sonuc", text: t("story.briefing.5") },
-      { who: "suleyman", visual: "hud", text: t("story.briefing.6") },
-      { who: "suleyman", text: t("story.briefing.money") },
-      { who: "suleyman", text: t("story.briefing.bills") },
+      // Süleyman'ın anlatımı üç ekran (Emir 2026-12-11): kapının işi, para, sonraki mekan. Ayrıntıyı ilk misafirlerde notlarla öğretir
+      { who: "suleyman", visual: "sonuc", text: t("story.briefing.3", { name }) },
+      { who: "suleyman", visual: "hud", text: t("story.briefing.money") },
       { who: "suleyman", visual: "loca", text: t("story.briefing.7") },
-      { who: "suleyman", visual: "loca", text: t("story.briefing.8") },
-      { who: "suleyman", text: t("story.briefing.9") },
     ],
   };
 }
@@ -541,7 +537,30 @@ export function afterBortie3(flags: Flags = {}): SceneDef {
   };
 }
 
-export function afterBortie4(name: string, flags: Flags = {}): SceneDef {
+// Süleyman'ın vedası borca göre değişir: hiç ödemediysen ağır gelir, ödediysen o daha mahcup olur
+function suleymanDebtBeats(owed: number, repaid: number): Beat[] {
+  if (repaid > 0 && owed === 0)
+    return [
+      { who: "suleyman", text: t("story.afterBortie4.paid.1") },
+      { who: "suleyman", text: t("story.afterBortie4.paid.2") },
+      { who: "anlati", text: t("story.afterBortie4.paid.3") },
+    ];
+  if (repaid > 0)
+    return [
+      { who: "suleyman", text: t("story.afterBortie4.part.1") },
+      { who: "suleyman", text: t("story.afterBortie4.part.2") },
+      { who: "anlati", text: t("story.afterBortie4.part.3") },
+    ];
+  if (owed > 0)
+    return [
+      { who: "suleyman", text: t("story.afterBortie4.owe.1") },
+      { who: "suleyman", text: t("story.afterBortie4.owe.2") },
+      { who: "anlati", text: t("story.afterBortie4.owe.3") },
+    ];
+  return [];
+}
+
+export function afterBortie4(name: string, flags: Flags = {}, money: { owed: number; repaid: number } = { owed: 0, repaid: 0 }): SceneDef {
   return {
     id: "b4",
     beats: [
@@ -557,6 +576,7 @@ export function afterBortie4(name: string, flags: Flags = {}): SceneDef {
       { who: "suleyman", text: t("story.afterBortie4.11") },
       { who: "sen", text: t("story.afterBortie4.12") },
       { who: "suleyman", text: t("story.afterBortie4.13") },
+      ...suleymanDebtBeats(money.owed, money.repaid),
       { who: "suleyman", text: t("story.afterBortie4.14") },
       { who: "anlati", text: t("story.afterBortie4.15") },
       { place: t("story.afterBortie4.16"), who: "anlati", text: t("story.afterBortie4.17") },
@@ -626,6 +646,7 @@ export function klinikIntro(name: string, flags: Flags = {}): SceneDef {
       ...(flags.onal ? ([{ who: "anlati", text: t("story.clue.onal.1") }] as Beat[]) : []),
       { who: "leyla", text: t("story.klinikIntro.7") },
       { who: "leyla", text: t("story.klinikIntro.8") },
+      ...(flags.kerem_avans ? ([{ who: "leyla", text: t("story.klinikIntro.kerem") }] as Beat[]) : []),
     ],
   };
 }
@@ -645,13 +666,19 @@ export function afterKlinik1(): SceneDef {
   };
 }
 
-export function afterKlinik2(): SceneDef {
+export function afterKlinik2(repaid = 0): SceneDef {
+  const due = senetDue(repaid);
   return {
     id: "k2",
     beats: [
       { place: t("story.afterKlinik2.1"), who: "leyla", text: t("story.afterKlinik2.2") },
       { who: "leyla", text: t("story.afterKlinik2.3") },
-      { who: "leyla", text: t("story.afterKlinik2.4") },
+      ...(repaid > 0
+        ? ([
+            { who: "leyla", text: t("story.afterKlinik2.4paid", { p0: due.toLocaleString("tr-TR") }) },
+            { who: "anlati", text: t("story.afterKlinik2.4paid2") },
+          ] as Beat[])
+        : ([{ who: "leyla", text: t("story.afterKlinik2.4") }] as Beat[])),
       { who: "sen", text: t("story.afterKlinik2.5") },
       { who: "leyla", text: t("story.afterKlinik2.6") },
       {
@@ -663,8 +690,8 @@ export function afterKlinik2(): SceneDef {
             {
               key: "odedi",
               label: t("story.afterKlinik2.8"),
-              needCep: 120_000,
-              cep: -120_000,
+              needCep: due,
+              cep: -due,
               gear: "senet",
               beats: [
                 { who: "leyla", text: t("story.afterKlinik2.9") },
@@ -838,7 +865,7 @@ export function afterKlinik5(flags: Flags = {}, hasRecorder = false): SceneDef {
 
 // ---- final: seçimlerin ve paranın sona etkisi ----
 export const ESCAPE_COST = 100_000;
-export interface FinalCtx { cep: number; gear: string[]; bribeTotal: number }
+export interface FinalCtx { cep: number; gear: string[]; bribeTotal: number; leylaDebt?: number }
 
 // Nazlı'nın güveni: sadece onun gördüğü ya da öğrendiği kararlar sayılır, nedenleri finalde kendisi söyler
 export function trustOf(f: Flags, c: FinalCtx) {
@@ -949,6 +976,7 @@ export function finaleScene(name: string, f: Flags, c: FinalCtx): SceneDef {
         : { who: "profesor", text: t("story.finaleScene.59") },
       { who: "profesor", text: t("story.finaleScene.60") },
       { who: "profesor", text: t("story.finaleScene.61") },
+      ...((c.leylaDebt ?? 0) > 0 ? ([{ who: "profesor", text: t("story.finaleScene.leyla") }] as Beat[]) : []),
       ...(senet
         ? ([{ who: "profesor", text: t("story.finaleScene.62") }] as Beat[])
         : ([{ who: "profesor", text: t("story.finaleScene.63") }] as Beat[])),

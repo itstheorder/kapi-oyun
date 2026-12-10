@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { t } from "../../i18n";
 import Avatar from "../Avatar";
 import { Mark, IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "../Docs";
@@ -31,6 +31,14 @@ interface Props {
 
 // Kapı ekranının alt yarısı: kimlik, kurallar, kara liste, rezervasyon, üye kartı, bilet ve üst arama sekmeleri
 export default function DocsPanel({ cfg, party, members, person, gear, docRef, tab, setTab, idTab, setIdTab, uv, setUv, searched, setSearched, scanned, setScanned, afterOne, listFrom, onEmpty }: Props) {
+  // el feneri ve çip okuyucu: kimliğin altına kısa bir not düşer, kişi değişince kapanır
+  const [probe, setProbe] = useState<"fener" | "cip" | null>(null);
+  useEffect(() => setProbe(null), [person?.key]);
+  const tools = [gear.includes("uv") && person?.card ? "uv" : "", gear.includes("fener") ? "fener" : "", gear.includes("cip") && person?.card ? "cip" : ""].filter(Boolean);
+  const probeText = !person || !probe ? "" : probe === "fener"
+    ? (person.drunk ? t("ui.Night.probe.drunk") : t("ui.Night.probe.sober"))
+    : person.forged ? t("ui.Night.probe.forged") : person.fakeId ? t("ui.Night.probe.other") : t("ui.Night.probe.ok");
+  const toggle = (k: "fener" | "cip") => { sound.sfx("tap"); setProbe((p) => (p === k ? null : k)); };
   return (
       <section className="docs">
         <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.member, cfg.features.search].filter(Boolean).length}`}>
@@ -55,9 +63,13 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
                 </div>
               )}
               <IdCardView p={person} uv={uv} />
-              {gear.includes("uv") && person.card && (
-                <button className={`uv-btn ${uv ? "on" : ""}`} onClick={() => { sound.sfx("tap"); setUv((v) => !v); }}>UV</button>
-              )}
+              {tools.map((k, i) => (
+                <button key={k} className={`uv-btn tool-${k} ${(k === "uv" ? uv : probe === k) ? "on" : ""}`} style={{ bottom: 8 + i * 36 }}
+                  onClick={() => (k === "uv" ? (sound.sfx("tap"), setUv((v) => !v)) : toggle(k as "fener" | "cip"))}>
+                  {k === "uv" ? "UV" : k === "fener" ? t("ui.Night.probe.fener") : t("ui.Night.probe.cip")}
+                </button>
+              ))}
+              {probeText && <div className={`probe-note ${probe}`} onClick={() => setProbe(null)}>{probeText}</div>}
             </div>
           )}
           {!party && tab === "kimlik" && <div className="doc-empty" onClick={onEmpty}>{t("ui.Night.Night.25")}</div>}

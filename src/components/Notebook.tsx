@@ -7,8 +7,12 @@ import { knownPeople } from "../game/arcs";
 import { gtext } from "../game/gender";
 import type { Look } from "../game/types";
 import { useBack } from "../back";
+import type { Debts, LenderKey } from "../game/save";
 
-export default function Notebook({ clues, flags, debt, player, onClose }: { clues: string[]; flags: Record<string, string>; debt: number; player: Look; onClose: () => void }) {
+// defterde borç verenin sayfasında ona olan borç yazar
+const DEBT_OF: Record<string, LenderKey> = { kisi_suleyman: "suleyman", kisi_kerem: "kerem", kisi_leyla: "leyla" };
+
+export default function Notebook({ clues, flags, debts, player, onClose }: { clues: string[]; flags: Record<string, string>; debts: Debts; player: Look; onClose: () => void }) {
   const [tab, setTab] = useState<"kisi" | "ipucu" | "tanidik">("kisi");
   const [closing, setClosing] = useState(false);
   const g = player.gender;
@@ -57,7 +61,7 @@ export default function Notebook({ clues, flags, debt, player, onClose }: { clue
                 {e.extrasOn.map((x) => (
                   <p key={x.id} className="nb-extra">{gtext(x.text, g)}</p>
                 ))}
-                {e.id === "kisi_suleyman" && debt > 0 && <p className="nb-extra debt">{t("ui.Notebook.Notebook.6")}{debt.toLocaleString("tr-TR")}{" "}{t("ui.Notebook.Notebook.7")}</p>}
+                {DEBT_OF[e.id] && debts[DEBT_OF[e.id]] > 0 && <p className="nb-extra debt">{t("ui.Notebook.Notebook.6")}{debts[DEBT_OF[e.id]].toLocaleString("tr-TR")}{" "}{t("ui.Notebook.Notebook.7")}</p>}
               </div>
             </div>
           ))}

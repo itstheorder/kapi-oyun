@@ -210,4 +210,5 @@ export interface NightResult {
   incidents: number;
   bribes: number;
   bribesCaught: number;
+  advanceCut?: number; // Kerem'in avansından bu gece yevmiyeden kesilen
 }

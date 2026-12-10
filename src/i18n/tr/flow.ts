@@ -1,9 +1,17 @@
 // src/game/flow.ts metinleri
 export default {
+  "flow.SULEYMAN.1": "Süleyman Ağabey",
+  "flow.SULEYMAN.2": "Dert etme. Babanın hakkı var üstümde. Sonra ödersin.",
+  "flow.SULEYMAN.3": "Süleyman Ağabey'e",
+  "flow.SULEYMAN.4": "Süleyman Ağabey'i aradın",
+  "flow.LEYLA.4": "Leyla Hanım'dan avans istedin",
+  "flow.KEREM.4": "Kerem Bey'den avans istedin",
   "flow.LEYLA.1": "Leyla Hanım",
+  "flow.LEYLA.3": "Leyla Hanım'a",
+  "flow.KEREM.3": "Kerem Bey'e",
   "flow.LEYLA.2": "Avans veririm. Faizi yok, ama unutmam.",
   "flow.KEREM.1": "Kerem Bey",
-  "flow.KEREM.2": "Süleyman yok artık, biliyorum. Avans olsun, maaşından keseriz.",
+  "flow.KEREM.2": "Süleyman yok artık, biliyorum. Avans olsun, sonra konuşuruz.",
   "flow.BILLS.1": "Ev hesabı, 1. hafta",
   "flow.BILLS.2": "Kira (Kadıköy)",
   "flow.BILLS.3": "Annenin faturaları",

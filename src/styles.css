@@ -1117,3 +1117,15 @@ body { line-height: 1.35; }
 /* her mekanın kendi ipi ve direkleri (Rope.tsx); eski düz çizgi ip kapalı */
 .rope.drawn::before, .rope.drawn::after { display: none; }
 .rope.drawn .rope-svg { position: absolute; left: 0; bottom: 0; display: block; overflow: visible; }
+
+/* el feneri ve çip okuyucu: UV'nin üstünde dizilir, sonucu kartın altında kısa bir not */
+.uv-btn.tool-fener { background: #3a2f12; color: #ffe08a; border-color: #b8913a; }
+.uv-btn.tool-fener.on { background: #e0b440; color: #1d160a; box-shadow: 0 0 14px #f5cf6b; }
+.uv-btn.tool-cip { background: #10303a; color: #9fe3f2; border-color: #3a8fa3; }
+.uv-btn.tool-cip.on { background: #2fb3d1; color: #071a20; box-shadow: 0 0 14px #5fd4ee; }
+.probe-note { position: absolute; left: 8px; right: 64px; bottom: 8px; z-index: 3; background: #1d1a24; color: #fff7e6; border-radius: 8px; padding: 6px 9px; font-size: 12.5px; font-weight: 700; line-height: 1.25; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.probe-note.fener { border-left: 4px solid #e0b440; }
+.probe-note.cip { border-left: 4px solid #2fb3d1; }
+
+/* girişi daha önce oynamış oyuncu için: sol üst köşede, ses butonunun karşısında */
+.skip-btn { position: absolute; top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); left: 14px; z-index: 6; background: rgba(15,13,19,.7); color: #f3e9d2; border: 2px solid rgba(243,233,210,.45); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 14px; }
