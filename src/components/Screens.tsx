@@ -291,6 +291,9 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     onChoice?.(b.choice.id, opt);
     setI(i + 1);
   };
+  // konuşma kutusunun çıkıntısı konuşanı gösterir: tek kişide ortada, iki kişide konuşanın altında
+  const tail: "c" | "l" | "r" | null =
+    !stageBeat.visual && b.who !== "anlati" && speaker === b.who && !quiet ? (cast.length > 1 ? (cast[0] === speaker ? "l" : "r") : "c") : null;
   const who = b.who === "sen" ? name : b.who === "anlati" ? "" : gtext(b.name ?? NAMES[b.who], player.gender);
   // isimler akılda kalsın: kim olduğu adın yanında yazar (kimliği henüz bilinmiyorsa yazmaz)
   const role = b.who !== "sen" && b.who !== "anlati" && !b.name ? roleOf(b.who, def.id, beats.slice(0, i + 1)) : undefined;
@@ -303,6 +306,8 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
       <div className="scene-place" key={place}>{place}</div>
       <div className="scene-stage">
         {bd && <SceneBackdrop k={bd} key={bd} />}
+        {/* yer değişince kısa bir kararma: sahne geçişi hissedilsin, oyuncu beklemesin */}
+        <div className="scene-cut" key={`cut|${place}`} />
         {stageBeat.visual ? (
           <div className="scene-visual" key={stageBeat.visual}>
             <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} talkLook={talkLook} time={clock} callKey={`${def.id}|${place}`} text={gtext(stageBeat.text, player.gender)} />
@@ -322,7 +327,7 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
           )
         )}
       </div>
-      <div className={`scene-box ${b.who === "anlati" ? "narr" : ""}`} key={i}>
+      <div className={`scene-box ${b.who === "anlati" ? "narr" : ""} ${tail ? `tail tail-${tail}` : ""}`} key={i}>
         {who && (
           <div className="scene-who">
             {b.visual && look && (

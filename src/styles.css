@@ -1180,3 +1180,15 @@ body { line-height: 1.35; }
 .v-rec-btns i.red { background: #b3261e; }
 .v-pen { width: 300px; filter: drop-shadow(0 14px 18px rgba(0,0,0,.55)); }
 .v-pen svg { width: 100%; display: block; }
+
+/* sahne düzeni: karakterler ekranın ortasında sabit durur, konuşma kutusu hemen altlarında uzar kısalır */
+.scene-stage { flex: none; height: calc(58vh - 62px); min-height: 260px; max-height: 520px; }
+.scene-box.tail::before, .scene-box.tail::after { content: ""; position: absolute; left: var(--tx, 50%); transform: translateX(-50%); width: 0; height: 0; border-style: solid; pointer-events: none; }
+.scene-box.tail::before { top: -19px; border-width: 0 13px 19px 13px; border-color: transparent transparent var(--ink) transparent; }
+.scene-box.tail::after { top: -13px; border-width: 0 9px 14px 9px; border-color: transparent transparent var(--paper) transparent; }
+.scene-box.tail-l { --tx: calc(50% - min(26%, 107.5px) + 7%); }
+.scene-box.tail-r { --tx: calc(50% + min(26%, 107.5px) - 7%); }
+/* yer değişince sahne kısa bir kararmadan açılır */
+.scene-cut { position: absolute; left: -20px; right: -20px; top: -62px; bottom: -40px; background: #0b090e; z-index: 2; pointer-events: none; opacity: 0; animation: sceneCut .85s ease-out; }
+@keyframes sceneCut { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+.scene-bd { animation: none; }
