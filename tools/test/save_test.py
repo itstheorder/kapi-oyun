@@ -40,6 +40,11 @@ def decide_some(pg, n):
                 except Exception: pass
             time.sleep(0.3); continue
         P = s["party"]
+        # mesaj kutusu sahnenin üstünde durur (misafirin balonunu örtebilir): oyuncu gibi önce mesajı geç
+        if pg.locator(".door-top .coach, .door-top .citation").count():
+            try: pg.click(".door-top .coach, .door-top .citation", timeout=400)
+            except Exception: pass
+            time.sleep(0.3); continue
         if P.get("mustRead"):
             for _ in range(len(P["lines"])):
                 try: pg.click(".bubble", timeout=400)

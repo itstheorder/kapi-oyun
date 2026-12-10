@@ -480,7 +480,11 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     else {
       setDx(0);
       if (!moved && cfg.features.group && party && party.members.length > 1) {
-        const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-m]") as HTMLElement | null;
+        // kişiler yan yana biraz üst üste durduğu için dokunulan yere ortası en yakın kişi seçilir
+        const els = [...(stageRef.current?.querySelectorAll<HTMLElement>("[data-m]") ?? [])];
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-m]");
+        const dist = (x: HTMLElement) => { const r = x.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - e.clientX); };
+        const el = hit ? els.reduce((a, b) => (dist(b) < dist(a) ? b : a)) : null;
         if (el) {
           const i = Number(el.dataset.m);
           setSel((s) => s.map((v, j) => (j === i ? !v : v)));
@@ -501,8 +505,10 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   const members = party?.members ?? [];
   const count = Math.max(1, members.length);
-  const base = [0, 280, 180, 132, 104][count];
-  const size = Math.min(base, (stage.h * 0.7) / 1.2, (stage.w - 12) / count);
+  // kişiler büyük: grupta yan yana biraz sokulurlar (OVERLAP), balon ve isim etiketi sahneye sığacak kadar yer kalır
+  const OVERLAP = 0.2;
+  const base = [0, 330, 250, 190, 150][count];
+  const size = Math.min(base, (stage.h * 0.86) / 1.2, (stage.h - 96) / 1.2, (stage.w - 12) / (count - (count - 1) * OVERLAP));
   const bubbleBottom = size * 1.2 + 10;
   // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
   const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
@@ -515,7 +521,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     const b = bubbleRef.current, t = tagRef.current;
     if (b) b.style.minWidth = t ? `${Math.ceil(t.offsetWidth) + 28}px` : "";
   });
-  const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size : 0;
+  const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size * (1 - OVERLAP) : 0;
   const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
   const person = members[Math.min(idTab, Math.max(0, members.length - 1))];
@@ -573,7 +579,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
       <section className={`door ${cfg.venue}`} onClick={() => { if (queue.length && !party) nextMsg(); }}>
         <div className="wall"><Backdrop venue={cfg.venue} /></div>
-        <MessageBar k={queue.length} title={cfg.title} msg={msg} coach={coach && mentorHere && party ? coach : null} mentor={mentor} g={g} onNext={nextMsg} onCloseCoach={() => setCoach(null)} />
+        <MessageBar k={queue.length} msg={msg} coach={coach && mentorHere && party ? coach : null} mentor={mentor} g={g} onNext={nextMsg} onCloseCoach={() => setCoach(null)} />
 
         <div className={`stage ${anim ? "flying" : ""}`} ref={stageRef}>
           {/* arkada bekleyen sıra: sonraki misafirler bulanık */}
@@ -607,7 +613,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               >
                 <div className="members">
                   {members.map((m, i) => (
-                    <div key={m.key} data-m={i} className={`member ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size }}>
+                    <div key={m.key} data-m={i} className={`member ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size, marginLeft: i ? -OVERLAP * size : 0 }}>
                       <Avatar look={m.look} />
                       {cfg.features.group && members.length > 1 && <span className="mark">{sel[i] ? "✓" : "✕"}</span>}
                     </div>

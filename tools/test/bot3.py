@@ -40,6 +40,11 @@ with sync_playwright() as p:
                     except Exception: pass
                 time.sleep(0.3); continue
             P = st["party"]; ms = P["members"]; F = st["features"]
+            # mesaj kutusu sahnenin üstünde durur (misafirin balonunu örtebilir): oyuncu gibi önce mesajı geç
+            if pg.locator(".door-top .coach, .door-top .citation").count():
+                try: pg.click(".door-top .coach, .door-top .citation", timeout=500)
+                except Exception: pass
+                time.sleep(0.3); continue
             if any(x.get("forged") for x in ms) and pg.locator(".uv-btn").count() and not nb_done[0] is None:
                 try:
                     pg.click(".uv-btn", timeout=500); time.sleep(0.3); snap(pg, f"uv_{N}_{k}"); pg.click(".uv-btn", timeout=500)
