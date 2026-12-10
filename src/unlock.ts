@@ -7,7 +7,7 @@ import { IS_NATIVE } from "./native";
 import { DEMO } from "./edition";
 
 export const PRODUCT = "tam_oyun";
-const KEY = "kapi-unlock";
+import { UNLOCK_KEY as KEY } from "./game/save";
 
 export function owned(): boolean {
   try {
