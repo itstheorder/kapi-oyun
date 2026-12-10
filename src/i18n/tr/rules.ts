@@ -42,7 +42,7 @@ export default {
   "rules.RISK_ADVICE.7": "İçerisi dolunca kapı kapanır. Fazlası hem şikayet hem ceza demek.",
   "rules.RISK_ADVICE.8": "Kızsız erkek grubu içeride ortamı gerer. Böyle bir gruptan sadece birini al.",
   "rules.RISK_ADVICE.9": "Kıyafet kuralı boşuna konmadı. Kapüşonlu ya da tişörtlü biri içeride görünürse patron kapıya iner.",
-  "rules.RISK_ADVICE.10": "Liste saati geçtiyse listede olmayan gruba kapı kapalı. İsim de kişi sayısı da tutmalı. Masası olmayan içeride sorun çıkarır.",
+  "rules.RISK_ADVICE.10": "Saat geçtiyse listede olmayana kapı kapalı. İsim de kişi sayısı da tutmalı. Masası olmayan içeride sorun çıkarır.",
   "rules.RISK_ADVICE.11": "Bu gece yaş sınırı var. Doğum tarihine iyi bak, 18 yetmez.",
   "rules.RISK_ADVICE.12": "Biletteki isim kimlikteki isimle aynı olmalı. Başkasının biletiyle gelen çok olur.",
   "rules.RISK_ADVICE.13": "Üye kartındaki isim ve fotoğraf kişinin kendisi olmalı. Geçerlilik tarihine de bak, süresi dolan kart geçmez.",

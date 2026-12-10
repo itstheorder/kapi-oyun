@@ -91,15 +91,15 @@ describe("tek gecelik kurallar ve sıra sabrı", () => {
   });
   test("kural kâğıdı tek gecelik kuralla çelişmez", () => {
     const l3 = buildNight("loca", 3, "E", 0, {}, "e").rules.join(" ");
-    expect(l3).toContain("00:00");
-    expect(l3).not.toContain("01:00");
-    expect(buildNight("loca", 4, "E", 0, {}, "e").rules.join(" ")).toContain("01:00");
+    expect(l3).toContain("Gece yarısından");
+    expect(l3).not.toContain("Saat birden");
+    expect(buildNight("loca", 4, "E", 0, {}, "e").rules.join(" ")).toContain("Saat birden");
     const b3 = buildNight("bortie", 3, "E", 0, {}, "e").rules.join(" ");
     expect(b3).toContain("25 yaşından");
     expect(b3).not.toContain("18 yaşından");
-    // her gecenin kâğıdında denge maddesi var
+    // her gecenin kâğıdında denge anlatılır
     for (const [v, n] of [["arkasoda", 1], ["arkasoda", 3], ["loca", 1], ["bortie", 4], ["klinik", 1]] as const) {
-      expect(buildNight(v, n, "E", 0, {}, "e").rules.some((r) => r.includes("%40"))).toBe(true);
+      expect(buildNight(v, n, "E", 0, {}, "e").rules.some((r) => r.includes("dengeli"))).toBe(true);
     }
   });
   test("ilk gece süre yok, sonrakilerde var; ekstra vardiyada özel kural yok", () => {
