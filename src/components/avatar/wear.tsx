@@ -182,8 +182,9 @@ export function wear(l: Look, c: WearCtx): { back: JSX.Element | null; under: JS
     case "triko": {
       const zz = Array.from({ length: 26 }, (_, i) => `${i * 8},${i % 2 ? 220 : 230}`).join(" L");
       under = base(p.oc, <>
-        {cp(<g>{Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${4 + i * 8},246 L${4 + i * 8},280`} stroke={p.dl} strokeWidth={1.3} opacity={0.4} />)}</g>)}
-        {cp(<g>
+        {cp(<g>{Array.from({ length: 25 }, (_, i) => <path key={i} d={`M${4 + i * 8},${l.plain ? 200 : 246} L${4 + i * 8},280`} stroke={p.dl} strokeWidth={1.3} opacity={0.4} />)}</g>)}
+        {/* desensiz (plain): yalnız örgü dokusu, göğüs bandı yok */}
+        {!l.plain && cp(<g>
           <rect x={0} y={212} width={200} height={26} fill={p.acc} />
           <path d={`M${zz}`} stroke={p.oc} strokeWidth={3.4} fill="none" />
           {Array.from({ length: 25 }, (_, i) => <circle key={i} cx={4 + i * 8} cy={216} r={1.4} fill={p.oc} />)}
