@@ -183,6 +183,7 @@ const RULE_KNIFE = t("nights.RULE_KNIFE.1");
 const RULE_DRESS = t("nights.RULE_DRESS.1");
 const RULE_LIST = t("nights.RULE_LIST.1");
 const RULE_VIP = t("nights.RULE_VIP.1");
+const RULE_MIX = t("nights.RULE_MIX.1");
 
 const ARKA_BL: BlackEntry[] = [
   { name: "Kenan Arslan", reason: t("nights.ARKA_BL.1"), look: CAST.kenan },
@@ -227,7 +228,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
       party([P(r, { gender: "e" })], [t("nights.buildArka.18")]),
     ];
     return base("arkasoda", 1, t("nights.buildArka.19"), 16, parties, {
-      rules: [...RULES_BASE, t("nights.buildArka.20")],
+      rules: [...RULES_BASE, RULE_MIX, t("nights.buildArka.20")],
       features: { group: false, search: false, blacklist: false, maleRule: false }, blacklist: [],
     });
   }
@@ -895,9 +896,12 @@ function addSpecial(cfg: NightConfig) {
   } else if (key === "loca-3") {
     cfg.listFrom = 60;
     cfg.special = t("nights.special.list");
+    // kâğıttaki 01:00 maddesi bu gece kalkar, yerine en üstteki gece yarısı kuralı geçer
+    cfg.rules = cfg.rules.filter((x) => x !== RULE_LIST);
   } else if (key === "bortie-3") {
     cfg.features = { ...cfg.features, minAge: 25 };
     cfg.special = t("nights.special.age");
+    cfg.rules = cfg.rules.filter((x) => x !== RULES_BASE[2] && x !== RULE_21);
   }
   if (!cfg.special) return;
   cfg.rules = [cfg.special, ...cfg.rules];
