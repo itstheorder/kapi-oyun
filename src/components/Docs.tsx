@@ -68,13 +68,16 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
   );
 }
 
+// son satırda tek kelime kalmasın: son iki kelime birbirinden ayrılmaz
+const noOrphan = (x: string) => x.replace(/ (\S+)$/, "\u00a0$1");
+
 export function RulesView({ rules }: { rules: string[] }) {
   return (
     <div className="paper rules">
       <div className="paper-head">{t("ui.Docs.RulesView.1")}</div>
       <ol>
         {rules.map((r) => (
-          <li key={r}>{r}</li>
+          <li key={r}>{noOrphan(r)}</li>
         ))}
       </ol>
     </div>
@@ -93,7 +96,7 @@ export function BlacklistView({ list }: { list: BlackEntry[] }) {
             </div>
             <div>
               <b>{b.name}</b>
-              <div className="bl-reason">{b.reason}</div>
+              <div className="bl-reason">{noOrphan(b.reason)}</div>
             </div>
           </div>
         ))}
@@ -125,13 +128,13 @@ export function SearchView({ members, done }: { members: Person[]; done: boolean
 
 export function GuestListView({ list, afterOne, midnight = false }: { list: { name: string; count: number; clue?: string }[]; afterOne: boolean; midnight?: boolean }) {
   return (
-    <div className="paper rules">
+    <div className="paper guestlist">
       <div className="paper-head">{t("ui.Docs.GuestListView.1")}</div>
       <div className={`list-note ${afterOne ? "on" : ""}`}>{midnight ? (afterOne ? t("ui.Docs.GuestListView.after0") : t("ui.Docs.GuestListView.before0")) : afterOne ? t("ui.Docs.GuestListView.2") : t("ui.Docs.GuestListView.3")}</div>
       <div className="glist">
         {list.map((g, i) => (
-          <div key={i} className="glist-row">
-            <Mark clue={g.clue}>{g.name}</Mark>
+          <div key={i} className={`glist-row ${g.name.length > 20 ? "wide" : ""}`}>
+            <span className="glist-name"><Mark clue={g.clue}>{g.name}</Mark></span>
             <b>{g.count}{" "}{t("ui.Docs.GuestListView.4")}</b>
           </div>
         ))}
@@ -142,7 +145,7 @@ export function GuestListView({ list, afterOne, midnight = false }: { list: { na
 
 export function TicketView({ members }: { members: Person[] }) {
   return (
-    <div className="paper tickets">
+    <div className={`paper tickets ${members.length >= 3 ? "many" : ""}`}>
       <div className="paper-head">{t("ui.Docs.TicketView.1")}</div>
       {members.map((m) => (
         <div key={m.key} className="ticket-row">
@@ -164,7 +167,7 @@ export function TicketView({ members }: { members: Person[] }) {
 
 export function MemberView({ members }: { members: Person[] }) {
   return (
-    <div className="paper members-doc">
+    <div className={`paper members-doc ${members.length >= 3 ? "many" : ""}`}>
       <div className="paper-head">{t("ui.Docs.MemberView.1")}</div>
       {members.map((m) => (
         <div key={m.key} className="mcard-row">

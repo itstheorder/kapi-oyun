@@ -49,6 +49,8 @@ function clock(min: number) {
 
 const first = (p: Person) => p.name.split(" ")[0];
 
+const DOC_EXTRA_MAX = 90;
+
 export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onClue, notebookFresh, onNotebook, gear, onFlag, paused = false }: Props) {
   const [idx, setIdx] = useState(0);
   const [line, setLine] = useState(0);
@@ -115,6 +117,14 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     paint(d);
   };
   const [stage, setStage] = useState({ w: 390, h: 320 });
+  // Belge paneli, kapıdaki kişileri küçültmeyecek kadar büyür: bir-iki kişilik grubun tam boyu ve
+  // balon payı sahnede kalır, artan yükseklik belge paneline geçer (en çok DOC_EXTRA_MAX).
+  const [docExtra, setDocExtra] = useState(0);
+  useEffect(() => {
+    const need = Math.min(250, (stage.w - 12) / 1.8) * 1.2 + 96 + 4;
+    const want = Math.round(Math.max(0, Math.min(DOC_EXTRA_MAX, stage.h + docExtra - need)));
+    if (Math.abs(want - docExtra) > 1) setDocExtra(want);
+  }, [stage.w, stage.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = stageRef.current;
@@ -580,7 +590,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   };
 
   return (
-    <div className="night">
+    <div className="night" style={{ ["--doc-extra" as string]: `${docExtra}px` }}>
       <header className="hud">
         <div className="hud-row">
           <div className="hud-title">

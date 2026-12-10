@@ -1192,3 +1192,97 @@ body { line-height: 1.35; }
 .scene-cut { position: absolute; left: -20px; right: -20px; top: -62px; bottom: -40px; background: #0b090e; z-index: 2; pointer-events: none; opacity: 0; animation: sceneCut .85s ease-out; }
 @keyframes sceneCut { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
 .scene-bd { animation: none; }
+
+/* belge paneli kaydırmadan sığsın: panel, kapıdaki kişileri küçültmeden büyür (--doc-extra Night.tsx'te hesaplanır) */
+.doc-body { height: calc(clamp(168px, 22dvh, 186px) + var(--doc-extra, 0px)); }
+/* kurallar: sayfa kenar boşluğu dar, satırlar daha geniş; son satırda tek kelime kalmaz (Docs.tsx noOrphan) */
+.doc-body .paper.rules { background-image: linear-gradient(to bottom, transparent calc(50% - 6px), rgba(0,0,0,.06) calc(50% - 1px), rgba(0,0,0,.13) 50%, rgba(255,255,255,.6) calc(50% + 1px), rgba(255,255,255,0) calc(50% + 7px)), linear-gradient(90deg, transparent 24px, rgba(206,96,96,.55) 24px, rgba(206,96,96,.55) 25.5px, transparent 25.5px), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), rgba(110,140,180,.36) calc(var(--lh) - 1px), rgba(110,140,180,.36) var(--lh)); padding-right: 8px; }
+.doc-body .paper.rules .paper-head { padding-left: 34px; }
+.doc-body .paper.rules ol { padding-left: 52px; }
+.doc-body .paper.rules li { text-wrap: pretty; }
+/* kara liste: iki sütun, küçük vesikalık */
+.paper.blacklist .paper-head { margin-bottom: 6px; padding-bottom: 4px; }
+.bl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.bl-item { gap: 8px; align-items: flex-start; min-width: 0; }
+.bl-item > div:last-child { min-width: 0; line-height: 1.2; }
+.bl-item b { font-size: 13.5px; display: block; }
+.bl-photo { width: 52px; border-width: 1.5px; }
+.bl-reason { font-size: 11.5px; margin-top: 2px; }
+/* üst arama: satırlar sıkı, dört kişi de sığar */
+.paper.search .paper-head { margin-bottom: 4px; padding-bottom: 4px; }
+.search-row { padding: 4px 0; }
+.search-face { width: 34px; height: 34px; }
+.search-items { gap: 4px; margin-top: 0; }
+/* davetli listesi: düzgün, basılı bir liste kâğıdı. İki sütun, ince çizgili satırlar */
+.doc-body .paper.guestlist { background: #fbf8ef; border-radius: 4px; padding: 10px 12px 10px; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 14px rgba(0,0,0,.18); border-top: 5px solid #1d2a44; }
+.paper.guestlist .paper-head { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #1d2a44; border-bottom: 1.5px solid #1d2a44; padding-bottom: 5px; margin-bottom: 6px; }
+.paper.guestlist .list-note { font-size: 12px; margin-bottom: 6px; }
+.paper.guestlist .glist { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.paper.guestlist .glist-row { border-bottom: 1px solid rgba(29,42,68,.15); padding: 3px 0; font-size: 13px; align-items: baseline; gap: 6px; }
+.paper.guestlist .glist-name { min-width: 0; }
+.paper.guestlist .glist-row b { margin-left: 0; font-size: 12px; color: #1d2a44; }
+.paper.guestlist { line-height: 1.25; }
+.doc-body .paper.guestlist { padding: 8px 10px; border-top-width: 4px; }
+.paper.guestlist .paper-head { font-size: 13.5px; padding-bottom: 4px; margin-bottom: 5px; line-height: 1.1; }
+.paper.guestlist .list-note { font-size: 11.5px; padding: 2px 8px; margin-bottom: 4px; }
+.paper.guestlist .glist-row { padding: 2.5px 0; font-size: 12.5px; }
+.paper.guestlist .glist-row b { font-size: 11.5px; }
+/* kimlik araçları (UV, fener, çip) kartın yanında kalsın, panel uzayınca aşağı düşmesin */
+.id-wrap { height: auto; }
+.paper.guestlist .glist-row.wide { grid-column: 1 / -1; } /* uzun ad (şirket adı) iki sütunu kaplar, üç satıra bölünmez */
+.paper.guestlist .glist { grid-auto-flow: row dense; }
+.paper.guestlist .glist-row { padding: 2px 0; }
+.paper.guestlist .paper-head { margin-bottom: 4px; }
+/* bilet ve üye kartı: dört kişilik grupta da kaydırmadan sığsın. Satırlar iki satırlık, yüzler küçük */
+.tickets .ticket-row, .mcard-row { margin: 4px 0; gap: 8px; }
+.tickets .search-face, .members-doc .search-face { width: 32px; height: 32px; }
+.paper.tickets .paper-head, .paper.members-doc .paper-head { margin-bottom: 4px; padding-bottom: 4px; }
+.ticket { padding: 3px 8px; line-height: 1.2; }
+.mcard { padding: 5px 9px; gap: 8px; }
+.mcard-photo { width: 34px; height: 34px; }
+.mcard-tx b { font-size: 14px; }
+/* kısa ekran (iPhone SE gibi): sahnede kişiler zaten sınırda, panel büyüyemez; içerik biraz sıkışır */
+@media (max-height: 700px) {
+  .doc-body { padding: 6px; }
+  .idcard { padding: 8px 10px; }
+  .bl-photo { width: 44px; }
+  .bl-grid { gap: 6px 8px; }
+  .paper.guestlist .glist-row { padding: 1px 0; font-size: 12px; }
+  .paper.guestlist .list-note { margin-bottom: 3px; }
+  .ticket-ev { display: none; }
+  .mcard-brand { display: none; }
+  .tickets .ticket-row, .mcard-row { margin: 3px 0; }
+}
+/* üç-dört kişilik grupta üye kartı tek satır: ad ve geçerlilik yan yana; kurucu kartının yazısı kalır */
+.members-doc.many .mcard { padding: 4px 8px; }
+.members-doc.many .mcard-photo { width: 28px; height: 28px; border-radius: 6px; }
+.members-doc.many .mcard-tx { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.members-doc.many .mcard:not(.founder) .mcard-brand { display: none; }
+.members-doc.many .mcard.founder .mcard-brand { flex-basis: 100%; }
+.members-doc.many .search-face, .tickets.many .search-face { width: 28px; height: 28px; }
+.members-doc.many .mcard-row, .tickets.many .ticket-row { margin: 3px 0; }
+.tickets.many .ticket-ev { display: none; }
+.tickets.many .ticket { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+@media (max-height: 700px) {
+  .who-tabs { width: 40px; gap: 4px; }
+  .who-tabs button { width: 38px; height: 38px; border-radius: 10px; }
+  .search-face { width: 28px; height: 28px; }
+  .search-row { padding: 2px 0; }
+  .paper.guestlist .paper-head { font-size: 12.5px; }
+}
+@media (max-height: 700px) {
+  .who-tabs { width: 36px; }
+  .who-tabs button { width: 34px; height: 34px; }
+  .members-doc.many .paper-head, .tickets.many .paper-head { display: none; } /* sekmenin adı zaten yazıyor */
+  .members-doc.many .mcard { padding: 3px 8px; }
+  .members-doc.many .mcard-row, .tickets.many .ticket-row { margin: 2px 0; }
+}
+@media (max-height: 700px) {
+  .who-tabs:has(> button:nth-child(3)) button { width: 34px; height: 34px; }
+}
+@media (max-height: 700px) { .members-doc.many .mcard-row { margin: 1px 0; } }
+@media (max-height: 700px) {
+  .paper.guestlist .paper-head { display: none; } /* sekmenin adı zaten yazıyor */
+  .paper.guestlist .glist-row { padding: 0; line-height: 1.3; }
+}
+@media (max-height: 700px) { .paper.guestlist .list-note { margin-bottom: 2px; padding: 1px 8px; } .doc-body .paper.guestlist { padding: 6px 10px; } }
