@@ -79,15 +79,16 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         <ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffaf0" {...o} strokeWidth={2.2} />
         <circle cx={px} cy={ey + 1.5 + gaze[1]} r={pr} fill={ln} />
         {lid === 1 && <path d={`M${x - rx},${ey - ry * 0.25} A${rx},${ry} 0 0,1 ${x + rx},${ey - ry * 0.25} Z`} fill={sk} {...o} strokeWidth={2.2} />}
-        {lid === 2 && happy && <path d={`M${x - rx * 0.8},${ey + ry + 5} Q${x},${ey + ry + 1} ${x + rx * 0.8},${ey + ry + 5}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
+        {lid === 2 && happy && <path d={`M${x + s * 2 - rx * 0.6},${ey + ry + 5} Q${x + s * 2},${ey + ry + 1.5} ${x + s * 2 + rx * 0.6},${ey + ry + 5}`} stroke={mix(sk, ln, 0.5)} strokeWidth={1.8} fill="none" strokeLinecap="round" />}
         {sleepy && <path d={`M${x - rx},${ey} A${rx},${ry} 0 0,1 ${x + rx},${ey} Z`} fill={sk} {...o} strokeWidth={2.2} />}
-        {l.makeup && !sleepy && <path d={`M${x + s * rx * 0.7},${ey - ry * 0.7} l${s * 5},-4 M${x + s * rx},${ey - ry * 0.2} l${s * 6},-2`} {...o} strokeWidth={2.2} fill="none" />}
+        {l.makeup && !sleepy && !l.glasses && <path d={`M${x + s * rx * 0.7},${ey - ry * 0.7} l${s * 5},-4 M${x + s * rx},${ey - ry * 0.2} l${s * 6},-2`} {...o} strokeWidth={2.2} fill="none" />}
       </g>
     );
   });
   const bt = [0, -10, 14, -16][l.brows % 4];
   const brows = ex.map((x, i) => {
-    const up = bs === 2 ? 3 : bs === 3 && i === 1 ? 5 : 0;
+    // gözlükte kaş çerçevenin üstünde kalsın, çerçeve kaşı kesmesin
+    const up = (bs === 2 ? 3 : bs === 3 && i === 1 ? 5 : 0) + (l.glasses ? 4 : 0);
     const arc = bs === 1 ? 1.5 : bs === 2 ? 7 : 4;
     const w = (l.gender === "e" ? 4.4 : 3) + (bs === 1 ? 1.4 : 0);
     const y0 = ey - 16 - up;
@@ -153,7 +154,9 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
     {stache}
   </g>;
   if (l.facial === "kirli") facial = <g clipPath={`url(#hd${id})`}><path d={`M0,${nb - 2} L${b.x0 + 8},${nb - 2} ${jaw},${nb - 2} L200,${nb - 2} L200,240 L0,240 Z`} fill={fhc} opacity={0.22} /></g>;
-  if (l.facial === "kecisakal") facial = <path d={`M94,${my + 6} Q100,${my + 24} 106,${my + 6} Q100,${my + 9} 94,${my + 6} Z`} fill={fhc} {...o} strokeWidth={2} />;
+  // keçi sakal ağzın altından başlar (geniş gülüşte dişlere değmesin)
+  const gt = my + (l.mouth === "gulus" ? (ms === 2 ? 15 : ms === 1 ? 9 : 11) : l.mouth === "acik" ? 10 : 6);
+  if (l.facial === "kecisakal") facial = <path d={`M94,${gt} Q100,${gt + Math.min(18, b.bot - gt + 4)} 106,${gt} Q100,${gt + 3} 94,${gt} Z`} fill={fhc} {...o} strokeWidth={2} />;
 
   const W = wear(l, { o, ln, sk, id });
   const A = accessories(l, { o, ln, b, cy, ex, ey, sleepy: !!sleepy, kisik: l.eyes === "kisik", big });
@@ -220,7 +223,8 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {/* güneş gözlüğünün arkasındaki göz/kirpik/makyaj camdan taşmasın diye hiç çizilmez */}
         {!hidden && A.shadow}
         {!hidden && eyes}
-        {!hidden && A.liner}
+        {/* gözlükte kirpik/eyeliner kanadı çerçeveden taşmasın */}
+        {!l.glasses && A.liner}
         {brows}
         {nose}
         {mouth}
