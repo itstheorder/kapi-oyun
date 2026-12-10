@@ -25,6 +25,16 @@ describe("kayıt", () => {
     expect(rest).toEqual(g);
   });
 
+  test("tam oyun kilidinden önceki kayıt (v6) cihazda tam oyunu açar, yenisi açmaz", () => {
+    put({ ...newGame("E"), v: 6, cp: { at: "night", venue: "arkasoda", n: 2, extra: 0 } });
+    expect(loadSave()).not.toBeNull();
+    expect(store["kapi-unlock"]).toBe("1");
+    delete store["kapi-unlock"];
+    writeSave(newGame("Yeni"));
+    expect(loadSave()).not.toBeNull();
+    expect(store["kapi-unlock"]).toBeUndefined();
+  });
+
   test("bozuk ya da gelecekteki kayıt yok sayılır", () => {
     store["kapi-save"] = "{bozuk";
     expect(loadSave()).toBeNull();

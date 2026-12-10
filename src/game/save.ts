@@ -55,7 +55,10 @@ export function newGame(name = "", look = 0): GameState {
 
 // demo kaydı tam oyunun kaydına karışmaz
 const KEY = DEMO ? "kapi-demo-save" : "kapi-save";
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
+// v7: uygulamada tam oyun kilidi geldi. Bu sürümden önce oluşmuş bir kayıt (v6 ve öncesi) cihazda tam oyunu açık sayar,
+// kilit hiçbir eski oyuncuyu durdurmaz. Kilit oyun kaydına değil "kapi-unlock" anahtarına yazılır (src/unlock.ts).
+export const UNLOCK_KEY = "kapi-unlock";
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.
 function migrate(raw: Record<string, unknown>): SaveData | null {
@@ -133,7 +136,10 @@ export function loadSave(): SaveData | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
-    return migrate(JSON.parse(raw));
+    const data = JSON.parse(raw);
+    const out = migrate(data);
+    if (out && !DEMO && data.v < 7) localStorage.setItem(UNLOCK_KEY, "1");
+    return out;
   } catch {
     return null;
   }
