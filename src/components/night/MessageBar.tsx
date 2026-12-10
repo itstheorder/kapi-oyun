@@ -11,11 +11,10 @@ const Next = () => (
   <span className="tap-next" aria-hidden><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 );
 
-// Kapının üst bölmesi: mekan tabelası, sıradaki mesaj (tutanak, ödül, not, konuşma) ya da Süleyman'ın ipucu
-export default function MessageBar({ title, msg, coach, mentor, g, onNext, onCloseCoach, k }: { title: string; msg?: Msg; coach: string | null; mentor: CastKey; g: Gender; onNext: () => void; onCloseCoach: () => void; k?: number }) {
+// Kapının üst bölmesi: sıradaki mesaj (tutanak, ödül, not, konuşma) ya da Süleyman'ın ipucu
+export default function MessageBar({ msg, coach, mentor, g, onNext, onCloseCoach, k }: { msg?: Msg; coach: string | null; mentor: CastKey; g: Gender; onNext: () => void; onCloseCoach: () => void; k?: number }) {
   return (
     <div className={`door-top ${msg || coach ? "busy" : ""}`}>
-      <div className="neon">{title.toLocaleUpperCase("tr-TR")}</div>
       {msg ? (
         msg.kind === "slip" || msg.kind === "reward" ? (
           <div className={`citation ${msg.kind === "reward" ? "good" : ""}`} onClick={(e) => { e.stopPropagation(); onNext(); }} key={k}>
