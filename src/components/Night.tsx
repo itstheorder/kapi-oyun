@@ -510,19 +510,24 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   // Tek kişi iki kişilik bir grubun bir kişisi kadar büyük olur. Balon ve isim etiketi için sahnede yer kalır.
   const lay = (() => {
     const n = Math.max(2, count);
-    const stagger = count >= 3;
-    const BACK = 0.84, RAISE = 0.2;
-    const ov = stagger ? 0.3 : 0.2;
-    const sc = Array.from({ length: n }, (_, i) => (stagger && i % 2 ? BACK : 1));
-    const wf = sc.reduce((a, b) => a + b, 0) - (n - 1) * ov;
-    const hf = stagger ? Math.max(1.2, BACK * 1.2 + RAISE) : 1.2;
+    const BACK = 0.88, RAISE = 0.08;
+    // 1 = arkada. Üç kişi: ön, arka, ön. Dört kişi: ön, arka, ön, arka
+    const pat = count === 3 ? "010" : count === 4 ? "0101" : "00";
+    const back = Array.from({ length: n }, (_, i) => pat[i] === "1");
+    const sc = back.map((b) => (b ? BACK : 1));
+    // yan yana iki öndeki az, önle arka çok sokulur (arkadakinin kıyafeti biraz örtülür)
+    const gap = (i: number) => (back[i - 1] !== back[i] ? 0.46 : 0.2);
+    let wf = sc.reduce((x, y) => x + y, 0);
+    for (let i = 1; i < n; i++) wf -= gap(i);
+    const hf = Math.max(1.2, ...sc.map((k, i) => k * 1.2 + (back[i] ? RAISE : 0)));
     const base = [0, 250, 250, 210, 175][count];
     const size = Math.min(base, (stage.h * 0.86) / hf, (stage.h - 96) / hf, (stage.w - 12) / wf);
     const scales = sc.slice(0, count);
     const centers: number[] = [];
+    const margins: number[] = [];
     let left = 0;
-    scales.forEach((k, i) => { if (i) left -= ov * size; centers.push(left + (k * size) / 2); left += k * size; });
-    return { size, ov, scales, raise: scales.map((k) => (k < 1 ? RAISE * size : 0)), offsets: centers.map((c) => c - left / 2), top: hf * size };
+    scales.forEach((k, i) => { const m = i ? -gap(i) * size : 0; margins.push(m); left += m; centers.push(left + (k * size) / 2); left += k * size; });
+    return { size, scales, margins, raise: scales.map((k) => (k < 1 ? RAISE * size : 0)), offsets: centers.map((c) => c - left / 2), top: hf * size };
   })();
   const size = lay.size;
   const bubbleBottom = lay.top + 10;
@@ -627,9 +632,9 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                 onPointerUp={onUp}
                 onPointerCancel={() => { drag.current = null; setDragging(false); setDx(0); }}
               >
-                <div className="members">
+                <div className={`members ${members.length >= 3 ? "stagger" : ""}`}>
                   {members.map((m, i) => (
-                    <div key={m.key} data-m={i} className={`member ${lay.scales[i] < 1 ? "back" : ""} ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size * (lay.scales[i] ?? 1), marginLeft: i ? -lay.ov * size : 0, marginBottom: lay.raise[i] ?? 0 }}>
+                    <div key={m.key} data-m={i} className={`member ${lay.scales[i] < 1 ? "back" : ""} ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size * (lay.scales[i] ?? 1), marginLeft: lay.margins[i] ?? 0, marginBottom: lay.raise[i] ?? 0 }}>
                       <Avatar look={m.look} />
                       {cfg.features.group && members.length > 1 && <span className="mark">{sel[i] ? "✓" : "✕"}</span>}
                     </div>

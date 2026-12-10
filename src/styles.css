@@ -1112,3 +1112,5 @@ body { line-height: 1.35; }
 /* üç-dört kişide arkadakiler öndekilerin arkasında durur */
 .member { z-index: 2; }
 .member.back { z-index: 1; }
+/* ön-arka dizilimde onay işaretleri kişinin başının üstünde, ortada (arkadakininki öndekinin saçının altında kalmasın) */
+.members.stagger .member .mark { right: auto; left: 50%; top: -6px; transform: translateX(-50%); }
