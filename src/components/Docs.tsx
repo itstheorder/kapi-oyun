@@ -68,7 +68,7 @@ export function IdCardView({ p, uv = false }: { p: Person; uv?: boolean }) {
   );
 }
 
-export function RulesView({ rules, today }: { rules: string[]; today: string }) {
+export function RulesView({ rules }: { rules: string[] }) {
   return (
     <div className="paper rules">
       <div className="paper-head">{t("ui.Docs.RulesView.1")}</div>
@@ -77,7 +77,6 @@ export function RulesView({ rules, today }: { rules: string[]; today: string }) 
           <li key={r}>{r}</li>
         ))}
       </ol>
-      <div className="paper-foot">{today}</div>
     </div>
   );
 }

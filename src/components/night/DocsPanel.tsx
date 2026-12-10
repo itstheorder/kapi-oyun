@@ -62,10 +62,7 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
           )}
           {!party && tab === "kimlik" && <div className="doc-empty" onClick={onEmpty}>{t("ui.Night.Night.25")}</div>}
           {tab === "kurallar" && (
-            <RulesView
-              rules={cfg.rules}
-              today={t("ui.Night.today", { month: cfg.venue === "arkasoda" ? t("ui.Night.month.10") : cfg.venue === "loca" ? t("ui.Night.month.11") : t("ui.Night.month.12"), age: cfg.features.minAge ?? 18, year: 2026 - (cfg.features.minAge ?? 18) })}
-            />
+            <RulesView rules={cfg.rules} />
           )}
           {party && tab === "bilet" && <TicketView members={members} />}
           {party && tab === "uye" && <MemberView members={members} />}

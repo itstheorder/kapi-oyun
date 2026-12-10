@@ -38,7 +38,6 @@ button { font-family: inherit; cursor: pointer; }
 .paper { background: var(--paper); color: var(--ink); border-radius: 6px; padding: 14px 16px; font-family: var(--mono); box-shadow: 0 2px 0 var(--paper2), 0 10px 24px rgba(0,0,0,.35); position: relative; }
 .paper-head { border-bottom: 2px dashed rgba(23,19,29,.35); padding-bottom: 6px; margin-bottom: 8px; }
 .paper-head.red { color: #b3261e; }
-.paper-foot { margin-top: 8px; font-size: 11px; opacity: .7; text-align: right; }
 .bar { height: 9px; background: #0e0c12; border-radius: 6px; overflow: hidden; border: 1.5px solid #3a3346; flex: 1; min-width: 40px; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sodium), #ffd36b); transition: width .4s; }
 

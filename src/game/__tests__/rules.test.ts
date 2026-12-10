@@ -92,8 +92,8 @@ describe("tek gecelik kurallar ve sıra sabrı", () => {
   test("kural kâğıdı tek gecelik kuralla çelişmez", () => {
     const l3 = buildNight("loca", 3, "E", 0, {}, "e").rules.join(" ");
     expect(l3).toContain("Gece yarısından");
-    expect(l3).not.toContain("Saat birden");
-    expect(buildNight("loca", 4, "E", 0, {}, "e").rules.join(" ")).toContain("Saat birden");
+    expect(l3).not.toContain("Saat 01:00");
+    expect(buildNight("loca", 4, "E", 0, {}, "e").rules.join(" ")).toContain("Saat 01:00");
     const b3 = buildNight("bortie", 3, "E", 0, {}, "e").rules.join(" ");
     expect(b3).toContain("25 yaşından");
     expect(b3).not.toContain("18 yaşından");

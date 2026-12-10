@@ -90,7 +90,7 @@ export default {
   "story.locaIntro.1": "Bir hafta sonra, Bebek",
   "story.locaIntro.2": "Bebek sahili. Kapının önünde sıra sıra lüks arabalar, vale bekleyen insanlar. Loca.",
   "story.locaIntro.3": "Rıza seni çok övdü {name}. Ben Selim. Burada işler Arka Soda'daki gibi yürümez.",
-  "story.locaIntro.4": "Kapüşonlu, tişörtlü giremez. Saat birden sonra da sadece listedeki gruplar girer.",
+  "story.locaIntro.4": "Kapüşonlu, tişörtlü giremez. Saat 01:00'den sonra da sadece listedeki gruplar girer.",
   "story.locaIntro.5": "Bir de bazı misafirlerimiz var ki onlara kural işlemez. Onları bekletmek, bu işi bırakmak demek.",
   "story.locaIntro.6": "Burada herkes birini tanır. Gözünü dört aç, ağzını kapalı tut.",
   "story.locaIntro.7": "Defne buraya geldiyse, onu gören biri mutlaka vardır.",
