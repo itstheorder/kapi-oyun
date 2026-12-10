@@ -34,7 +34,7 @@ Moda'daki küçük bir bardan Bebek'te bir lounge'a, Maslak'ta eski bir fabrikad
 - Müdavimlerin kendi hikayeleri var. Kimi geri çevirdiğini unutmazlar.
 - Kayıt otomatik, kaldığın geceden devam edersin
 
-Tek seferlik satın alma. Reklam yok, uygulama içi satın alma yok. İnternet gerekmez.
+İlk mekan Arka Soda ücretsiz. Hikayenin devamı tek seferlik satın alımla açılır. Abonelik yok, reklam yok. İnternet gerekmez.
 
 **Yenilikler (ilk sürüm)**: İlk sürüm.
 
@@ -72,7 +72,7 @@ FEATURES
 - Regulars have their own stories and remember who turned them away
 - Autosave, continue from the night you left
 
-One-time purchase. No ads, no in-app purchases. No internet needed.
+The first venue, Arka Soda, is free. Unlock the rest of the story with a single one-time purchase. No subscriptions, no ads. No internet needed.
 
 Language: Turkish only for now.
 

@@ -6,8 +6,8 @@ import { Preferences } from "@capacitor/preferences";
 
 export const IS_NATIVE = Capacitor.isNativePlatform();
 
-// Kalıcı tutulan anahtarlar: oyun kaydı, demo kaydı, ses ayarları, dil.
-const KEYS = ["kapi-save", "kapi-demo-save", "kapi-settings", "kapi-lang"];
+// Kalıcı tutulan anahtarlar: oyun kaydı, demo kaydı, ses ayarları, dil, tam oyun kilidi.
+const KEYS = ["kapi-save", "kapi-demo-save", "kapi-settings", "kapi-lang", "kapi-unlock"];
 
 export async function bootNative(): Promise<void> {
   if (!IS_NATIVE) return;

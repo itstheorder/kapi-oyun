@@ -2,19 +2,20 @@ import { makeCrowd, DOOR_CLOSED, DOOR_OPEN, type Crowd } from "./crowd";
 // Ses motoru: bütün sesler kodla üretilir, dosya yok.
 // Müzik: kulübün içinden, duvar arkasından gelir gibi boğuk. Ambiyans: kapıdaki kalabalık uğultusu.
 import { useEffect, useState } from "react";
+import { buzz } from "./haptics";
 
 export type SoundVenue = "arkasoda" | "loca" | "bortie" | "klinik" | "title" | null;
 export type Sfx = "stamp" | "reject" | "tap" | "msg" | "cash" | "bad" | "page";
-interface Settings { music: boolean; sfx: boolean; crowd: boolean }
+interface Settings { music: boolean; sfx: boolean; crowd: boolean; vibe: boolean }
 
 const KEY = "kapi-settings";
 
 function loadSettings(): Settings {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return { music: s.music !== false, sfx: s.sfx !== false, crowd: s.crowd !== false };
+    return { music: s.music !== false, sfx: s.sfx !== false, crowd: s.crowd !== false, vibe: s.vibe !== false };
   } catch {
-    return { music: true, sfx: true, crowd: true };
+    return { music: true, sfx: true, crowd: true, vibe: true };
   }
 }
 
@@ -277,11 +278,8 @@ class Engine {
   }
 
   sfx(name: Sfx) {
+    if (this.settings.vibe && (name === "stamp" || name === "reject" || name === "bad" || name === "cash")) buzz(name);
     if (!this.settings.sfx) return;
-    if (navigator.vibrate) {
-      if (name === "stamp" || name === "reject") navigator.vibrate(12);
-      else if (name === "bad") navigator.vibrate([15, 50, 15]);
-    }
     const c = this.ctx;
     if (!c) return;
     const t = c.currentTime + 0.01;

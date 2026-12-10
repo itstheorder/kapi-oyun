@@ -1,7 +1,7 @@
 /* v16: açılış ekranı. Neon tabela yanarak açılır, kayıt kartı, oyunu bitirenler için son. */
 
 .screen.title { gap: 14px; }
-.screen.title.has-save { justify-content: flex-start; padding-top: calc(44px + env(safe-area-inset-top)); }
+.screen.title.has-save { justify-content: flex-start; padding-top: calc(44px + var(--safe-area-inset-top, env(safe-area-inset-top))); }
 
 .title-sign { display: flex; flex-direction: column; align-items: center; z-index: 1; }
 .title-neon.ignite { animation: neonOn 1.6s steps(1, end) both; }

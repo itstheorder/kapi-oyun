@@ -19,6 +19,7 @@ import type { SaveData } from "../game/save";
 import "./title.css";
 import TitleBG from "./TitleBG";
 import { IS_NATIVE } from "../native";
+import { buy, restore, priceText } from "../unlock";
 
 export interface Goal { goalKasa: number; goalRep: number; next: string; nextDesc: string; title: string }
 
@@ -401,6 +402,58 @@ export function ExtraGate({ kasa, rep, goal, onGo }: { kasa: number; rep: number
       </div>
       <Gate kasa={kasa} rep={rep} goal={goal} />
       <button className="big-btn" onClick={onGo}>{t("ui.Screens.ExtraGate.8")}</button>
+    </div>
+  );
+}
+
+// Arka Soda bitince (sadece uygulamada, satın alınmamışsa): hikayenin devamı tek seferlik satın alımla açılır
+export function Unlock({ onUnlocked, onLater }: { onUnlocked: () => void; onLater: () => void }) {
+  const [price, setPrice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    void priceText().then(setPrice);
+  }, []);
+  const doBuy = async () => {
+    if (busy) return;
+    sound.sfx("tap");
+    setBusy(true);
+    setNote("");
+    const r = await buy();
+    setBusy(false);
+    if (r === "ok") {
+      sound.sfx("cash");
+      onUnlocked();
+    } else if (r === "pending") setNote(t("ui.Screens.Unlock.pending"));
+    else if (r === "error") setNote(t("ui.Screens.Unlock.error"));
+  };
+  const doRestore = async () => {
+    if (busy) return;
+    sound.sfx("tap");
+    setBusy(true);
+    setNote("");
+    const ok = await restore();
+    setBusy(false);
+    if (ok) onUnlocked();
+    else setNote(t("ui.Screens.Unlock.none"));
+  };
+  return (
+    <div className="screen unlock">
+      <div className="title-neon small">{t("ui.Screens.Unlock.1")}</div>
+      <div className="paper report">
+        <div className="paper-head">{t("ui.Screens.Unlock.2")}</div>
+        <p className="end-note"><T text={t("ui.Screens.Unlock.3")} /></p>
+        <p className="end-note"><T text={t("ui.Screens.Unlock.4")} /></p>
+        <p className="end-note"><T text={t("ui.Screens.Unlock.5")} /></p>
+      </div>
+      {note && <div className="unlock-note">{note}</div>}
+      <button className="big-btn" disabled={busy} onClick={doBuy}>
+        {price ? t("ui.Screens.Unlock.buyPrice", { price }) : t("ui.Screens.Unlock.buy")}
+      </button>
+      <div className="unlock-row">
+        <button className="link-btn" disabled={busy} onClick={doRestore}>{t("ui.Screens.Unlock.restore")}</button>
+        <button className="link-btn" disabled={busy} onClick={() => { sound.sfx("tap"); onLater(); }}>{t("ui.Screens.Unlock.later")}</button>
+      </div>
     </div>
   );
 }
