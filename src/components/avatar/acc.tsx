@@ -140,7 +140,7 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; len
     };
     // kulak memesinin içi (kulak eğrisi alt ucu b.x0-4, cy+12 civarı): küpe memeden geçer, kulaktan kopuk durmaz
     const pair = <g>{one(b.x0 - 2.5)}{one(b.x1 + 2.5)}</g>;
-    // halka memeden geçer: üst yayı kulağın arkasında kalsın diye kulaktan önce çizilir; top ve damla önde
+    // halka kulak memesinin önünden sarkar; yüzle kesişen kısmı yüzün arkasında kalır (Avatar'da yüzden önce çizilir)
     if (kind === 1 || kind === 3) earBack = pair;
     else earrings = pair;
   }
