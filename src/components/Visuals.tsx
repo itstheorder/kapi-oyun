@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import Avatar from "./Avatar";
 import VenueArt from "./VenueArt";
@@ -10,6 +11,17 @@ import type { Visual } from "../game/story";
 function lockDate(callKey?: string) {
   const id = (callKey ?? "").split("|")[0];
   return id === "b4" ? t("ui.Visuals.lockDate.b4") : id === "k4" ? t("ui.Visuals.lockDate.k4") : id === "final" ? t("ui.Visuals.lockDate.final") : "";
+}
+
+// kayıt cihazının sayacı: kayıt çoktan başlamış, saniyeler işler
+function RecTimer() {
+  const [sec, setSec] = useState(37 * 60 + 12);
+  useEffect(() => {
+    const id = setInterval(() => setSec((x) => x + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return <b>{`${p(Math.floor(sec / 60))}:${p(sec % 60)}`}</b>;
 }
 
 export default function SceneVisual({ v, defne, name, talkLook, time, callKey, text }: { v: Visual; defne: Look; name: string; talkLook?: Look | null; time?: string; callKey?: string; text?: string }) {
@@ -138,6 +150,77 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
         <div className="v-zarf">
           <div className="v-zarf-flap" />
           <div className="v-zarf-cash">{t("ui.Visuals.SceneVisual.41")}</div>
+        </div>
+      );
+    case "zarfk":
+      // kapalı zarf: içinde ne kadar olduğu görünmez
+      return (
+        <div className="v-zarf closed">
+          <div className="v-zarf-flap" />
+        </div>
+      );
+    case "senet":
+      return (
+        <div className="v-senet">
+          <div className="v-senet-head">{t("ui.Visuals.senet.1")}</div>
+          <div className="v-senet-line">{t("ui.Visuals.senet.2")}</div>
+          <div className="v-senet-row"><span>{t("ui.Visuals.senet.4")}</span><b>{t("ui.Visuals.senet.5")}</b></div>
+          <div className="v-senet-sign">
+            <span>{t("ui.Visuals.senet.6")}</span>
+            <svg viewBox="0 0 120 40" aria-hidden><path d="M4 28c10-18 18-20 20-8s-6 14 2 4 14-22 18-10-4 16 6 6 12-14 16-4 6 8 14-2 10-6 30-4" fill="none" stroke="#1d2a5a" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          </div>
+          <div className="v-senet-stamp">{t("ui.Visuals.senet.7")}</div>
+        </div>
+      );
+    case "makbuz":
+      return (
+        <div className="v-makbuz">
+          <div className="v-makbuz-head">{t("ui.Visuals.makbuz.1")}</div>
+          <div className="v-makbuz-row"><span>{t("ui.Visuals.makbuz.2")}</span><b>{t("ui.Visuals.makbuz.3")}</b></div>
+          <div className="v-makbuz-row"><span>{t("ui.Visuals.makbuz.4")}</span><b>{name}</b></div>
+          <div className="v-makbuz-stamp">{t("ui.Visuals.makbuz.5")}</div>
+        </div>
+      );
+    case "kayit":
+      // cepteki küçük ses kayıt cihazı: kırmızı ışık yanıp söner, süre işler
+      return (
+        <div className="v-rec">
+          <div className="v-rec-screen"><i className="v-rec-dot" /><span>REC</span><RecTimer /></div>
+          <div className="v-rec-wave">{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ height: 4 + ((k * 7) % 13), animationDelay: `${(k % 5) * 0.12}s` }} />)}</div>
+          <div className="v-rec-grill" />
+          <div className="v-rec-btns"><i /><i className="red" /><i /></div>
+        </div>
+      );
+    case "kalem":
+      // dolma kalem: siyah gövde, altın klips ve halka
+      return (
+        <div className="v-pen">
+          <svg viewBox="0 0 300 90" aria-hidden>
+            <defs>
+              <linearGradient id="penBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#3a3a40" />
+                <stop offset=".35" stopColor="#141418" />
+                <stop offset="1" stopColor="#050506" />
+              </linearGradient>
+              <linearGradient id="penGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#f6e2a0" />
+                <stop offset=".5" stopColor="#c9a046" />
+                <stop offset="1" stopColor="#8a6a26" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="150" cy="74" rx="130" ry="6" fill="#000" opacity=".45" />
+            <g transform="rotate(-8 150 45)">
+              <path d="M22 45l40-12h6v24h-6z" fill="url(#penGold)" />
+              <path d="M22 45l40-12M22 45l40 12" stroke="#5a4416" strokeWidth="1" />
+              <path d="M30 45h26" stroke="#5a4416" strokeWidth="1.2" />
+              <rect x="66" y="31" width="80" height="28" rx="6" fill="url(#penBody)" />
+              <rect x="144" y="30" width="8" height="30" fill="url(#penGold)" />
+              <rect x="150" y="30" width="126" height="30" rx="12" fill="url(#penBody)" />
+              <rect x="264" y="32" width="10" height="26" rx="5" fill="url(#penGold)" />
+              <path d="M168 27h82c6 0 6 7 0 7h-82z" fill="url(#penGold)" />
+              <rect x="70" y="35" width="200" height="3" rx="1.5" fill="#fff" opacity=".14" />
+            </g>
+          </svg>
         </div>
       );
     case "bortiedis":

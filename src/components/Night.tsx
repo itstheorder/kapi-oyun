@@ -296,6 +296,9 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     }
 
     const out = evaluate(cfg, admitted, rejected, voluntary, searched, acc.current.inside, { afterOne, listed: !!party.listed, vip: !!party.vip });
+    // telsiz: içerideki güvenlik kavgayı büyümeden ayırır, sarhoşun ve kara listedekinin olayı yarı zararla biter
+    if (gear.includes("telsiz"))
+      out.violations = out.violations.map((v) => (v.code === "sarhos" || v.code === "karaliste" ? { ...v, money: Math.round(v.money / 2 / 100) * 100, rep: Math.ceil(v.rep / 2) } : v));
     const a = acc.current;
     a.inside += admitted.length;
     admitted.forEach((p) => (p.look.gender === "k" ? a.women++ : a.men++));
@@ -542,6 +545,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   useLayoutEffect(() => {
     const b = bubbleRef.current, t = tagRef.current;
     if (b) b.style.minWidth = t ? `${Math.ceil(t.offsetWidth) + 28}px` : "";
+    // küçük ekranda uzun balon sahnenin üstünden taşmasın, isim etiketi kesilmesin: gerekirse başların üstüne iner
+    if (b) b.style.bottom = `${Math.max(0, Math.min(bubbleBottom, stage.h - b.offsetHeight - 14))}px`;
   });
   const spkOffset = members.length > 1 ? lay.offsets[spk] ?? 0 : 0;
   const bubbleShift = spkOffset * 0.5;
@@ -674,7 +679,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         {/* sabır çubuğu sahnenin altında kendi şeridinde: misafirin kıyafetini kapatmasın (kıyafet kuralı okunabilsin) */}
         {cfg.patience && (
           <div className="patience-row">
-            {party && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} teach={teach} />}
+            {party && !party.story && !party.mustRead && <Patience active={patienceOn} resetKey={party.id} onOverdue={onOverdue} teach={teach} slow={gear.includes("cay") ? 1.5 : 1} />}
           </div>
         )}
 

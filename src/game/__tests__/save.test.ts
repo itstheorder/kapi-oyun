@@ -55,7 +55,7 @@ describe("kayıt", () => {
   test("v4 kayıtta paralar 4 ile çarpılır, v1 kayıt Bortie başına taşınır", () => {
     put({ v: 4, cp: { at: "night", venue: "loca", n: 2, extra: 0 }, name: "E", kasa: 1000, cep: 250, debt: 10, bribeTotal: 5, history: [{ title: "Arka Soda", kasa: 100, rep: 90, nights: 6 }] });
     const s = loadSave()!;
-    expect([s.kasa, s.cep, s.debt, s.bribeTotal, s.history[0].kasa]).toEqual([4000, 1000, 40, 20, 400]);
+    expect([s.kasa, s.cep, s.debts.suleyman, s.bribeTotal, s.history[0].kasa]).toEqual([4000, 1000, 40, 20, 400]);
     expect(s.warned).toContain("swipe");
     put({ v: 1, cp: { at: "end" }, name: "E", kasa: 10, rep: 80 });
     const o = loadSave()!;
@@ -67,5 +67,27 @@ describe("kayıt", () => {
     put({ ...newGame("E"), v: 5, flags: { zarf: "soyle", senet_k2: "odedi", teklif: "kabul" } });
     const s = loadSave()!;
     expect(s.applied).toEqual({ zarf: { cep: 40_000 }, senet_k2: { cep: -120_000, gear: "senet" }, teklif: { cep: 60_000 } });
+  });
+
+  test("v7 kayıttaki tek borç Süleyman'a yazılır, eski debt alanı kalkar, kayıt her yerinden açılır", () => {
+    const { debts: _d, repaid: _r, ...old } = newGame("E");
+    put({ ...old, v: 7, debt: 20_800, cp: { at: "night", venue: "bortie", n: 5, extra: 0 } });
+    const s = loadSave()!;
+    expect(s.v).toBe(SAVE_VERSION);
+    expect(s.debts).toEqual({ suleyman: 20_800, kerem: 0, leyla: 0 });
+    expect(s.repaid).toBe(0);
+    expect("debt" in s).toBe(false);
+    expect(s.cp).toEqual({ at: "night", venue: "bortie", n: 5, extra: 0 });
+  });
+
+  test("fixture kayıtları v8'e çevrilir, borç Süleyman'da", () => {
+    for (const f of fs.readdirSync(fixtures).filter((x) => x.endsWith(".json"))) {
+      const raw = JSON.parse(fs.readFileSync(path.join(fixtures, f), "utf8"));
+      put(raw);
+      const s = loadSave()!;
+      expect(s, f).not.toBeNull();
+      expect(s.debts.kerem + s.debts.leyla, f).toBe(0);
+      expect(s.debts.suleyman, f).toBe(raw.v < 5 ? Math.round((raw.debt ?? 0) * 4) : raw.debt ?? 0);
+    }
   });
 });

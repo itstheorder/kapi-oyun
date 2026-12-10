@@ -31,12 +31,19 @@ export interface SaveData {
   warned: string[];
   flags: Record<string, string>;
   clues: string[];
-  debt: number;
+  // v8: borç kimden alındıysa ona yazılır. Süleyman'a geri ödenen toplam ayrıca tutulur (senet taksitlerine gider)
+  debts: Debts;
+  repaid: number;
   paid: string[];
   gear: string[];
   bribeTotal: number; // oyun boyunca cebe giren rüşvet; sonu etkiler
   applied: Record<string, Applied>; // sahne seçimlerinin cebe ve eşyaya etkisi; sahne yeniden oynanırsa iki kez sayılmaz
 }
+
+export type LenderKey = "suleyman" | "kerem" | "leyla";
+export type Debts = Record<LenderKey, number>;
+export const NO_DEBT: Debts = { suleyman: 0, kerem: 0, leyla: 0 };
+export const debtTotal = (d: Debts) => d.suleyman + d.kerem + d.leyla;
 
 export interface Applied { cep: number; gear?: string }
 
@@ -49,20 +56,20 @@ export type GameState = Omit<SaveData, "v" | "savedAt">;
 export function newGame(name = "", look = 0): GameState {
   return {
     cp: { at: "intro" }, name, look, rep: 50, kasa: 0, ext: 0, history: [], cep: 0, items: [], profRejected: 0,
-    warned: [], flags: {}, clues: [], debt: 0, paid: [], gear: [], bribeTotal: 0, applied: {},
+    warned: [], flags: {}, clues: [], debts: { ...NO_DEBT }, repaid: 0, paid: [], gear: [], bribeTotal: 0, applied: {},
   };
 }
 
 // demo kaydı tam oyunun kaydına karışmaz
 const KEY = DEMO ? "kapi-demo-save" : "kapi-save";
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 // v7: uygulamada tam oyun kilidi geldi. Bu sürümden önce oluşmuş bir kayıt (v6 ve öncesi) cihazda tam oyunu açık sayar,
 // kilit hiçbir eski oyuncuyu durdurmaz. Kilit oyun kaydına değil "kapi-unlock" anahtarına yazılır (src/unlock.ts).
 export const UNLOCK_KEY = "kapi-unlock";
 
 // Kayıt yapısı ileride değişirse eski kayıtlar burada yeni yapıya çevrilir, silinmez.
 function migrate(raw: Record<string, unknown>): SaveData | null {
-  const s = raw as unknown as SaveData;
+  const s = raw as unknown as SaveData & { debt?: number };
   if (typeof s.v !== "number" || !s.cp || typeof s.name !== "string") return null;
   if (s.v > SAVE_VERSION) return null;
   const out: SaveData = {
@@ -78,7 +85,9 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     // v2: seçimler, defter, borç ve ödenen faturalar
     flags: s.flags ?? {},
     clues: s.clues ?? [],
-    debt: s.debt ?? 0,
+    // v8: eski kayıttaki tek borç Süleyman'a yazılır (Bortie 6'dan önce bütün borç ondandı)
+    debts: s.debts ? { ...NO_DEBT, ...s.debts } : { ...NO_DEBT, suleyman: s.debt ?? 0 },
+    repaid: s.repaid ?? 0,
     paid: s.paid ?? [],
     // v3: ekipman; Loca'yı bitirmiş eski kayıtlar artık Bortie'den devam eder
     gear: s.gear ?? [],
@@ -109,7 +118,7 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
   if (s.v < 5) {
     out.kasa = m(out.kasa);
     out.cep = m(out.cep);
-    out.debt = m(out.debt);
+    out.debts = { ...out.debts, suleyman: m(out.debts.suleyman) };
     out.bribeTotal = m(out.bribeTotal);
     out.history = out.history.map((h) => ({ ...h, kasa: m(h.kasa) }));
     // Klinik'te senedi zaten öğrenmiş oyuncu taksitleri dükkandan ödeyebilsin
@@ -129,6 +138,7 @@ function migrate(raw: Record<string, unknown>): SaveData | null {
     if (f.son === "notr") a.son = { cep: -100_000 };
     out.applied = a;
   }
+  delete (out as SaveData & { debt?: number }).debt;
   return out;
 }
 

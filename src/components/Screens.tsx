@@ -1,14 +1,15 @@
 import { t, srcText } from "../i18n";
-import { ITEM } from "../game/save";
+import { ITEM, type Debts, type LenderKey } from "../game/save";
 import type { BillLine, Lender } from "../game/flow";
-import { gearFor } from "../game/gear";
+import { gearFor, priceOf } from "../game/gear";
 import type { VenueKey } from "../game/types";
 import { Fragment, useEffect, useState } from "react";
 import Avatar from "./Avatar";
 import SceneVisual from "./Visuals";
+import SceneBackdrop from "./scene/SceneBackdrop";
 import { T } from "./Text";
 import { CAST, PLAYER_LOOKS, familyLook } from "../game/cast";
-import { NAMES, roleOf, FINAL_MESSAGES, ENDINGS, sceneVisualFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
+import { NAMES, roleOf, FINAL_MESSAGES, ENDINGS, sceneVisualFor, backdropFor, type SceneDef, type Beat, type ChoiceOption } from "../game/story";
 import { gtext } from "../game/gender";
 import { epilogue } from "../game/arcs";
 import { DEMO } from "../edition";
@@ -193,6 +194,14 @@ export function PickLook({ name, onDone }: { name: string; onDone: (l: Look) => 
 
 const DEFNE_DISGUISED = new Set(["k3", "k4", "final"]);
 
+const SKIPPABLE = new Set(["intro", "brifing"]);
+export const PLAYED_KEY = "kapi-played";
+const playedBefore = () => { try { return localStorage.getItem(PLAYED_KEY) === "1"; } catch { return false; } };
+
+// arka plan yeri zaten gösterdiğinde ayrıca çizilmeyen yer görselleri; mekan dış görselleri yalnız açıkça istendiğinde çıkar
+const PLACE_V = new Set(["sokak", "sahil", "taksi", "ev", "bar", "ofis", "otopark", "arkakapi"]);
+const VENUE_V = new Set(["arkasoda", "locadis", "bortiedis", "klinikdis"]);
+
 export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: SceneDef; name: string; player: Look; onDone: () => void; onChoice?: (id: string, opt: ChoiceOption) => void; cep?: number }) {
   // para şartı seçim anındaki cebe göre
   const lockOf = (o: ChoiceOption) => o.locked ?? (o.needCep && cep < o.needCep ? t("ui.Screens.Scene.1", { p0: o.needCep.toLocaleString("tr-TR") }) : undefined);
@@ -215,11 +224,27 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
   const waiting = !!b.choice && !picked[i];
   // seçim anında sahne boş kalmasın: son konuşan kişi ya da son görsel ekranda kalır
   let stageBeat: Beat = b;
+  let stageIdx = i;
   if (b.choice && b.who === "anlati" && !b.visual)
-    for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; break; }
-  // anlatı ekranında görsel yoksa yere göre ortam görseli
-  if (stageBeat === b && b.who === "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: sceneVisualFor(place, b.text) };
-  else if (stageBeat.who === "anlati" && !stageBeat.visual) stageBeat = { ...stageBeat, visual: sceneVisualFor(place, stageBeat.text) };
+    for (let k = i - 1; k >= 0; k--) if (beats[k].visual || beats[k].who !== "anlati") { stageBeat = beats[k]; stageIdx = k; break; }
+  // sahnenin geçtiği yer konuşanların arkasında durur; yer görseli (sokak, ev, ofis...) artık bu arka plan
+  const bd = backdropFor(place);
+  let segStart = 0;
+  for (let k = i; k >= 0; k--) if (beats[k].place) { segStart = k; break; }
+  let segEnd = beats.length;
+  for (let k = i + 1; k < beats.length; k++) if (beats[k].place) { segEnd = k; break; }
+  let quiet = false;
+  if (stageBeat.who === "anlati") {
+    const auto = !stageBeat.visual;
+    const v = stageBeat.visual ?? sceneVisualFor(place, stageBeat.text);
+    if (bd && (PLACE_V.has(v) || (auto && VENUE_V.has(v)))) {
+      // anlatı konuşmanın ortasındaysa az önce konuşanlar sahnede kalır, sessizce
+      stageBeat = { ...stageBeat, visual: undefined };
+      for (let k = stageIdx - 1; k >= segStart; k--)
+        if (beats[k].visual) break;
+        else if (beats[k].who !== "anlati") { stageBeat = beats[k]; stageIdx = k; quiet = true; break; }
+    } else if (auto) stageBeat = { ...stageBeat, visual: v };
+  }
   // gizli numaradan telefon görüşmesi: konuşulurken telefon ekranı kalır, süre işler
   let clock = "05:10";
   for (let k = 0; k <= i; k++) {
@@ -234,8 +259,20 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     }
     if (b.who !== "anlati" && !b.visual && !b.choice) stageBeat = { ...b, visual: "gorusme" };
   }
-  const stageLook: Look | null =
-    stageBeat.who === b.who && stageBeat.text === b.text ? look : lookOf(stageBeat.who);
+  // iki kişi konuşuyorsa ikisi de sahnede: konuşan önde ve aydınlık, dinleyen yanında, gölgede
+  const speaker = !stageBeat.visual && stageBeat.who !== "anlati" ? stageBeat.who : null;
+  let partner: Beat["who"] | null = null;
+  if (speaker && !talkLook) {
+    const other = (k: number) => beats[k].who !== "anlati" && beats[k].who !== speaker && !beats[k].visual;
+    for (let k = stageIdx - 1; k >= segStart && !partner; k--) if (other(k)) partner = beats[k].who;
+    for (let k = stageIdx + 1; k < segEnd && !partner; k++) if (other(k)) partner = beats[k].who;
+  }
+  // yerleri sabit: sen hep solda, yoksa sahneye önce giren solda
+  let cast: Beat["who"][] = speaker ? [speaker] : [];
+  if (speaker && partner) {
+    const first = (w: Beat["who"]) => { for (let k = segStart; k < segEnd; k++) if (beats[k].who === w) return k; return segEnd; };
+    cast = speaker === "sen" ? [speaker, partner] : partner === "sen" ? [partner, speaker] : first(partner) < first(speaker) ? [partner, speaker] : [speaker, partner];
+  }
   // isim ortaya çıktığı an
   useEffect(() => {
     if (stageBeat.visual === "oner" && (i === 0 || beats[i - 1].visual !== "oner")) sound.sfx("bad");
@@ -254,27 +291,43 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
     onChoice?.(b.choice.id, opt);
     setI(i + 1);
   };
+  // konuşma kutusunun çıkıntısı konuşanı gösterir: tek kişide ortada, iki kişide konuşanın altında
+  const tail: "c" | "l" | "r" | null =
+    !stageBeat.visual && b.who !== "anlati" && speaker === b.who && !quiet ? (cast.length > 1 ? (cast[0] === speaker ? "l" : "r") : "c") : null;
   const who = b.who === "sen" ? name : b.who === "anlati" ? "" : gtext(b.name ?? NAMES[b.who], player.gender);
   // isimler akılda kalsın: kim olduğu adın yanında yazar (kimliği henüz bilinmiyorsa yazmaz)
   const role = b.who !== "sen" && b.who !== "anlati" && !b.name ? roleOf(b.who, def.id, beats.slice(0, i + 1)) : undefined;
+  // oyunu daha önce oynamış biri giriş hikayesini ve Süleyman'ın anlatımını atlayabilir
+  const canSkip = SKIPPABLE.has(def.id) && playedBefore();
   return (
     <div className="screen scene" onClick={next}>
       <SoundButton className="corner" />
+      {canSkip && <button className="skip-btn" onClick={(e) => { e.stopPropagation(); sound.sfx("page"); onDone(); }}>{t("ui.Screens.Scene.skip")}</button>}
       <div className="scene-place" key={place}>{place}</div>
       <div className="scene-stage">
+        {bd && <SceneBackdrop k={bd} key={bd} />}
+        {/* yer değişince kısa bir kararma: sahne geçişi hissedilsin, oyuncu beklemesin */}
+        <div className="scene-cut" key={`cut|${place}`} />
         {stageBeat.visual ? (
           <div className="scene-visual" key={stageBeat.visual}>
             <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} talkLook={talkLook} time={clock} callKey={`${def.id}|${place}`} text={gtext(stageBeat.text, player.gender)} />
           </div>
         ) : (
-          stageLook && (
-            <div className={`scene-face ${stageBeat.who === "sen" ? "me" : ""}`} key={stageBeat.who}>
-              <Avatar look={stageLook} />
+          cast.length > 0 && (
+            <div className={`scene-people ${cast.length > 1 ? "two" : ""}`} key={cast.length > 1 ? [...cast].sort().join("+") : cast[0]}>
+              {cast.map((w) => {
+                const lk = lookOf(w);
+                return lk && (
+                  <div className={`scene-face ${w === "sen" ? "me" : ""} ${cast.length > 1 ? (w === speaker && !quiet ? "talk" : "listen") : quiet ? "hush" : ""}`} key={w}>
+                    <Avatar look={lk} />
+                  </div>
+                );
+              })}
             </div>
           )
         )}
       </div>
-      <div className={`scene-box ${b.who === "anlati" ? "narr" : ""}`} key={i}>
+      <div className={`scene-box ${b.who === "anlati" ? "narr" : ""} ${tail ? `tail tail-${tail}` : ""}`} key={i}>
         {who && (
           <div className="scene-who">
             {b.visual && look && (
@@ -330,7 +383,7 @@ export function Summary({ r, totalKasa, rep, cep, bill, goal, label, onNext, not
           <div className="cites">
             {r.violations.map((v, i) => (
               <div key={i} className="cite">
-                <span>{v.text}{v.who ? ` (${v.who})` : ""}</span>
+                <span>{v.text}{v.who && !v.text.includes(v.who) ? ` (${v.who})` : ""}</span>
                 <b>{[v.money ? t("ui.Screens.Summary.22", { p0: v.money.toLocaleString("tr-TR") }) : "", v.rep ? t("ui.Screens.Summary.23", { rep: v.rep }) : ""].filter(Boolean).join(", ")}</b>
               </div>
             ))}
@@ -347,7 +400,7 @@ export function Summary({ r, totalKasa, rep, cep, bill, goal, label, onNext, not
           </div>
         )}
         <div className="pay">
-          <span>{t("ui.Screens.Summary.26")}{r.wage.toLocaleString("tr-TR")}{t("ui.Screens.Summary.27")}{r.tips.toLocaleString("tr-TR")}{r.bribes ? t("ui.Screens.Summary.28", { p0: r.bribes.toLocaleString("tr-TR") }) : ""}</span>
+          <span>{t("ui.Screens.Summary.26")}{r.wage.toLocaleString("tr-TR")}{t("ui.Screens.Summary.27")}{r.tips.toLocaleString("tr-TR")}{r.bribes ? t("ui.Screens.Summary.28", { p0: r.bribes.toLocaleString("tr-TR") }) : ""}{r.advanceCut ? t("ui.Screens.Summary.cut", { p0: r.advanceCut.toLocaleString("tr-TR") }) : ""}</span>
           <b>{t("ui.Screens.Summary.29")}{cep.toLocaleString("tr-TR")}</b>
         </div>
         {bill && (
@@ -534,14 +587,16 @@ export function End({ cep, debt, profRejected, stats, ending, flags = {}, demo =
 }
 
 
-const SULEYMAN: Lender = { key: "suleyman", name: t("ui.Screens.Summary.30"), line: t("ui.Screens.SULEYMAN.1") };
 
-export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { title: string; lines: BillLine[]; cep: number; debt: number; onPay: (repay: boolean) => void; lender?: Lender }) {
+// borç kimden alındıysa ona yazılır; geri ödeme sadece bu hesabın borç verenine yapılır (Kerem'in avansı Klinik'te yevmiyeden kesilir)
+const LENDER_TO: Record<LenderKey, string> = { suleyman: t("flow.SULEYMAN.3"), kerem: t("flow.KEREM.3"), leyla: t("flow.LEYLA.3") };
+export function Bills({ title, lines, cep, debts, onPay, lender }: { title: string; lines: BillLine[]; cep: number; debts: Debts; onPay: (repay: boolean) => void; lender: Lender }) {
   const total = lines.reduce((x, l) => x + l.amount, 0);
   const paid = Math.min(cep, total);
   const short = total - paid;
   const left = cep - paid;
-  const canRepay = short === 0 && debt > 0 && left > 0;
+  const owed = debts[lender.key];
+  const canRepay = short === 0 && lender.key !== "kerem" && owed > 0 && left > 0;
   return (
     <div className="screen bills">
       <div className="paper report">
@@ -554,11 +609,13 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
           <span>{t("ui.Screens.Bills.2")}</span><b>{t("ui.Screens.SaveCard.3")}{cep.toLocaleString("tr-TR")}</b>
         </div>
         {short > 0 ? (
-          <p className="end-note"><T text={t("ui.Screens.Bills.3", { p0: short.toLocaleString("tr-TR"), name: lender.name, p2: lender.key === "kerem" ? t("ui.Screens.Bills.10") : t("ui.Screens.Bills.11") })} /></p>
+          <p className="end-note"><T text={t("ui.Screens.Bills.3", { p0: short.toLocaleString("tr-TR"), ask: lender.ask })} /></p>
         ) : (
           <p className="end-note"><T text={t("ui.Screens.Bills.4", { p0: left.toLocaleString("tr-TR") })} /></p>
         )}
-        {debt > 0 && <p className="end-note bill-debt">{t("ui.Screens.Bills.5")}{debt.toLocaleString("tr-TR")}</p>}
+        {(Object.keys(LENDER_TO) as LenderKey[]).filter((k) => debts[k] > 0).map((k) => (
+          <p key={k} className="end-note bill-debt">{t("ui.Screens.Bills.5", { to: LENDER_TO[k], p0: debts[k].toLocaleString("tr-TR") })}</p>
+        ))}
       </div>
       {short > 0 && (
         <div className="coach static">
@@ -570,8 +627,7 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
         <button className="big-btn" onClick={() => onPay(false)}>{short > 0 ? t("ui.Screens.Bills.6") : t("ui.Screens.Bills.7")}</button>
         {canRepay && (
           <button className="link-btn" onClick={() => onPay(true)}>
-            
-            {t("ui.Screens.Bills.8")}{Math.min(left, debt).toLocaleString("tr-TR")}{" "}{t("ui.Screens.Bills.9")}
+            {t("ui.Screens.Bills.8", { to: lender.to, p0: Math.min(left, owed).toLocaleString("tr-TR") })}
           </button>
         )}
       </div>
@@ -579,7 +635,7 @@ export function Bills({ title, lines, cep, debt, onPay, lender = SULEYMAN }: { t
   );
 }
 
-export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number; owned: string[]; venue: VenueKey; flags: Record<string, string>; onBuy: (id: string, price: number) => void; onDone: () => void }) {
+export function Shop({ cep, owned, venue, flags, repaid = 0, onBuy, onDone }: { cep: number; owned: string[]; venue: VenueKey; flags: Record<string, string>; repaid?: number; onBuy: (id: string, price: number) => void; onDone: () => void }) {
   return (
     <div className="screen bills shop-screen">
       <div className="paper report">
@@ -589,6 +645,7 @@ export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number;
       <div className="shop">
         {gearFor(venue, flags).map((g) => {
           const has = owned.includes(g.id);
+          const price = priceOf(g, repaid);
           return (
             <div key={g.id} className={`shop-item ${has ? "owned" : ""}`}>
               <div className="ic"><GearIcon id={g.id} /></div>
@@ -599,9 +656,8 @@ export function Shop({ cep, owned, venue, flags, onBuy, onDone }: { cep: number;
               {has ? (
                 <em>{t("ui.Screens.Shop.4")}</em>
               ) : (
-                <button className="seg-btn" disabled={cep < g.price} onClick={() => { sound.sfx("cash"); onBuy(g.id, g.price); }}>
-                  
-                  {t("ui.Screens.SaveCard.3")}{g.price.toLocaleString("tr-TR")}
+                <button className="seg-btn" disabled={cep < price} onClick={() => { sound.sfx("cash"); onBuy(g.id, price); }}>
+                  {t("ui.Screens.SaveCard.3")}{price.toLocaleString("tr-TR")}
                 </button>
               )}
             </div>
@@ -638,6 +694,37 @@ function GearIcon({ id }: { id: string }) {
       <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
         <path d="M6 3 H15 L19 7 V21 H6 Z" />
         <path d="M15 3 V7 H19 M9 11 H16 M9 14 H16 M9 17 H13" />
+      </svg>
+    );
+  if (id === "fener")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <path d="M9.5 11 H14.5 V22 H9.5 Z" />
+        <path d="M7 6 H17 L14.5 11 H9.5 Z" />
+        <path d="M12 3.5 V1 M7.5 4 L6 2 M16.5 4 L18 2 M12 14 V16" />
+      </svg>
+    );
+  if (id === "telsiz")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <rect x="7" y="7" width="10" height="15" rx="2" />
+        <path d="M14 7 V2 M10 11 H14 M10 14 H14" />
+        <circle cx="12" cy="18" r="1.5" />
+      </svg>
+    );
+  if (id === "cay")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <path d="M7 4 H15 V21 H7 Z M7 8 H15" />
+        <path d="M18 13 L19.5 21 H23 L22 13 Z" />
+      </svg>
+    );
+  if (id === "cip")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" {...p}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <rect x="6" y="9" width="5" height="5" rx="1" />
+        <path d="M14 10 H18 M14 13 H17" />
       </svg>
     );
   if (id === "dedektor")

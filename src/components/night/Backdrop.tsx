@@ -4,7 +4,7 @@ import type { VenueKey } from "../../game/types";
 // Sade, hafif bulanık, misafirlerin arkasında kalır. viewBox 400x440, alttan hizalı:
 // sıranın durduğu kaldırım hep görünür, kısa ekranda gökyüzü kırpılır.
 
-function Glow({ id, color, o = 0.5 }: { id: string; color: string; o?: number }) {
+export function Glow({ id, color, o = 0.5 }: { id: string; color: string; o?: number }) {
   return (
     <radialGradient id={id} cx=".5" cy=".5" r=".5">
       <stop offset="0" stopColor={color} stopOpacity={o} />
@@ -15,7 +15,7 @@ function Glow({ id, color, o = 0.5 }: { id: string; color: string; o?: number })
   );
 }
 
-const Shade = () => (
+export const Shade = () => (
   <>
     <defs>
       <linearGradient id="bdShade" x1="0" y1="0" x2="0" y2="1">
@@ -35,7 +35,7 @@ const Shade = () => (
 );
 
 // pencereler: sabit düzen, bazıları yanık
-function Windows({ x, y, cols, rows, w, h, gx, gy, lit, on, off }: { x: number; y: number; cols: number; rows: number; w: number; h: number; gx: number; gy: number; lit: number[]; on: string; off: string }) {
+export function Windows({ x, y, cols, rows, w, h, gx, gy, lit, on, off }: { x: number; y: number; cols: number; rows: number; w: number; h: number; gx: number; gy: number; lit: number[]; on: string; off: string }) {
   const out: JSX.Element[] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
@@ -46,7 +46,7 @@ function Windows({ x, y, cols, rows, w, h, gx, gy, lit, on, off }: { x: number; 
 }
 
 // sokak lambası
-const Lamp = ({ x, top, color, id }: { x: number; top: number; color: string; id: string }) => (
+export const Lamp = ({ x, top, color, id }: { x: number; top: number; color: string; id: string }) => (
   <g>
     <ellipse cx={x} cy={top + 8} rx="60" ry="60" fill={`url(#${id})`} />
     <rect x={x - 2.5} y={top} width="5" height={372 - top} fill="#0c0a10" />
@@ -57,7 +57,7 @@ const Lamp = ({ x, top, color, id }: { x: number; top: number; color: string; id
 );
 
 // Arka Soda, Moda: dar ara sokak, karşıda eski apartmanlar, kepenkli bakkal, sodyum lamba, motosiklet
-function ArkaSoda() {
+export function ArkaSoda() {
   return (
     <svg className="bd" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs>
@@ -105,7 +105,7 @@ function ArkaSoda() {
 }
 
 // Loca, Bebek: sahil yolu, demir korkuluk, karşıda Boğaz, karşı kıyının ışıkları, lamba direkleri, vale arabası
-function Loca() {
+export function Loca() {
   const shore = [18, 40, 62, 90, 104, 130, 152, 180, 196, 220, 246, 262, 290, 318, 336, 360, 384];
   return (
     <svg className="bd" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" aria-hidden>
@@ -154,7 +154,7 @@ function Loca() {
 }
 
 // Bortie, Maslak: gökdelenler, geniş yol, geçen arabaların far izleri, otopark bariyeri
-function Bortie() {
+export function Bortie() {
   return (
     <svg className="bd" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs>
@@ -198,7 +198,7 @@ function Bortie() {
 
 // Klinik, Nişantaşı: karşıda aşağıdan altın ışıkla aydınlatılmış taş apartman, kemerli pencereler, ferforje balkonlar,
 // siyah tenteli lüks butikler (vitrinde spotlu çanta ve manken), ışıklarla sarılmış ağaçlar, siyah lüks araba
-function Klinik() {
+export function Klinik() {
   const bulbs = Array.from({ length: 30 }, (_, i) => i * 14 + 2);
   // ağaç ışıkları: sabit, rastgele görünen noktalar
   const treeLights = (cx: number) =>

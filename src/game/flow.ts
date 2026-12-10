@@ -8,7 +8,7 @@ import {
   klinikIntro, afterKlinik1, afterKlinik2, afterKlinik3, afterKlinik4, afterKlinik5,
   type SceneDef, type ChoiceOption,
 } from "./story";
-import type { Checkpoint, GameState } from "./save";
+import type { Checkpoint, Debts, GameState, LenderKey } from "./save";
 import type { NightResult, VenueKey } from "./types";
 import { DEMO } from "../edition";
 import type { Flags } from "./story";
@@ -16,7 +16,7 @@ import type { Flags } from "./story";
 // Oyunun akışı: hangi geceden sonra ne gelir. Yeni bir mekan ya da mod eklemek CHAPTERS'a bir satır eklemektir.
 
 export interface BillLine { label: string; amount: number }
-export interface Lender { key: "suleyman" | "kerem" | "leyla"; name: string; line: string }
+export interface Lender { key: LenderKey; name: string; line: string; to: string; ask: string }
 
 export type Phase =
   | { k: "title" }
@@ -27,14 +27,15 @@ export type Phase =
   | { k: "summary"; r: NightResult; venue: VenueKey; n: number; extra: number }
   | { k: "gate"; venue: VenueKey }
   | { k: "phone"; next: Phase }
-  | { k: "bills"; id: string; title: string; lines: BillLine[]; next: Phase; lender?: Lender }
+  | { k: "bills"; id: string; title: string; lines: BillLine[]; next: Phase; lender: Lender }
   | { k: "shop"; id: string; next: Phase }
   | { k: "final" }
   | { k: "unlock"; next: Phase }
   | { k: "end" };
 
 // Akışın ihtiyaç duyduğu oyun durumu
-export interface Run { name: string; ext: number; kasa: number; rep: number; flags: Record<string, string>; paid: string[]; gear: string[] }
+// debts ve repaid: borç sahneleri (Süleyman'ın vedası, Klinik'teki senet) için
+export interface Run { name: string; ext: number; kasa: number; rep: number; flags: Record<string, string>; paid: string[]; gear: string[]; debts?: Debts; repaid?: number }
 
 interface Chapter {
   // n. gecenin ardından gelen sahne (1..nights-1)
@@ -50,8 +51,10 @@ interface Chapter {
   lender?: (n: number) => Lender | undefined;
 }
 
-const LEYLA: Lender = { key: "leyla", name: t("flow.LEYLA.1"), line: t("flow.LEYLA.2") };
-const KEREM: Lender = { key: "kerem", name: t("flow.KEREM.1"), line: t("flow.KEREM.2") };
+// borç veren: ev hesabı yetmeyince eksik ondan alınır ve borç ona yazılır
+export const SULEYMAN: Lender = { key: "suleyman", name: t("flow.SULEYMAN.1"), line: t("flow.SULEYMAN.2"), to: t("flow.SULEYMAN.3"), ask: t("flow.SULEYMAN.4") };
+const LEYLA: Lender = { key: "leyla", name: t("flow.LEYLA.1"), line: t("flow.LEYLA.2"), to: t("flow.LEYLA.3"), ask: t("flow.LEYLA.4") };
+const KEREM: Lender = { key: "kerem", name: t("flow.KEREM.1"), line: t("flow.KEREM.2"), to: t("flow.KEREM.3"), ask: t("flow.KEREM.4") };
 
 export const VENUE_ORDER: VenueKey[] = ["arkasoda", "loca", "bortie", "klinik"];
 
@@ -71,14 +74,14 @@ export const CHAPTERS: Record<VenueKey, Chapter> = {
   },
   bortie: {
     intro: bortieIntro,
-    after: (c) => [afterBortie1(c.flags), afterBortie2(c.flags), afterBortie3(c.flags), afterBortie4(c.name, c.flags), afterBortie5(c.flags)],
+    after: (c) => [afterBortie1(c.flags), afterBortie2(c.flags), afterBortie3(c.flags), afterBortie4(c.name, c.flags, { owed: c.debts?.suleyman ?? 0, repaid: c.repaid ?? 0 }), afterBortie5(c.flags)],
     verdict: (c, p) => bortieVerdict(p, c.name, c.ext, c.flags),
     next: "klinik",
     lender: (n) => (n === 6 ? KEREM : undefined),
   },
   klinik: {
     intro: klinikIntro,
-    after: (c) => [afterKlinik1(), afterKlinik2(), afterKlinik3(c.flags), afterKlinik4(c.flags), afterKlinik5(c.flags, c.gear.includes("kayit"))],
+    after: (c) => [afterKlinik1(), afterKlinik2(c.repaid ?? 0), afterKlinik3(c.flags), afterKlinik4(c.flags), afterKlinik5(c.flags, c.gear.includes("kayit"))],
     next: null,
     lender: () => LEYLA,
   },
@@ -158,7 +161,7 @@ export function phaseAfter(c: Run, venue: VenueKey, n: number, extra: number): P
   const last = !CHAPTERS[venue].next && n === VENUES[venue].nights;
   const shop: Phase = !c.paid.includes(`shop-${id}`) && gearLeft(c.gear, venue, c.flags).length && !last ? { k: "shop", id, next: core } : core;
   if (extra || !BILLS[id] || c.paid.includes(id)) return shop;
-  return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: CHAPTERS[venue].lender?.(n) };
+  return { k: "bills", id, title: BILLS[id].title, lines: BILLS[id].lines, next: shop, lender: CHAPTERS[venue].lender?.(n) ?? SULEYMAN };
 }
 
 export function phaseFromCheckpoint(c: Run, cp: Checkpoint): Phase {

@@ -91,7 +91,7 @@ with sync_playwright() as p:
             if P.get("bribe") and random.random() < BRIBE: adm = [True]*len(ms)
             if F["group"] and len(ms) > 1 and any(adm):
                 for i,a in enumerate(adm):
-                    if not a: pg.locator(".member").nth(i).click(); time.sleep(0.05)
+                    if not a: pg.locator(".member").nth(i).click(force=True); time.sleep(0.05)
             pg.keyboard.press("ArrowRight" if any(adm) else "ArrowLeft")
             k += 1
             if not nb_done[0] and N == 9 and k == 3:
