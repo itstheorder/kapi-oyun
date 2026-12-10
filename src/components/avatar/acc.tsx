@@ -13,7 +13,7 @@ const FRAME_COLS = ["#3b2420", "#1d1a1f", "#8a4a22", "#c23b2f", "#2f6f8f"];
 const SHADOW_COLS = ["#8e4fa0", "#2f8f83", "#d9a53a", "#d96a9a"];
 const qpt = (t: number, a: number[], c: number[], e: number[]) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * e[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * e[1]];
 
-export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; lensFill: El; lens: ((x: number, i: number) => string) | null; cap: El; earrings: El; chain: El; shadow: El; liner: El } {
+export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; lensFill: El; lens: ((x: number, i: number) => string) | null; cap: El; earrings: El; earBack: El; chain: El; shadow: El; liner: El } {
   const { o, ln, b, cy, ex, ey } = c;
   const pk = (k: number, n: number) => lookHash(l, k) % n;
   const thin = { ...o, strokeWidth: 2 };
@@ -126,18 +126,23 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; len
 
   // ---------------- küpe
   let earrings: El = null;
+  let earBack: El = null;
   if (l.earrings) {
     const kind = pk(6, 4); // top, halka, damla taş, büyük halka
     const gem = ["#c23b2f", "#2f8f83", "#8e4fa0", "#3c5fa8"][pk(7, 4)];
     // kulak memesine asılı: kulak yolu Avatar'da b.x0-12..b.x0+4, cy-6..cy+14
     const one = (x: number) => {
-      const y = cy + 12;
+      const y = cy + 8.5;
       if (kind === 0) return <circle key={x} cx={x} cy={y + 1} r={3.4} fill={GOLD} {...thin} strokeWidth={1.6} />;
       if (kind === 1) return <g key={x}><circle cx={x} cy={y + 7} r={6} fill="none" stroke={ln} strokeWidth={4.4} /><circle cx={x} cy={y + 7} r={6} fill="none" stroke={GOLD} strokeWidth={2.4} /></g>;
       if (kind === 2) return <g key={x}><circle cx={x} cy={y + 1} r={2.2} fill={GOLD} stroke={ln} strokeWidth={1.2} /><path d={`M${x},${y + 2} L${x},${y + 8}`} stroke={GOLD_D} strokeWidth={1.8} /><path d={`M${x},${y + 7} Q${x + 5},${y + 13} ${x},${y + 18} Q${x - 5},${y + 13} ${x},${y + 7} Z`} fill={gem} {...thin} strokeWidth={1.6} /><circle cx={x - 1} cy={y + 12} r={1.2} fill="#fff" opacity={0.7} /></g>;
       return <g key={x}><circle cx={x} cy={y + 12} r={11} fill="none" stroke={ln} strokeWidth={5} /><circle cx={x} cy={y + 12} r={11} fill="none" stroke={GOLD} strokeWidth={3} /></g>;
     };
-    earrings = <g>{one(b.x0 - 3)}{one(b.x1 + 3)}</g>;
+    // kulak memesinin içi (kulak eğrisi alt ucu b.x0-4, cy+12 civarı): küpe memeden geçer, kulaktan kopuk durmaz
+    const pair = <g>{one(b.x0 - 2.5)}{one(b.x1 + 2.5)}</g>;
+    // halka memeden geçer: üst yayı kulağın arkasında kalsın diye kulaktan önce çizilir; top ve damla önde
+    if (kind === 1 || kind === 3) earBack = pair;
+    else earrings = pair;
   }
 
   // ---------------- kolye
@@ -169,5 +174,5 @@ export function accessories(l: Look, c: AccCtx): { glasses: El; temples: El; len
     </g>; })}</g>;
     if (kind === 1) liner = <g fill="#fff" opacity={0.85}>{ex.map((x) => <g key={x}><circle cx={x - 6} cy={ey - ry - 3} r={1} /><circle cx={x + 1} cy={ey - ry - 6} r={0.9} /><circle cx={x + 7} cy={ey - ry - 2} r={1} /></g>)}</g>;
   }
-  return { glasses, temples, lensFill, lens, cap, earrings, chain, shadow, liner };
+  return { glasses, temples, lensFill, lens, cap, earrings, earBack, chain, shadow, liner };
 }
