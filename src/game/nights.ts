@@ -183,14 +183,15 @@ const RULE_KNIFE = t("nights.RULE_KNIFE.1");
 const RULE_DRESS = t("nights.RULE_DRESS.1");
 const RULE_LIST = t("nights.RULE_LIST.1");
 const RULE_VIP = t("nights.RULE_VIP.1");
+const RULE_MIX = t("nights.RULE_MIX.1");
 
 const ARKA_BL: BlackEntry[] = [
   { name: "Kenan Arslan", reason: t("nights.ARKA_BL.1"), look: CAST.kenan },
   { name: "Sinan Polat", reason: t("nights.ARKA_BL.2"), look: CAST.sinan },
 ];
 
-const full = (cap: number) => [...RULES_BASE, RULE_MALE, RULE_BL, RULE_KNIFE, t("nights.full.1", { cap })];
-const locaRules = (cap: number) => [...RULES_BASE, RULE_MALE, RULE_DRESS, RULE_LIST, RULE_BL, RULE_KNIFE, t("nights.locaRules.1", { cap }), RULE_VIP];
+const full = (cap: number) => [...RULES_BASE, RULE_MALE, RULE_MIX, RULE_BL, RULE_KNIFE, t("nights.full.1", { cap })];
+const locaRules = (cap: number) => [...RULES_BASE, RULE_MALE, RULE_MIX, RULE_DRESS, RULE_LIST, RULE_BL, RULE_KNIFE, t("nights.locaRules.1", { cap }), RULE_VIP];
 const ALL: Features = { group: true, search: true, blacklist: true, maleRule: true };
 const LOCA_F: Features = { ...ALL, dress: true, list: true };
 
@@ -227,7 +228,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
       party([P(r, { gender: "e" })], [t("nights.buildArka.18")]),
     ];
     return base("arkasoda", 1, t("nights.buildArka.19"), 16, parties, {
-      rules: [...RULES_BASE, t("nights.buildArka.20")],
+      rules: [...RULES_BASE, RULE_MIX, t("nights.buildArka.20")],
       features: { group: false, search: false, blacklist: false, maleRule: false }, blacklist: [],
     });
   }
@@ -254,7 +255,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
       filler(r, { group: true, search: false, risk: 0.2, bribe: 0.5 }),
     ];
     return base("arkasoda", 2, t("nights.buildArka.38"), 20, parties, {
-      rules: [...RULES_BASE, RULE_MALE, t("nights.buildArka.39")],
+      rules: [...RULES_BASE, RULE_MALE, RULE_MIX, t("nights.buildArka.39")],
       features: { group: true, search: false, blacklist: false, maleRule: true }, blacklist: [],
     });
   }
@@ -482,9 +483,9 @@ function giveTickets(r: Rng, parties: Party[]) {
 }
 
 function bortieNight(n: number, date: string, cap: number, parties: Party[], r: Rng, o: { ticket?: boolean; minAge?: number; extra?: Partial<NightConfig> } = {}): NightConfig {
-  const rules = [...RULES_BASE, RULE_MALE, RULE_DRESS, RULE_BL, RULE_KNIFE, t("nights.bortieNight.1", { cap }), RULE_VIP];
+  const rules = [...RULES_BASE, RULE_MALE, RULE_MIX, RULE_DRESS, RULE_BL, RULE_KNIFE, t("nights.bortieNight.1", { cap }), RULE_VIP];
   if (o.minAge === 21) rules[2] = RULE_21;
-  if (o.ticket) rules.splice(4, 0, RULE_TICKET);
+  if (o.ticket) rules.splice(5, 0, RULE_TICKET);
   if (o.ticket) giveTickets(r, parties);
   const features: Features = { ...ALL, dress: true, ticket: !!o.ticket, minAge: o.minAge };
   return base("bortie", n, date, cap, parties, { rules, features, blacklist: BORTIE_BL(), ...o.extra });
@@ -637,7 +638,7 @@ function giveMembers(r: Rng, parties: Party[]) {
 }
 
 function klinikNight(n: number, date: string, cap: number, parties: Party[], r: Rng, extra: Partial<NightConfig> = {}): NightConfig {
-  const rules = [...RULES_BASE, RULE_MALE, RULE_DRESS, RULE_BL, RULE_KNIFE, RULE_MEMBER, t("nights.klinikNight.1", { cap }), RULE_VIP];
+  const rules = [...RULES_BASE, RULE_MALE, RULE_MIX, RULE_DRESS, RULE_BL, RULE_KNIFE, RULE_MEMBER, t("nights.klinikNight.1", { cap }), RULE_VIP];
   giveMembers(r, parties);
   const features: Features = { ...ALL, dress: true, member: true };
   return base("klinik", n, date, cap, parties, { rules, features, blacklist: KLINIK_BL(), mentor: "leyla", ...extra });
@@ -688,7 +689,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
     giveMembers(r, parties);
     pd.members[0].member = { name: "Selin Yavuz", photo: randomLook(r, "k", 31), no: "K-4412", untilM: 6, untilY: 2027 };
     const features: Features = { ...ALL, dress: true, member: true };
-    return base("klinik", 3, t("nights.buildKlinik.27"), 30, parties, { rules: [...RULES_BASE, RULE_MALE, RULE_DRESS, RULE_BL, RULE_KNIFE, RULE_MEMBER, t("nights.buildKlinik.28"), RULE_VIP], features, blacklist: KLINIK_BL(), mentor: "leyla" });
+    return base("klinik", 3, t("nights.buildKlinik.27"), 30, parties, { rules: [...RULES_BASE, RULE_MALE, RULE_MIX, RULE_DRESS, RULE_BL, RULE_KNIFE, RULE_MEMBER, t("nights.buildKlinik.28"), RULE_VIP], features, blacklist: KLINIK_BL(), mentor: "leyla" });
   }
 
   if (n === 4) {
@@ -895,9 +896,12 @@ function addSpecial(cfg: NightConfig) {
   } else if (key === "loca-3") {
     cfg.listFrom = 60;
     cfg.special = t("nights.special.list");
+    // kâğıttaki 01:00 maddesi bu gece gece yarısı olur, iki saat birbirini tutmasın diye
+    cfg.rules = cfg.rules.map((x) => (x === RULE_LIST ? t("nights.RULE_LIST.midnight") : x));
   } else if (key === "bortie-3") {
     cfg.features = { ...cfg.features, minAge: 25 };
     cfg.special = t("nights.special.age");
+    cfg.rules = cfg.rules.map((x) => (x === RULES_BASE[2] || x === RULE_21 ? t("nights.RULE_25.1") : x));
   }
   if (!cfg.special) return;
   cfg.rules = [cfg.special, ...cfg.rules];
