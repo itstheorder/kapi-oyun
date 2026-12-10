@@ -42,7 +42,7 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
           {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>{t("ui.Night.Night.23")}</button>}
           {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>{t("ui.Night.Night.24")}</button>}
         </div>
-        <div className={`doc-body ${tab === "kurallar" ? "note-tab" : ""}`} ref={docRef}>
+        <div className="doc-body" ref={docRef}>
           {party && tab === "kimlik" && person && (
             <div className="id-wrap">
               {members.length > 1 && (

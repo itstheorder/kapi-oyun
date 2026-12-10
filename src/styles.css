@@ -1,7 +1,4 @@
 /* Lilita One'ın orijinalinde Ş ş Ğ ğ İ yok; bu dosyada fontun kendi parçalarından eklendi */
-/* Kural kâğıdının el yazısı: Patrick Hand (SIL OFL 1.1), Türkçe harfler latin-ext dosyasında */
-@font-face { font-family: "Patrick Hand"; src: url("./fonts/patrick-hand-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Patrick Hand"; src: url("./fonts/patrick-hand-latin-ext.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "Lilita One"; src: url("./fonts/lilita-one-tr.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 :root {
   --bg: #14121a;
@@ -1086,14 +1083,3 @@ body { line-height: 1.35; }
 .unlock-row { display: flex; gap: 18px; justify-content: center; }
 .unlock-note { max-width: 320px; text-align: center; color: #ffcf7a; font-size: 14px; }
 .big-btn:disabled { opacity: .6; }
-
-/* Kural kâğıdı: patronun elle yazıp verdiği çizgili kâğıt. Okunurluk önce: eğim yok, satırlar yazıyla hizalı */
-.doc-body.note-tab { background: #1f1b26; }
-.doc-body .paper.rules { --lh: 28px; font-family: "Patrick Hand", var(--mono); font-size: 19px; line-height: var(--lh); color: #1d2340;
-  background-color: #fbf7ec;
-  background-image: linear-gradient(90deg, transparent 30px, rgba(214,104,104,.55) 30px, rgba(214,104,104,.55) 31.5px, transparent 31.5px),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), rgba(110,145,190,.38) calc(var(--lh) - 1px), rgba(110,145,190,.38) var(--lh));
-  border-radius: 3px; padding: 0 12px 10px 0; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35); }
-.doc-body .paper.rules .paper-head { font-family: "Patrick Hand", var(--mono); font-size: 25px; height: calc(var(--lh) * 2); box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 0 4px 42px; margin: 0; border: 0; line-height: 1; letter-spacing: .2px; }
-.doc-body .paper.rules ol { padding-left: 64px; margin: 0; line-height: var(--lh); }
-.doc-body .paper.rules li { margin: 0; line-height: var(--lh); }
