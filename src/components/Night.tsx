@@ -542,6 +542,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   useLayoutEffect(() => {
     const b = bubbleRef.current, t = tagRef.current;
     if (b) b.style.minWidth = t ? `${Math.ceil(t.offsetWidth) + 28}px` : "";
+    // küçük ekranda uzun balon sahnenin üstünden taşmasın, isim etiketi kesilmesin: gerekirse başların üstüne iner
+    if (b) b.style.bottom = `${Math.max(0, Math.min(bubbleBottom, stage.h - b.offsetHeight - 14))}px`;
   });
   const spkOffset = members.length > 1 ? lay.offsets[spk] ?? 0 : 0;
   const bubbleShift = spkOffset * 0.5;

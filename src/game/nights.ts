@@ -93,9 +93,11 @@ function filler(r: Rng, o: FillOpts): Party {
   let line = "";
   let lineKey = "";
   // sorunu belgeden anlaşılan misafir (yaş, kimlik, bıçak) çoğu zaman sıradan konuşur; cümle cevabı ele vermesin
+  // sarhoş yüzünden belli (kızarık burun, ağır göz, yamuk duruş). İlk mekanda hep kendini ele verir, sonra her zaman değil
   const say = (pool: "drunk" | "noid" | "vague") => {
     if (line) return;
     if (pool === "vague" && !CH.chance(0.45)) return;
+    if (pool === "drunk" && CH.venue !== "arkasoda" && !CH.chance(0.5)) return;
     line = CH.line(pool);
     lineKey = members[members.length - 1].key;
   };

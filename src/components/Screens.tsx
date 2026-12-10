@@ -330,7 +330,7 @@ export function Summary({ r, totalKasa, rep, cep, bill, goal, label, onNext, not
           <div className="cites">
             {r.violations.map((v, i) => (
               <div key={i} className="cite">
-                <span>{v.text}{v.who ? ` (${v.who})` : ""}</span>
+                <span>{v.text}{v.who && !v.text.includes(v.who) ? ` (${v.who})` : ""}</span>
                 <b>{[v.money ? t("ui.Screens.Summary.22", { p0: v.money.toLocaleString("tr-TR") }) : "", v.rep ? t("ui.Screens.Summary.23", { rep: v.rep }) : ""].filter(Boolean).join(", ")}</b>
               </div>
             ))}

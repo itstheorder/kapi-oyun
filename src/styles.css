@@ -366,7 +366,7 @@ button { font-family: inherit; cursor: pointer; }
 .v-file-body { padding-bottom: 44px; }
 .v-file-stamp { bottom: 10px; right: 12px; }
 .swipe-labels span { background: rgba(15,13,19,.82); padding: 4px 10px; border-radius: 10px; border: 2px solid currentColor; }
-.swipe-tut { top: 30%; }
+.swipe-tut { top: auto; bottom: 14%; } /* balonun ve isim etiketinin üstüne binmesin, gövdenin hizasında dursun */
 /* v2.2: üst bölme içeriğe göre uzasın, baloncukla çakışmasın */
 .door-top .coach, .door-top .citation { position: relative; top: 0; left: 0; right: 0; margin: 0; }
 @media (max-height: 720px) {
