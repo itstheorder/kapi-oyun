@@ -1109,3 +1109,6 @@ body { line-height: 1.35; }
 .doc-tabs { margin-bottom: 5px; }
 .doc-tabs button, .doc-tabs.t5 button, .doc-tabs.t6 button { padding: 5px 0 4px; }
 .doc-body { height: clamp(168px, 22dvh, 186px); padding: 8px; }
+/* üç-dört kişide arkadakiler öndekilerin arkasında durur */
+.member { z-index: 2; }
+.member.back { z-index: 1; }

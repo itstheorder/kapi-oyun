@@ -505,11 +505,27 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
 
   const members = party?.members ?? [];
   const count = Math.max(1, members.length);
-  // kişiler büyük: grupta yan yana biraz sokulurlar (OVERLAP), balon ve isim etiketi sahneye sığacak kadar yer kalır
-  const OVERLAP = 0.2;
-  const base = [0, 330, 250, 190, 150][count];
-  const size = Math.min(base, (stage.h * 0.86) / 1.2, (stage.h - 96) / 1.2, (stage.w - 12) / (count - (count - 1) * OVERLAP));
-  const bubbleBottom = size * 1.2 + 10;
+  // Kapıdaki kişilerin yerleşimi. İki kişide yan yana biraz sokulurlar; üç ve dört kişide ön-arka dizilirler
+  // (ön, arka, ön, arka): arkadakiler biraz küçük ve yukarıda, öndekilerin arasından görünür.
+  // Tek kişi iki kişilik bir grubun bir kişisi kadar büyük olur. Balon ve isim etiketi için sahnede yer kalır.
+  const lay = (() => {
+    const n = Math.max(2, count);
+    const stagger = count >= 3;
+    const BACK = 0.84, RAISE = 0.2;
+    const ov = stagger ? 0.3 : 0.2;
+    const sc = Array.from({ length: n }, (_, i) => (stagger && i % 2 ? BACK : 1));
+    const wf = sc.reduce((a, b) => a + b, 0) - (n - 1) * ov;
+    const hf = stagger ? Math.max(1.2, BACK * 1.2 + RAISE) : 1.2;
+    const base = [0, 250, 250, 210, 175][count];
+    const size = Math.min(base, (stage.h * 0.86) / hf, (stage.h - 96) / hf, (stage.w - 12) / wf);
+    const scales = sc.slice(0, count);
+    const centers: number[] = [];
+    let left = 0;
+    scales.forEach((k, i) => { if (i) left -= ov * size; centers.push(left + (k * size) / 2); left += k * size; });
+    return { size, ov, scales, raise: scales.map((k) => (k < 1 ? RAISE * size : 0)), offsets: centers.map((c) => c - left / 2), top: hf * size };
+  })();
+  const size = lay.size;
+  const bubbleBottom = lay.top + 10;
   // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
   const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
   const spk = Math.max(0, members.findIndex((m) => m.key === lineWho));
@@ -521,7 +537,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     const b = bubbleRef.current, t = tagRef.current;
     if (b) b.style.minWidth = t ? `${Math.ceil(t.offsetWidth) + 28}px` : "";
   });
-  const spkOffset = members.length > 1 ? (spk - (members.length - 1) / 2) * size * (1 - OVERLAP) : 0;
+  const spkOffset = members.length > 1 ? lay.offsets[spk] ?? 0 : 0;
   const bubbleShift = spkOffset * 0.5;
   const a = acc.current;
   const person = members[Math.min(idTab, Math.max(0, members.length - 1))];
@@ -613,7 +629,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
               >
                 <div className="members">
                   {members.map((m, i) => (
-                    <div key={m.key} data-m={i} className={`member ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size, marginLeft: i ? -OVERLAP * size : 0 }}>
+                    <div key={m.key} data-m={i} className={`member ${lay.scales[i] < 1 ? "back" : ""} ${cfg.features.group && members.length > 1 ? (sel[i] ? "on" : "off") : ""}`} style={{ width: size * (lay.scales[i] ?? 1), marginLeft: i ? -lay.ov * size : 0, marginBottom: lay.raise[i] ?? 0 }}>
                       <Avatar look={m.look} />
                       {cfg.features.group && members.length > 1 && <span className="mark">{sel[i] ? "✓" : "✕"}</span>}
                     </div>
