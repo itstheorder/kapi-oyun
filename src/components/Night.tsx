@@ -13,6 +13,7 @@ import { sound } from "../audio";
 import SoundButton from "./SoundButton";
 import MessageBar from "./night/MessageBar";
 import Patience from "./night/Patience";
+import Rope from "./night/Rope";
 import DocsPanel, { type Tab } from "./night/DocsPanel";
 import { MarkCtx } from "./Docs";
 import { DOC_CLUES } from "../game/nights";
@@ -647,7 +648,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
                   <div className="swipe-stamp out" style={{ bottom: bubbleBottom }}>{t("ui.Night.reject")}</div>
                 </>
               )}
-              <div className="rope" />
+              <div className="rope drawn"><Rope venue={cfg.venue} w={stage.w} h={Math.round(Math.max(62, stage.h * 0.16))} /></div>
               {hintShow && <div className="group-hint">{t("ui.Night.Night.11")}</div>}
               {party.vip && <div className="vip-pill">VIP</div>}
               {party.bribe && (!party.bribe.late || lateOpen) && !anim && (

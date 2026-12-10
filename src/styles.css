@@ -1114,3 +1114,6 @@ body { line-height: 1.35; }
 .member.back { z-index: 1; }
 /* ön-arka dizilimde onay işaretleri kişinin başının üstünde, ortada (arkadakininki öndekinin saçının altında kalmasın) */
 .members.stagger .member .mark { right: auto; left: 50%; top: -6px; transform: translateX(-50%); }
+/* her mekanın kendi ipi ve direkleri (Rope.tsx); eski düz çizgi ip kapalı */
+.rope.drawn::before, .rope.drawn::after { display: none; }
+.rope.drawn .rope-svg { position: absolute; left: 0; bottom: 0; display: block; overflow: visible; }
