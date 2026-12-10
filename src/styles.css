@@ -1083,3 +1083,12 @@ body { line-height: 1.35; }
 .unlock-row { display: flex; gap: 18px; justify-content: center; }
 .unlock-note { max-width: 320px; text-align: center; color: #ffcf7a; font-size: 14px; }
 .big-btn:disabled { opacity: .6; }
+
+/* Kural kâğıdı: hafif sarı, telli defterden koparılmış, ortadan katlanmış çizgili sayfa. Satırlar yazıyla hizalı */
+.doc-body.note-tab { background: #1f1b26; }
+.doc-body .paper.rules { --lh: 27px; --top: 26px; position: relative; color: #17131d; line-height: var(--lh); border-radius: 3px; padding: var(--top) 12px 10px 0; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35); background-color: #f8efd2;
+  background-image: linear-gradient(to bottom, transparent calc(50% - 6px), rgba(0,0,0,.06) calc(50% - 1px), rgba(0,0,0,.13) 50%, rgba(255,255,255,.6) calc(50% + 1px), rgba(255,255,255,0) calc(50% + 7px)), linear-gradient(90deg, transparent 32px, rgba(206,96,96,.55) 32px, rgba(206,96,96,.55) 33.5px, transparent 33.5px), repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--lh) - 1px), rgba(110,140,180,.36) calc(var(--lh) - 1px), rgba(110,140,180,.36) var(--lh)); background-position: 0 0, 0 0, 0 var(--top); background-size: 100% 100%, 100% 100%, 100% calc(100% - var(--top)); background-repeat: no-repeat; }
+.doc-body .paper.rules::before { content: ""; position: absolute; left: 10px; right: 10px; top: 8px; height: 10px; background: radial-gradient(ellipse 4.2px 4.6px at 50% 50%, #1f1b26 92%, transparent 100%) 0 0 / 20px 10px repeat-x; }
+.doc-body .paper.rules .paper-head { height: calc(var(--lh) * 2); box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 0 4px 44px; margin: 0; border: 0; line-height: 1; }
+.doc-body .paper.rules ol { padding-left: 64px; margin: 0; line-height: var(--lh); }
+.doc-body .paper.rules li { margin: 0; line-height: var(--lh); }
