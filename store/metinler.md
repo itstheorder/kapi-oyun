@@ -78,7 +78,7 @@ Language: Turkish only for now.
 
 ## Diğer alanlar
 - Gizlilik politikası adresi: https://kapi-oyun.vercel.app/gizlilik.html (uygulamada da var: Ayarlar > Gizlilik politikası)
-- Destek adresi: https://kapi-oyun.vercel.app/destek.html (iletişim e-postası yazılı olmalı)
+- Destek adresi: https://kapi-oyun.vercel.app/destek.html (iletişim: itstheordergames@gmail.com)
 - Telif: © 2026 (adın soyadın)
 - Kategori: Oyunlar > Macera. Fiyat: Ücretsiz. Uygulama içi satın alım: `tam_oyun`, tüketilmeyen, 4,99 TL.
 - Web oyunu kapansa da `gizlilik.html` ve `destek.html` yayında kalmalı. Mağazalar bu adresleri kontrol eder; açılmazsa güncelleme reddedilir.
