@@ -306,8 +306,6 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
       <div className="scene-place" key={place}>{place}</div>
       <div className="scene-stage">
         {bd && <SceneBackdrop k={bd} key={bd} />}
-        {/* yer değişince kısa bir kararma: sahne geçişi hissedilsin, oyuncu beklemesin */}
-        <div className="scene-cut" key={`cut|${place}`} />
         {stageBeat.visual ? (
           <div className="scene-visual" key={stageBeat.visual}>
             <SceneVisual v={stageBeat.visual} defne={familyLook("defne", player)} name={name} talkLook={talkLook} time={clock} callKey={`${def.id}|${place}`} text={gtext(stageBeat.text, player.gender)} />
@@ -354,6 +352,8 @@ export function Scene({ def, name, player, onDone, onChoice, cep = 0 }: { def: S
         )}
       </div>
       <div className="scene-tap">{!waiting && i === 0 ? t("ui.Screens.Scene.2") : ""}</div>
+      {/* yer değişince kısa bir kararma: üst sahne, yer adı ve konuşma kutusu birlikte, tek geçişle açılır */}
+      <div className="scene-cut" key={`cut|${place}`} />
     </div>
   );
 }
