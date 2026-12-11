@@ -15,6 +15,7 @@ import { epilogue } from "../game/arcs";
 import { DEMO } from "../edition";
 import { sound } from "../audio";
 import SoundButton from "./SoundButton";
+import Settings from "./Settings";
 import type { Look, NightResult } from "../game/types";
 import type { SaveData } from "../game/save";
 import "./title.css";
@@ -115,6 +116,7 @@ export function Title({ save, onContinue, onStart }: { save: { data: SaveData; l
     <div className={`screen title ${save ? "has-save" : ""}`}>
       <TitleBG />
       <SoundButton className="corner" />
+      {IS_NATIVE && !DEMO && <Settings />}
       <div className="title-sign">
         <div className="title-neon ignite" aria-label="KAPI">
           <span>K</span><span>A</span><span className="weak">P</span><span>I</span>

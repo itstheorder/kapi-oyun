@@ -15,6 +15,8 @@ Oyun Capacitor ile paketlenir: web sürümü olduğu gibi telefonda bir uygulama
 - `src/haptics.ts`: titreşim (Capacitor Haptics). Damga hafif, ret orta, olay uyarı, bahşiş ve alışveriş başarı titreşimi. Ses menüsünde "Titreşim" anahtarı (`kapi-settings` içinde `vibe`, yoksa açık).
 - `src/back.ts`: Android geri tuşu. Önce açık pencere kapanır (defter, ses menüsü, çıkış sorusu); başlıkta uygulamadan çıkar, oyunda "Oyundan çıkılsın mı?" sorar.
 - `src/unlock.ts`: tam oyun kilidi. Uygulamada Arka Soda ücretsiz; Loca'ya geçerken (`App.tsx` `enterPhase`) satın alınmamışsa "Arka Soda bitti" ekranı çıkar: Devamını aç, Satın alımı geri yükle, Sonra. Kilit oyun kaydına yazılmaz (`kapi-unlock`, Preferences'a da yedeklenir; asıl kayıt mağazada). Kayıt noktası değişmez: "Sonra" deyip dönen oyuncu Arka Soda'nın kapanışından devam eder. Bu sürümden önce Loca ve ötesine geçmiş kayıtlar kilitlenmez. Webde ve demoda kilit yok.
+- `src/components/Settings.tsx`: başlık ekranında sol üstte Ayarlar (sadece uygulamada): tam oyun durumu, Devamını aç, Satın alımları geri yükle, Gizlilik politikası (uygulamaya gömülü `gizlilik.html`, internetsiz açılır). App Store kuralı 3.1.1 (geri yükleme) ve 5.1.1 (uygulama içinden gizlilik politikası) için. İnceleme ekibi satın almayı buradan hemen görür.
+- `ios/App/App/PrivacyInfo.xcprivacy`: Apple gizlilik bildirimi. Takip yok, veri toplanmıyor; Preferences eklentisi UserDefaults kullandığı için sebep kodu CA92.1. Bu dosya yoksa yükleme uyarı alır ya da reddedilir.
 - Webdeki (PWA) kayıt uygulamaya geçmez; ikisi ayrı depolama.
 
 ## Komutlar
@@ -59,4 +61,4 @@ Uygulama mağazada **ücretsiz** listelenir; ürün tek seferlik, tüketilmeyen 
 ## Mağazaya gönderme (hesaplar açılınca)
 - iOS: Xcode > Product > Archive > Distribute App > App Store Connect. Her yeni yüklemede Build numarası (`CURRENT_PROJECT_VERSION`) bir artar.
 - Android: Build > Generate Signed App Bundle (.aab). İmza anahtarını (keystore) ve şifresini kaybetme, güvenli yerde yedekle. Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artar.
-- Mağaza metinleri: `store/metinler.md`. Gizlilik sayfası: `public/gizlilik.html` (kapi-oyun.vercel.app/gizlilik.html).
+- Mağaza metinleri, yaş sınırı cevapları, gizlilik etiketi ve inceleme notu: `store/metinler.md`. Gizlilik sayfası: `public/gizlilik.html` (kapi-oyun.vercel.app/gizlilik.html), destek sayfası: `public/destek.html`. Web oyunu kapansa da bu iki sayfa yayında kalmalı.
