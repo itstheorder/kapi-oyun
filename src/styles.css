@@ -1189,7 +1189,7 @@ body { line-height: 1.35; }
 .scene-box.tail-l { --tx: calc(50% - min(26%, 107.5px) + 7%); }
 .scene-box.tail-r { --tx: calc(50% + min(26%, 107.5px) - 7%); }
 /* yer değişince sahne kısa bir kararmadan açılır */
-.scene-cut { position: absolute; left: -20px; right: -20px; top: -62px; bottom: -40px; background: #0b090e; z-index: 2; pointer-events: none; opacity: 0; animation: sceneCut .85s ease-out; }
+.scene-cut { position: absolute; inset: 0; background: #0b090e; z-index: 30; pointer-events: none; opacity: 0; animation: sceneCut .85s ease-out; }
 @keyframes sceneCut { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
 .scene-bd { animation: none; }
 
