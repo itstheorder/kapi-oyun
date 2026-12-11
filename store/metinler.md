@@ -77,8 +77,54 @@ The first venue, Arka Soda, is free. Unlock the rest of the story with a single 
 Language: Turkish only for now.
 
 ## Diğer alanlar
-- Yaş sınırı (tahmin): alkol ve uyuşturucu göndermesi, rüşvet, suç teması. App Store 13+, Google Play (IARC) büyük ihtimalle 12. Anketi dürüst doldur; şiddet ve cinsellik yok.
-- Gizlilik: oyun veri toplamaz, kayıt sadece telefonda. App Store "Data Not Collected", Google Play Veri güvenliği "Veri toplanmıyor, paylaşılmıyor".
-- Gizlilik politikası adresi: https://kapi-oyun.vercel.app/gizlilik.html
-- Destek adresi: https://kapi-oyun.vercel.app
-- Telif: © 2026 (adın)
+- Gizlilik politikası adresi: https://kapi-oyun.vercel.app/gizlilik.html (uygulamada da var: Ayarlar > Gizlilik politikası)
+- Destek adresi: https://kapi-oyun.vercel.app/destek.html (iletişim e-postası yazılı olmalı)
+- Telif: © 2026 (adın soyadın)
+- Kategori: Oyunlar > Macera. Fiyat: Ücretsiz. Uygulama içi satın alım: `tam_oyun`, tüketilmeyen, 4,99 TL.
+- Web oyunu kapansa da `gizlilik.html` ve `destek.html` yayında kalmalı. Mağazalar bu adresleri kontrol eder; açılmazsa güncelleme reddedilir.
+
+## Yaş sınırı
+
+### App Store (App Information > Age Rating)
+| Soru | Cevap |
+|---|---|
+| Parental Controls / Age Assurance | Hayır / Hayır |
+| Unrestricted Web Access | Hayır |
+| User-Generated Content, Social Media, Messaging and Chat, Shared Location | Hayır |
+| Advertising | Hayır |
+| Profanity or Crude Humor | Yok (None) |
+| Horror/Fear Themes | Yok |
+| Alcohol, Tobacco, or Drug Use or References | Seyrek (Infrequent): bar ortamı, sarhoş misafir, sigara, finalde uyuşturucu parası |
+| Dating and Relationships | Hayır |
+| Medical or Treatment Information, Health or Wellness Topics | Yok / Hayır |
+| Mature or Suggestive Themes | Sık (Frequent): suç, rüşvet, kara para, ahlaki ikilemler hikayenin merkezinde |
+| Sexual Content or Nudity / Graphic Sexual Content | Yok / Yok |
+| Cartoon or Fantasy Violence / Realistic Violence / Prolonged Graphic Violence | Yok / Yok / Yok |
+| Guns or Other Weapons | Seyrek: üst aramada bıçak, muşta; bir karakterde silah |
+| Gambling / Simulated Gambling / Contests / Loot Boxes | Hayır / Yok / Yok / Hayır |
+| Made for Kids | Hayır |
+
+Sonuç: **16+** (sık "Mature or Suggestive Themes" yüzünden). "Seyrek" deseydik 13+ çıkardı ama rüşvet her gece önüne gelen bir seçim; inceleme bunu düşük bulursa reddeder, dürüst cevap 16+.
+
+### Google Play (Policy > App content)
+- Content rating (IARC anketi), kategori "Game":
+  - Violence: Hayır. Fear: Hayır. Sexuality: Hayır. Language: Hayır. Crude humor: Hayır.
+  - Controlled substances: Evet, alkol/tütün/uyuşturucuya **atıf** var (kullanım gösterilmiyor, teşvik yok).
+  - Gambling: Hayır (gerçek ya da sanal kumar yok).
+  - Users interact / share info / share location: Hayır. Digital purchases: Evet. Ads: Hayır.
+  - Beklenen sonuç: PEGI 12, ESRB Teen, USK 12, IARC 12+ civarı.
+- Target audience: **16-17 ve 18+**. 13 altını seçme: Aileler politikası ve ek kurallar devreye girer.
+- Ads: Hayır. App access: Kısıtlama yok (hesap yok). Data safety: Veri toplanmıyor, veri paylaşılmıyor. Account deletion: hesap yok.
+
+## Gizlilik etiketi
+- App Store App Privacy: "Data Not Collected". Satın almayı Apple işler, uygulama veri almaz.
+- Google Play Data safety: "No data collected", "No data shared". Şifreleme sorusu: veri yok. Silme isteği: veri yok.
+
+## İnceleme notu (App Review Information > Notes)
+```
+Kapı is a story game played fully offline. No account or login is needed.
+The first venue (Arka Soda) is free. The rest of the story is unlocked by the non-consumable in-app purchase "tam_oyun".
+To test the purchase quickly: on the title screen tap the Settings button (top left). It shows the purchase button, "Satın alımları geri yükle" (Restore Purchases) and the privacy policy.
+The purchase screen also appears automatically after the last night of Arka Soda.
+The game is in Turkish.
+```
