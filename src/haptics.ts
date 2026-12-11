@@ -11,14 +11,14 @@ export type Buzz = "stamp" | "reject" | "bad" | "cash";
 export function buzz(kind: Buzz) {
   if (IS_NATIVE) {
     const p =
-      kind === "stamp" ? Haptics.impact({ style: ImpactStyle.Light })
-      : kind === "reject" ? Haptics.impact({ style: ImpactStyle.Medium })
+      kind === "stamp" ? Haptics.impact({ style: ImpactStyle.Medium })
+      : kind === "reject" ? Haptics.impact({ style: ImpactStyle.Heavy })
       : kind === "bad" ? Haptics.notification({ type: NotificationType.Warning })
       : Haptics.notification({ type: NotificationType.Success });
     void p.catch(() => {});
     return;
   }
   if (typeof navigator === "undefined" || !navigator.vibrate) return;
-  if (kind === "stamp" || kind === "reject") navigator.vibrate(12);
-  else if (kind === "bad") navigator.vibrate([15, 50, 15]);
+  if (kind === "stamp" || kind === "reject") navigator.vibrate(20);
+  else if (kind === "bad") navigator.vibrate([25, 50, 25]);
 }

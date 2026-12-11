@@ -71,6 +71,14 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
   const H = HEADS[l.head % 4];
   const b = H.b;
   const fit = fitT(b);
+  // şapkanın altından çıkan arka saçın üst kenarı (yanlarda omza doğru iner), konturu da bu çizgiden geçer
+  const capEdge = `C${b.x0 - 30},${b.top + 52} ${b.x0 - 16},${b.top + 35} ${b.x0 - 2},${b.top + 32} L${b.x1 + 2},${b.top + 32} C${b.x1 + 16},${b.top + 35} ${b.x1 + 30},${b.top + 52} ${b.x1 + 40},${b.top + 84}`;
+  const sx = (b.x1 - b.x0) / 100;
+  const capLine = (d: string, k: string) => (
+    <g transform={fitT(b)}><clipPath id={`ce${id}${k}`}><path d={d} /></clipPath><g clipPath={`url(#ce${id}${k})`}><g transform={`translate(100 0) scale(${1 / sx} 1) translate(-100 ${34 - b.top})`}>
+      <path d={`M${b.x0 - 40},${b.top + 84} ${capEdge}`} fill="none" stroke={ln} strokeWidth={2.6} strokeLinejoin="round" strokeLinecap="round" />
+    </g></g></g>
+  );
   const ln = LN;
   const o = { stroke: ln, strokeWidth: 2.6, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   const sk = l.skin, sh = mix(sk, "#7a3a5a", 0.22), hc = hairC(l), hsh = mix(hc, "#2a1430", 0.3), hhl = lighten(hc, 0.3);
@@ -326,12 +334,16 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {gl && A.lens && <clipPath id={`lz${id}`}>{ex.map((x, i) => <path key={x} d={A.lens!(x, i)} />)}</clipPath>}
         {tucked && <mask id={`xm${id}`}><rect x={-50} y={-50} width={300} height={400} fill="#fff" /><path d={H.d} fill="#000" /></mask>}
         {earClip && <clipPath id={`ec${id}`}><path d={`M-50,-100 L250,-100 L250,${earTop - 10} L${b.x1 + 8},${earTop - 8} Q${b.x1 + 2},${earTop - 4} ${b.x1 - 1.5},${earTop + 4} L${b.x1 - 1.5},400 L${b.x0 + 1.5},400 L${b.x0 + 1.5},${earTop + 4} Q${b.x0 - 2},${earTop - 4} ${b.x0 - 8},${earTop - 8} L-50,${earTop - 10} Z`} /></clipPath>}
-        {l.cap && <clipPath id={`cf${id}`}><rect x={-50} y={b.top + 28} width={300} height={400} /></clipPath>}
-        {l.cap && <clipPath id={`cb${id}`}><rect x={-50} y={b.top + 22} width={300} height={400} /></clipPath>}
+        {l.cap && <clipPath id={`cf${id}`}><path d={`M-60,420 L-60,${b.top + 84} L${b.x0 - 40},${b.top + 84} ${capEdge} L260,${b.top + 84} L260,420 Z`} /></clipPath>}
+        {/* arka saç şapkanın kenarından aşağıda başlar ve dışa doğru yumuşakça açılır: kubbenin yanından yukarı taşmaz */}
+        {l.cap && <clipPath id={`cb${id}`}><path d={`M-60,420 L-60,${b.top + 84} L${b.x0 - 40},${b.top + 84} ${capEdge} L260,${b.top + 84} L260,420 Z`} /></clipPath>}
       </defs>
       <g transform={FIG}><g transform={l.drunk ? "rotate(-6 100 200)" : undefined}>
         {W.back}
-        {bd && (l.cap ? <g clipPath={`url(#cb${id})`}>{hairPiece(bd, "b")}</g> : hairPiece(bd, "b"))}
+        {bd && (l.cap ? <g clipPath={`url(#cb${id})`}>{hairPiece(bd, "b")}
+          {/* kesik kenar çıplak kalmasın: kenar çizgisi yalnız saçın üstünde görünür */}
+          {capLine(bd, "b")}
+        </g> : hairPiece(bd, "b"))}
         {l.hair === "erkektopuz" && !l.cap && <g transform={fit}><circle cx={100} cy={22} r={11} fill={hc} {...o} /></g>}
         {l.hair === "topuz" && !l.cap && <g transform={fit}><circle cx={100} cy={18} r={18} fill={hc} {...o} /><path d="M88,12 Q96,4 106,6" stroke={hhl} strokeWidth={3} fill="none" strokeLinecap="round" /></g>}
         {W.under}
@@ -394,7 +406,7 @@ function Avatar({ look, className, style, face }: { look: Look; className?: stri
         {stubble}
         {fd && (() => {
           const hp = lift ? <g transform={`translate(0 ${-lift})`}>{hairPiece(fd, "f", !!bd)}</g> : hairPiece(fd, "f", !!bd);
-          const f = l.cap ? <g clipPath={`url(#cf${id})`}>{hp}</g> : hp;
+          const f = l.cap ? <g clipPath={`url(#cf${id})`}>{hp}{!lift && capLine(fd, "f")}</g> : hp;
           return earClip ? <g clipPath={`url(#ec${id})`}>{f}</g> : f;
         })()}
         {tucked && <>{ears}{A.earBack && <g mask={`url(#xm${id})`}>{A.earBack}</g>}{A.earrings}</>}

@@ -115,8 +115,7 @@ export function Title({ save, onContinue, onStart }: { save: { data: SaveData; l
   return (
     <div className={`screen title ${save ? "has-save" : ""}`}>
       <TitleBG />
-      <SoundButton className="corner" />
-      {IS_NATIVE && !DEMO && <Settings />}
+      <Settings className="corner" />
       <div className="title-sign">
         <div className="title-neon ignite" aria-label="KAPI">
           <span>K</span><span>A</span><span className="weak">P</span><span>I</span>

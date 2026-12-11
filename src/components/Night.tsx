@@ -117,13 +117,16 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     paint(d);
   };
   const [stage, setStage] = useState({ w: 390, h: 320 });
-  // Belge paneli, kapıdaki kişileri küçültmeyecek kadar büyür: bir-iki kişilik grubun tam boyu ve
-  // balon payı sahnede kalır, artan yükseklik belge paneline geçer (en çok DOC_EXTRA_MAX).
-  const [docExtra, setDocExtra] = useState(0);
+  // Belge paneli içeriği kadar uzar: altında boş kâğıt kalmaz, artan yer sahneye geçer.
+  // En az eski taban boyu (sekmeler arasında kişiler zıplamasın), en çok kapıdaki kişileri küçültmeyecek kadar:
+  // bir-iki kişilik grubun tam boyu ve balon payı sahnede kalır (taban + en çok DOC_EXTRA_MAX).
+  const [docFit, setDocFit] = useState({ min: 0, max: 0 });
   useEffect(() => {
     const need = Math.min(250, (stage.w - 12) / 1.8) * 1.2 + 96 + 4;
-    const want = Math.round(Math.max(0, Math.min(DOC_EXTRA_MAX, stage.h + docExtra - need)));
-    if (Math.abs(want - docExtra) > 1) setDocExtra(want);
+    const panel = docRef.current?.offsetHeight ?? 0;
+    const min = Math.round(Math.max(168, Math.min(186, window.innerHeight * 0.22)));
+    const max = Math.round(Math.max(min, Math.min(min + DOC_EXTRA_MAX, stage.h + panel - need)));
+    if (Math.abs(max - docFit.max) > 1 || min !== docFit.min) setDocFit({ min, max });
   }, [stage.w, stage.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -522,6 +525,8 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   // Kapıdaki kişilerin yerleşimi. İki kişide yan yana biraz sokulurlar; üç ve dört kişide ön-arka dizilirler
   // (ön, arka, ön, arka): arkadakiler biraz küçük ve yukarıda, öndekilerin arasından görünür.
   // Tek kişi iki kişilik bir grubun bir kişisi kadar büyük olur. Balon ve isim etiketi için sahnede yer kalır.
+  // grupta başların üstünde onay daireleri var: balon ve çıkıntısı onların üstünde durur
+  const markRoom = cfg.features.group && members.length > 1 ? 24 : 0;
   const lay = (() => {
     const n = Math.max(2, count);
     const BACK = 0.88, RAISE = 0.08;
@@ -535,7 +540,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     for (let i = 1; i < n; i++) wf -= gap(i);
     const hf = Math.max(1.2, ...sc.map((k, i) => k * 1.2 + (back[i] ? RAISE : 0)));
     const base = [0, 250, 250, 210, 175][count];
-    const size = Math.min(base, (stage.h * 0.86) / hf, (stage.h - 96) / hf, (stage.w - 12) / wf);
+    const size = Math.min(base, (stage.h * 0.86) / hf, (stage.h - 96 - markRoom) / hf, (stage.w - 12) / wf);
     const scales = sc.slice(0, count);
     const centers: number[] = [];
     const margins: number[] = [];
@@ -544,7 +549,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
     return { size, scales, margins, raise: scales.map((k) => (k < 1 ? RAISE * size : 0)), offsets: centers.map((c) => c - left / 2), top: hf * size };
   })();
   const size = lay.size;
-  const bubbleBottom = lay.top + 10;
+  const bubbleBottom = lay.top + 10 + markRoom;
   // balon konuşanın üstüne kayar; kalabalıkta konuşan zaten ortada
   const lineWho = party?.lineBy?.[Math.min(line, (party?.lines.length ?? 1) - 1)] ?? party?.speaker;
   const spk = Math.max(0, members.findIndex((m) => m.key === lineWho));
@@ -590,7 +595,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
   };
 
   return (
-    <div className="night" style={{ ["--doc-extra" as string]: `${docExtra}px` }}>
+    <div className="night">
       <header className="hud">
         <div className="hud-row">
           <div className="hud-title">
@@ -715,7 +720,7 @@ export default function Night({ cfg, name, rep, warned, onWarned, onEnd, g, onCl
         cfg={cfg} party={party} members={members} person={person} gear={gear} docRef={docRef}
         tab={tab} setTab={setTab} idTab={idTab} setIdTab={setIdTab} uv={uv} setUv={setUv}
         searched={searched} setSearched={setSearched} scanned={scanned} setScanned={setScanned}
-        afterOne={afterOne} listFrom={listFrom} onEmpty={() => queue.length && nextMsg()}
+        afterOne={afterOne} listFrom={listFrom} onEmpty={() => queue.length && nextMsg()} fit={docFit}
       />
       </MarkCtx.Provider>
     </div>

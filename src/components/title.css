@@ -124,12 +124,6 @@
   82.3%, 100% { opacity: 1; }
 }
 
-/* sokağın ağzından geçen arabanın farı duvarı süpürür */
-.tb-sweep { left: 0; top: 18%; width: 60%; height: 60%;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 210, .13) 48%, rgba(255, 240, 210, .2) 52%, transparent 70%);
-  transform: translateX(-110%) skewX(-12deg); animation: tbSweep 16s cubic-bezier(.4, 0, .6, 1) 3s infinite; }
-@keyframes tbSweep { 0% { transform: translateX(-110%) skewX(-12deg); } 16% { transform: translateX(230%) skewX(-12deg); } 100% { transform: translateX(230%) skewX(-12deg); } }
-
 /* arabadaki sigara */
 .tb-ember { left: 36%; top: 72.2%; width: 4%; height: 2%; margin: -1% 0 0 -2%; border-radius: 50%;
   background: radial-gradient(circle, #ffd08a 0%, #ff5a1e 35%, rgba(255, 60, 20, 0) 70%);
@@ -199,4 +193,4 @@
     linear-gradient(180deg, rgba(6, 5, 9, .5) 0%, rgba(6, 5, 9, .05) 26%, rgba(6, 5, 9, .08) 62%, rgba(6, 5, 9, .35) 100%),
     radial-gradient(ellipse 85% 75% at 50% 50%, transparent 50%, rgba(4, 3, 6, .55) 100%); }
 
-@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-sweep, .tb-drops, .tb-splash { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tbg * { animation: none !important; } .tb-drops, .tb-splash { display: none; } }
