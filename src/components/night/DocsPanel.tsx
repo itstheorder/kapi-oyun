@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { t } from "../../i18n";
 import Avatar from "../Avatar";
 import { Mark, IdCardView, RulesView, BlacklistView, GuestListView, TicketView, MemberView } from "../Docs";
@@ -27,10 +27,12 @@ interface Props {
   afterOne: boolean;
   listFrom: number;
   onEmpty: () => void;
+  // panel boyu sınırları (Night.tsx hesaplar): en az taban, en çok kişileri küçültmeyecek kadar
+  fit: { min: number; max: number };
 }
 
 // Kapı ekranının alt yarısı: kimlik, kurallar, kara liste, rezervasyon, üye kartı, bilet ve üst arama sekmeleri
-export default function DocsPanel({ cfg, party, members, person, gear, docRef, tab, setTab, idTab, setIdTab, uv, setUv, searched, setSearched, scanned, setScanned, afterOne, listFrom, onEmpty }: Props) {
+export default function DocsPanel({ cfg, party, members, person, gear, docRef, tab, setTab, idTab, setIdTab, uv, setUv, searched, setSearched, scanned, setScanned, afterOne, listFrom, onEmpty, fit }: Props) {
   // el feneri ve çip okuyucu: kimliğin altına kısa bir not düşer, kişi değişince kapanır
   const [probe, setProbe] = useState<"fener" | "cip" | null>(null);
   useEffect(() => setProbe(null), [person?.key]);
@@ -39,6 +41,29 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
     ? (person.drunk ? t("ui.Night.probe.drunk") : t("ui.Night.probe.sober"))
     : person.forged ? t("ui.Night.probe.forged") : person.fakeId ? t("ui.Night.probe.other") : t("ui.Night.probe.ok");
   const toggle = (k: "fener" | "cip") => { sound.sfx("tap"); setProbe((p) => (p === k ? null : k)); };
+  // Panel içeriği kadar uzar. Aynı misafirde sadece büyür (kısa bir sekmeye geçince kişiler aşağı kaymasın);
+  // kurallar kâğıdı uzun, onda panel boyu değişmez, kâğıt kayar. Misafir değişince yeniden ölçülür.
+  const innerRef = useRef<HTMLDivElement>(null);
+  const floor = useRef(0);
+  const [nat, setNat] = useState(0);
+  const pid = party?.id;
+  useLayoutEffect(() => { floor.current = 0; }, [pid]);
+  useLayoutEffect(() => {
+    const d = docRef.current, inn = innerRef.current;
+    if (!d || !inn) return;
+    const measure = () => {
+      if (tab === "kurallar" || !pid) return;
+      const cs = getComputedStyle(d);
+      const h = Math.ceil(inn.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom));
+      floor.current = Math.max(floor.current, h);
+      setNat(floor.current);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inn);
+    return () => ro.disconnect();
+  }, [tab, pid, docRef]);
+  const height = fit.max ? Math.min(fit.max, Math.max(fit.min, nat)) : undefined;
   return (
       <section className="docs">
         <div className={`doc-tabs t${[true, true, cfg.features.blacklist, cfg.features.list, cfg.features.ticket, cfg.features.member, cfg.features.search].filter(Boolean).length}`}>
@@ -50,7 +75,8 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
           {cfg.features.ticket && <button className={tab === "bilet" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("bilet"); }}>{t("ui.Night.Night.23")}</button>}
           {cfg.features.search && <button className={tab === "arama" ? "on" : ""} onClick={() => { sound.sfx("tap"); setTab("arama"); }}>{t("ui.Night.Night.24")}</button>}
         </div>
-        <div className={`doc-body ${tab === "kurallar" ? "note-tab" : ""}`} ref={docRef}>
+        <div className={`doc-body ${tab === "kurallar" ? "note-tab" : ""}`} ref={docRef} style={height ? { height } : undefined}>
+          <div className="doc-inner" ref={innerRef}>
           {party && tab === "kimlik" && person && (
             <div className="id-wrap">
               {members.length > 1 && (
@@ -110,6 +136,7 @@ export default function DocsPanel({ cfg, party, members, person, gear, docRef, t
               )}
             </div>
           )}
+          </div>
         </div>
       </section>
   );

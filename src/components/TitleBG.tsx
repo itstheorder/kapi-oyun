@@ -100,7 +100,6 @@ export default function TitleBG() {
         </g>
       </svg>
       <div className="tb-neon-pool" />
-      <div className="tb-sweep" />
       {/* derinlik sırası: uzak yağmur ve zemindeki halkalar arabanın arkasında kalır */}
       <div className="tb-rain far" />
       <div className="tb-drops">
