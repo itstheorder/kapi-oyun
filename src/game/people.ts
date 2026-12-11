@@ -195,6 +195,9 @@ export function asWoman(p: Person, formal = false): Person {
   if (formal && look.outfit === "tisort") look.outfit = rr.pick(["elbise", "ceket", "gomlek"] as Outfit[]);
   const name = randomName(rr, "k");
   const card = p.card ? makeCard(rr, name, p.age, { ...look, drunk: false, mouth: "duz", eyes: look.eyes === "uykulu" ? "normal" : look.eyes }) : null;
-  const extra = p.weapon ? [p.items[p.items.length - 1]] : [];
-  return { ...p, look, name, card, items: [...pocket(rr, look), ...extra] };
+  const items = pocket(rr, look);
+  // kadında kelebek bıçak, muşta, sopa abartı kaçar: kendini korumak için taşınan biber gazı ya da şok cihazı olur
+  // (yine sakıncalı eşya, kural ve zorluk aynı; çekiliş en sonda, diğer her şey aynı kalır)
+  const extra = p.weapon ? [rr.pick([t("nights.filler.9"), t("nights.filler.9"), t("nights.filler.10")])] : [];
+  return { ...p, look, name, card, items: [...items, ...extra] };
 }
