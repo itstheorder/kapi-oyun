@@ -30,7 +30,6 @@ export type Phase =
   | { k: "bills"; id: string; title: string; lines: BillLine[]; next: Phase; lender: Lender }
   | { k: "shop"; id: string; next: Phase }
   | { k: "final" }
-  | { k: "unlock"; next: Phase }
   | { k: "end" };
 
 // Akışın ihtiyaç duyduğu oyun durumu

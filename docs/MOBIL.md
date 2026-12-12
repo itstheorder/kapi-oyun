@@ -14,8 +14,7 @@ Oyun Capacitor ile paketlenir: web sürümü olduğu gibi telefonda bir uygulama
 - Uygulamada "Ana Ekrana Ekle" ipucu çıkmaz.
 - `src/haptics.ts`: titreşim (Capacitor Haptics). Damga hafif, ret orta, olay uyarı, bahşiş ve alışveriş başarı titreşimi. Ses menüsünde "Titreşim" anahtarı (`kapi-settings` içinde `vibe`, yoksa açık).
 - `src/back.ts`: Android geri tuşu. Önce açık pencere kapanır (defter, ses menüsü, çıkış sorusu); başlıkta uygulamadan çıkar, oyunda "Oyundan çıkılsın mı?" sorar.
-- `src/unlock.ts`: tam oyun kilidi. Uygulamada Arka Soda ücretsiz; Loca'ya geçerken (`App.tsx` `enterPhase`) satın alınmamışsa "Arka Soda bitti" ekranı çıkar: Devamını aç, Satın alımı geri yükle, Sonra. Kilit oyun kaydına yazılmaz (`kapi-unlock`, Preferences'a da yedeklenir; asıl kayıt mağazada). Kayıt noktası değişmez: "Sonra" deyip dönen oyuncu Arka Soda'nın kapanışından devam eder. Bu sürümden önce Loca ve ötesine geçmiş kayıtlar kilitlenmez. Webde ve demoda kilit yok.
-- `src/components/Settings.tsx`: başlık ekranında sol üstte Ayarlar (sadece uygulamada): tam oyun durumu, Devamını aç, Satın alımları geri yükle, Gizlilik politikası (uygulamaya gömülü `gizlilik.html`, internetsiz açılır). App Store kuralı 3.1.1 (geri yükleme) ve 5.1.1 (uygulama içinden gizlilik politikası) için. İnceleme ekibi satın almayı buradan hemen görür.
+- `src/components/Settings.tsx`: başlık ekranında Ayarlar (çark): ses, uygulamada titreşim ve Gizlilik politikası (uygulamaya gömülü `gizlilik.html`, internetsiz açılır; Apple 5.1.1).
 - `ios/App/App/PrivacyInfo.xcprivacy`: Apple gizlilik bildirimi. Takip yok, veri toplanmıyor; Preferences eklentisi UserDefaults kullandığı için sebep kodu CA92.1. Bu dosya yoksa yükleme uyarı alır ya da reddedilir.
 - Webdeki (PWA) kayıt uygulamaya geçmez; ikisi ayrı depolama.
 
@@ -50,13 +49,8 @@ Kodda her değişiklikten sonra `npm run app`, sonra Xcode ya da Android Studio'
 3. Android telefonda Geliştirici seçenekleri > USB hata ayıklama açık olsun, kabloyla bağla. Ya da Android Studio'daki sanal telefonu (Device Manager) kullan.
 4. Üstte cihazı seç, yeşil Oynat tuşuna bas.
 
-## Uygulama içi satın alma (tam oyun)
-Uygulama mağazada **ücretsiz** listelenir; ürün tek seferlik, tüketilmeyen bir satın alımdır.
-- Ürün kimliği iki mağazada da: `tam_oyun` (kodda `src/unlock.ts` `PRODUCT`). Sonradan değişirse alanların kilidi açılmaz.
-- Fiyat: 4,99 TL (mağazanın fiyat basamağı). Ekranda mağazanın verdiği fiyat yazısı görünür.
-- App Store Connect: Anlaşmalar bölümünde "Paid Apps" sözleşmesi, banka ve vergi bilgileri tamam olmalı. Uygulama > Monetization > In-App Purchases > Non-Consumable, Product ID `tam_oyun`, ad "Tam oyun", fiyat, inceleme için bir ekran görüntüsü (satın alma ekranı). İlk sürümle birlikte incelemeye gönderilir.
-- Google Play Console: Ödeme profili (merchant) açılmalı. Monetize > Products > In-app products > Create, Product ID `tam_oyun`, fiyat, Active. Ürün, uygulamanın en az bir sürümü bir test kanalına yüklendikten sonra oluşturulabilir.
-- Test: iOS'ta TestFlight ya da Sandbox hesabı, Android'de kapalı test kanalındaki "License testers" hesabı ödeme yapmadan satın alır.
+## Fiyat
+Oyun iki mağazada da tamamen **ücretsiz**: uygulama içi satın alma ve reklam yok (Emir kararı, 12 Aralık 2026). Satın alma eklentisi kaldırıldı. App Store Connect'te açılmış `tam_oyun` ürünü kullanılmıyor, incelemeye eklenmez. Para kazanılmadığı için AB'de "trader" sayılmaz.
 
 ## Mağazaya gönderme (hesaplar açılınca)
 - iOS: Xcode > Product > Archive > Distribute App > App Store Connect. Her yeni yüklemede Build numarası (`CURRENT_PROJECT_VERSION`) bir artar.

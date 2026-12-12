@@ -1078,10 +1078,6 @@ body { line-height: 1.35; }
 .ask-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .ask-row .big-btn { font-size: 19px; padding: 9px 26px 7px; }
 .link-btn.dark { color: var(--ink); }
-/* v25: tam oyun ekranı */
-.unlock .paper .end-note + .end-note { margin-top: 8px; }
-.unlock-row { display: flex; gap: 18px; justify-content: center; }
-.unlock-note { max-width: 320px; text-align: center; color: #ffcf7a; font-size: 14px; }
 .big-btn:disabled { opacity: .6; }
 
 /* Kural kâğıdı: hafif sarı, telli defterden koparılmış, ortadan katlanmış çizgili sayfa. Satırlar yazıyla hizalı */

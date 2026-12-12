@@ -1,7 +1,7 @@
 import { t } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Night from "./components/Night";
-import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, Unlock, PLAYED_KEY } from "./components/Screens";
+import { Title, NameInput, PickLook, Scene, Summary, Phone, End, ExtraGate, Bills, Shop, PLAYED_KEY } from "./components/Screens";
 import Notebook, { NotebookButton } from "./components/Notebook";
 import { buildNight, VENUES } from "./game/nights";
 import { finaleScene, type SceneDef, type ChoiceOption } from "./game/story";
@@ -17,7 +17,6 @@ import { DEMO } from "./edition";
 import { App as CapApp } from "@capacitor/app";
 import { IS_NATIVE } from "./native";
 import { closeTop, useBack } from "./back";
-import { needsUnlock, refreshOwned } from "./unlock";
 import type { NightResult, VenueKey } from "./game/types";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -43,7 +42,6 @@ export default function App() {
   useBack(quitAsk, () => setQuitAsk(false));
   useEffect(() => {
     if (!IS_NATIVE) return;
-    void refreshOwned();
     const sub = CapApp.addListener("backButton", () => {
       if (closeTop()) return;
       if (phaseRef.current.k === "title") void CapApp.exitApp();
@@ -157,12 +155,6 @@ export default function App() {
 
   function enterPhase(p: Phase) {
     const introOf = p.k === "scene" ? venueOfIntro(p.def.id) : null;
-    // uygulamada Arka Soda ücretsiz; Loca'ya geçerken tam oyun alınmamışsa satın alma ekranı.
-    // Kayıt noktası değişmez: "Sonra" deyip dönen oyuncu Arka Soda'nın kapanışından devam eder.
-    if (introOf === "loca" && needsUnlock()) {
-      go({ k: "unlock", next: p });
-      return;
-    }
     if (introOf) {
       // mekan kapanınca bir sonrakine geçerken sayaçlar sıfırlanır
       const prev = VENUES[VENUE_ORDER[VENUE_ORDER.indexOf(introOf) - 1]];
@@ -315,15 +307,6 @@ export default function App() {
                 const venue = phase.venue;
                 upd(() => ({ ext: k, cp: { at: "night", venue, n: 0, extra: k } }));
                 go({ k: "night", venue, n: 0, extra: k });
-              }}
-            />
-          )}
-          {phase.k === "unlock" && (
-            <Unlock
-              onUnlocked={() => enterPhase(phase.next)}
-              onLater={() => {
-                setSaved(loadSave());
-                go({ k: "title" });
               }}
             />
           )}
