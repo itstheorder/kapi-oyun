@@ -252,7 +252,7 @@ export function buildArka(n: number, name: string, flags: Flags = {}): NightConf
       party([prof({ tip: 2000 })], [t("nights.buildArka.31", { name }), t("nights.buildArka.32"), t("nights.buildArka.33")], { story: "profesor2", mustRead: true }),
       party([P(r, { gender: "e" }), P(r, { gender: "e" })], [t("nights.buildArka.34")]),
       party([P(r, { gender: "k" })], [t("nights.GREET1.1")]),
-      party([husband, wed(husband, wife)], [t("nights.buildArka.35"), t("nights.buildArka.36")], r.chance(0.6) ? { bond: { key: wife.key, line: t("nights.filler.6") } } : {}),
+      party([husband, wed(husband, wife)], [t("nights.buildArka.35"), t("nights.buildArka.36")], { lineBy: [wife.key, husband.key], ...(r.chance(0.6) ? { bond: { key: wife.key, line: t("nights.filler.6") } } : {}) }),
       party([P(r, { gender: "k", age: 26, noId: true })], [t("nights.buildArka.37")]),
       filler(r, { group: true, search: false, risk: 0.2, bribe: 0.5 }),
     ];
