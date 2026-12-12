@@ -1,6 +1,5 @@
 // Başlık ekranındaki Ayarlar (çark): ses seçenekleri üç düğme yan yana, kapalı olanın üstü kırmızı çizili.
-// Uygulamada ayrıca titreşim, satın alımları geri yükleme ve gizlilik politikası.
-// Mağaza kuralı (Apple 3.1.1): geri yükleme ve gizlilik politikası uygulamanın içinden kolayca bulunmalı.
+// Uygulamada ayrıca titreşim ve gizlilik politikası (Apple 5.1.1: uygulamanın içinden kolayca bulunmalı).
 import { t } from "../i18n";
 import { useState } from "react";
 import { sound, useSoundSettings } from "../audio";
@@ -8,7 +7,6 @@ import { useBack } from "../back";
 import { CAN_BUZZ } from "../haptics";
 import { IS_NATIVE } from "../native";
 import { DEMO } from "../edition";
-import { restore } from "../unlock";
 
 const ICONS: Record<"music" | "sfx" | "crowd" | "vibe", JSX.Element> = {
   music: <><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="6.5" cy="17" r="2.6" fill="currentColor" /><circle cx="16.5" cy="15" r="2.6" fill="currentColor" /></>,
@@ -31,32 +29,20 @@ function Toggle({ k, label }: { k: keyof typeof ICONS; label: string }) {
 export default function Settings({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [privacy, setPrivacy] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
   const app = IS_NATIVE && !DEMO;
   useBack(open && !privacy, () => setOpen(false));
   useBack(privacy, () => setPrivacy(false));
 
-  const doRestore = async () => {
-    if (busy) return;
-    sound.sfx("tap");
-    setBusy(true);
-    setNote("");
-    const ok = await restore();
-    setBusy(false);
-    setNote(ok ? t("ui.Settings.restored") : t("ui.Screens.Unlock.none"));
-  };
-
   return (
     <>
-      <button className={`set-btn ${className ?? ""}`} onClick={() => { sound.unlock(); sound.sfx("tap"); setNote(""); setOpen(true); }} aria-label={t("ui.Settings.title")}>
+      <button className={`set-btn ${className ?? ""}`} onClick={() => { sound.unlock(); sound.sfx("tap"); setOpen(true); }} aria-label={t("ui.Settings.title")}>
         {/* çark */}
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
           <path fill="currentColor" fillRule="evenodd" d="M10.3 2h3.4l.5 2.6a8 8 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.7a8 8 0 0 1 0 2.2l2 1.7-1.7 2.9-2.5-.9a8 8 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a8 8 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9a8 8 0 0 1 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" />
         </svg>
       </button>
       {open && (
-        <div className="ask-wrap" onClick={() => !busy && setOpen(false)}>
+        <div className="ask-wrap" onClick={() => setOpen(false)}>
           <div className="ask paper settings" onClick={(e) => e.stopPropagation()}>
             <div className="paper-head">{t("ui.Settings.title")}</div>
             <div className="set-snds">
@@ -69,11 +55,9 @@ export default function Settings({ className }: { className?: string }) {
                 <Toggle k="vibe" label={t("ui.SoundButton.SoundButton.5")} />
               </div>
             )}
-            {app && <button className="set-row" disabled={busy} onClick={doRestore}>{t("ui.Settings.restore")}</button>}
-            {note && <p className="set-note">{note}</p>}
             {app && <button className="set-row" onClick={() => { sound.sfx("tap"); setPrivacy(true); }}>{t("ui.Settings.privacy")}</button>}
             <div className="ask-row end">
-              <button className="link-btn dark" disabled={busy} onClick={() => setOpen(false)}>{t("ui.Settings.close")}</button>
+              <button className="link-btn dark" onClick={() => setOpen(false)}>{t("ui.Settings.close")}</button>
             </div>
           </div>
         </div>

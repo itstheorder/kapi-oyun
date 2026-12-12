@@ -34,7 +34,7 @@ Moda'daki küçük bir bardan Bebek'te bir lounge'a, Maslak'ta eski bir fabrikad
 - Müdavimlerin kendi hikayeleri var. Kimi geri çevirdiğini unutmazlar.
 - Kayıt otomatik, kaldığın geceden devam edersin
 
-İlk mekan Arka Soda ücretsiz. Hikayenin devamı tek seferlik satın alımla açılır. Abonelik yok, reklam yok. İnternet gerekmez.
+Tamamen ücretsiz. Reklam yok, uygulama içi satın alma yok. İnternet gerekmez.
 
 **Yenilikler (ilk sürüm)**: İlk sürüm.
 
@@ -72,7 +72,7 @@ FEATURES
 - Regulars have their own stories and remember who turned them away
 - Autosave, continue from the night you left
 
-The first venue, Arka Soda, is free. Unlock the rest of the story with a single one-time purchase. No subscriptions, no ads. No internet needed.
+Completely free. No ads, no in-app purchases. No internet needed.
 
 Language: Turkish only for now.
 
@@ -80,7 +80,7 @@ Language: Turkish only for now.
 - Gizlilik politikası adresi: https://kapi-oyun.vercel.app/gizlilik.html (uygulamada da var: Ayarlar > Gizlilik politikası)
 - Destek adresi: https://kapi-oyun.vercel.app/destek.html (iletişim: itstheordergames@gmail.com)
 - Telif: © 2026 (adın soyadın)
-- Kategori: Oyunlar > Macera. Fiyat: Ücretsiz. Uygulama içi satın alım: `tam_oyun`, tüketilmeyen, 4,99 TL.
+- Kategori: Oyunlar > Macera. Fiyat: Ücretsiz. Uygulama içi satın alma ve reklam yok (Emir kararı, 12 Aralık 2026).
 - Web oyunu kapansa da `gizlilik.html` ve `destek.html` yayında kalmalı. Mağazalar bu adresleri kontrol eder; açılmazsa güncelleme reddedilir.
 
 ## Yaş sınırı
@@ -111,20 +111,19 @@ Sonuç: **16+** (sık "Mature or Suggestive Themes" yüzünden). "Seyrek" deseyd
   - Violence: Hayır. Fear: Hayır. Sexuality: Hayır. Language: Hayır. Crude humor: Hayır.
   - Controlled substances: Evet, alkol/tütün/uyuşturucuya **atıf** var (kullanım gösterilmiyor, teşvik yok).
   - Gambling: Hayır (gerçek ya da sanal kumar yok).
-  - Users interact / share info / share location: Hayır. Digital purchases: Evet. Ads: Hayır.
+  - Users interact / share info / share location: Hayır. Digital purchases: Hayır. Ads: Hayır.
   - Beklenen sonuç: PEGI 12, ESRB Teen, USK 12, IARC 12+ civarı.
 - Target audience: **16-17 ve 18+**. 13 altını seçme: Aileler politikası ve ek kurallar devreye girer.
 - Ads: Hayır. App access: Kısıtlama yok (hesap yok). Data safety: Veri toplanmıyor, veri paylaşılmıyor. Account deletion: hesap yok.
 
 ## Gizlilik etiketi
-- App Store App Privacy: "Data Not Collected". Satın almayı Apple işler, uygulama veri almaz.
+- App Store App Privacy: "Data Not Collected". Uygulama hiçbir veri almaz.
 - Google Play Data safety: "No data collected", "No data shared". Şifreleme sorusu: veri yok. Silme isteği: veri yok.
 
 ## İnceleme notu (App Review Information > Notes)
 ```
 Kapı is a story game played fully offline. No account or login is needed.
-The first venue (Arka Soda) is free. The rest of the story is unlocked by the non-consumable in-app purchase "tam_oyun".
-To test the purchase quickly: on the title screen tap the Settings button (top left). It shows the purchase button, "Satın alımları geri yükle" (Restore Purchases) and the privacy policy.
-The purchase screen also appears automatically after the last night of Arka Soda.
+The whole game is free. There are no in-app purchases and no ads.
+The privacy policy is in the app: Settings (gear, top left on the title screen) > Gizlilik politikası.
 The game is in Turkish.
 ```
