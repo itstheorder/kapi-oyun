@@ -124,6 +124,6 @@ Sonuç: **16+** (sık "Mature or Suggestive Themes" yüzünden). "Seyrek" deseyd
 ```
 Kapı is a story game played fully offline. No account or login is needed.
 The whole game is free. There are no in-app purchases and no ads.
-The privacy policy is in the app: Settings (gear, top left on the title screen) > Gizlilik politikası.
+The privacy policy is in the app: Settings (gear icon, top right on the title screen) > Gizlilik politikası.
 The game is in Turkish.
 ```
