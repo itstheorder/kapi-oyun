@@ -17,6 +17,7 @@ import { DEMO } from "./edition";
 import { App as CapApp } from "@capacitor/app";
 import { IS_NATIVE } from "./native";
 import { closeTop, useBack } from "./back";
+import { askReview, shouldAskReview } from "./review";
 import type { NightResult, VenueKey } from "./game/types";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -62,6 +63,13 @@ export default function App() {
   // müzik ve uğultu sadece kapıda
   useEffect(() => {
     sound.setVenue(phase.k === "night" ? phase.venue : phase.k === "title" ? "title" : null);
+  }, [phase]);
+
+  // Arka Soda 2. gecenin özetinde mağaza puanlama penceresi (sadece uygulama, bir kez)
+  useEffect(() => {
+    if (phase.k !== "summary" || !shouldAskReview(phase.venue, phase.n, phase.extra)) return;
+    const id = setTimeout(askReview, 1500);
+    return () => clearTimeout(id);
   }, [phase]);
 
   function go(next: Phase) {
