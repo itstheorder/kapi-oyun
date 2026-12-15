@@ -54,5 +54,5 @@ Oyun iki mağazada da tamamen **ücretsiz**: uygulama içi satın alma ve reklam
 
 ## Mağazaya gönderme (hesaplar açılınca)
 - iOS: Xcode > Product > Archive > Distribute App > App Store Connect. Her yeni yüklemede Build numarası (`CURRENT_PROJECT_VERSION`) bir artar.
-- Android: Build > Generate Signed App Bundle (.aab). İmza anahtarını (keystore) ve şifresini kaybetme, güvenli yerde yedekle. Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artar.
+- Android (Play Store paketi, .aab): yükleme anahtarı `kapi-upload.jks`, bilgileri `android/keystore.properties` dosyasında (git'e girmez; şablon: `storeFile=...`, `storePassword=...`, `keyAlias=kapi-upload`, `keyPassword=...`). Dosya varsa `npm run app && cd android && ./gradlew bundleRelease` imzalı paketi `android/app/build/outputs/bundle/release/app-release.aab` olarak üretir. Anahtarı ve şifresini kaybetme; kaybolursa Play Console'dan yükleme anahtarı sıfırlama istenir (uygulamanın asıl imzasını Google tutar). Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artar.
 - Mağaza metinleri, yaş sınırı cevapları, gizlilik etiketi ve inceleme notu: `store/metinler.md`. Gizlilik sayfası: `public/gizlilik.html` (kapi-oyun.vercel.app/gizlilik.html), destek sayfası: `public/destek.html`. Web oyunu kapansa da bu iki sayfa yayında kalmalı.
