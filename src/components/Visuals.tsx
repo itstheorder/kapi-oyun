@@ -57,7 +57,7 @@ export default function SceneVisual({ v, defne, name, talkLook, time, callKey, t
           <div className="v-file-tab">{t("ui.Visuals.SceneVisual.11")}</div>
           <div className="v-file-body">
             <div>{t("ui.Visuals.SceneVisual.12")}</div>
-            <div>{t("ui.Visuals.SceneVisual.13")}{name}{t("ui.Visuals.SceneVisual.14")}</div>
+            <div>{t("ui.Visuals.SceneVisual.13")}</div>
             <div>{t("ui.Visuals.SceneVisual.15")}</div>
             <div>{t("ui.Visuals.SceneVisual.16")}</div>
             <div className="v-file-stamp">{t("ui.Visuals.pending")}</div>
