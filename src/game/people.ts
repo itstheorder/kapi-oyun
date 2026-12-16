@@ -10,10 +10,12 @@ export const HAIRS = ["#1d1a1f", "#3b2a20", "#6b4428", "#b9772f", "#d9b05a", "#a
 export const OUTFITS = ["#e04f3c", "#2f8f83", "#f2b134", "#3c5fa8", "#8e4fa0", "#2a2a33", "#f0eadc", "#d96a9a", "#4b7d3a", "#ef7f2e"];
 const LIPS = ["#c2304a", "#a8325e", "#d4505a", "#8a2a3c"];
 
-// hikaye karakterlerinin adları rastgele kalabalıkta çıkmasın (Selin, Mert, Kaan, Cem, Arda, Ozan, Volkan; Erdem, Koç, Aksoy)
-const F_NAMES = ["Elif", "Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "Ezgi", "Damla", "Gizem", "Pınar", "Seda", "Gül", "Ayça", "Derin", "Aslı", "Tuğçe", "Ebru", "Sena", "Yasemin"];
-const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Berk", "Onur", "Serkan", "Barış", "Tolga", "Umut", "Eren", "Oğuz", "Yiğit", "Koray", "Kutay", "Hakan", "Murat", "Efe", "Doruk", "Batu"];
-export const SURNAMES = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Aydın", "Öztürk", "Arslan", "Doğan", "Kılıç", "Aslan", "Ateş", "Kurt", "Özdemir", "Polat", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz"];
+// Kalabalığın adları birbirine benzemesin diye: baş harfleri ve sesleri dağınık, birbirinin içinde geçmeyen
+// (Arslan/Aslan, Demir/Özdemir, Emre/Eren gibi) adlar. Hikaye karakterlerinin adları ve soyadları burada yok
+// (Kerem, Selim, Murat, Hakan, Tolga, Defne, Leyla...; Kaya, Arslan, Polat, Erdem, Koç, Aksoy, Ünal...).
+const F_NAMES = ["Zeynep", "Merve", "Nehir", "Ceren", "Buse", "İrem", "Damla", "Gizem", "Pınar", "Seda", "Ayça", "Aslı", "Tuğçe", "Ebru", "Yasemin", "Elif", "Hande", "Bahar", "Çağla", "Dilara", "Feride", "Gamze", "Işıl", "Jale", "Lale", "Meltem", "Neslihan", "Özge", "Petek", "Rana", "Şule", "Tülin", "Ülkü", "Vildan", "Yonca", "Zuhal", "Sibel", "Figen", "Hülya", "Oya"];
+const M_NAMES = ["Emre", "Burak", "Tuna", "Alp", "Onur", "Serkan", "Barış", "Umut", "Oğuz", "Yiğit", "Koray", "Efe", "Doruk", "Batu", "Bora", "Cihan", "Çağan", "Ferhat", "Gökhan", "Halil", "İlker", "Kemal", "Levent", "Metin", "Necati", "Rüzgar", "Selçuk", "Taylan", "Ufuk", "Vedat", "Yavuz", "Zafer", "Ercan", "Cenk", "Erol", "Ümit", "Şenol", "Nail", "Göktuğ", "İsmail"];
+export const SURNAMES = ["Yılmaz", "Demir", "Şahin", "Çelik", "Aydın", "Öztürk", "Doğan", "Kılıç", "Ateş", "Kurt", "Uçar", "Tekin", "Güneş", "Karaca", "Bulut", "Korkmaz", "Acar", "Balcı", "Cengiz", "Duman", "Fidan", "Işık", "Keskin", "Mutlu", "Oral", "Toprak", "Yazıcı", "Varol", "Zengin", "Sönmez", "Altun", "Ekinci", "Kalkan", "Bilgin", "Turan", "Akbaş", "Özkan", "Pehlivan", "Gümüş", "Şimşek"];
 
 const F_HAIR: HairStyle[] = ["uzun", "uzun", "dalgali", "kakul", "topuz", "atkuyrugu", "kesik", "kesik", "afro", "orgu", "pixie", "uzun", "kivircikuzun", "yantaraf"];
 const M_HAIR: HairStyle[] = ["kisa", "kisa", "kazinmis", "yanayatik", "kivircik", "dazlak", "ibik", "kisa", "kabarik", "ortaayrik", "erkektopuz", "kabarik", "geritarama", "kirpi", "yanayrik"];
@@ -84,8 +86,33 @@ export function randomLook(r: Rng, gender: Gender, age: number, extra: Partial<L
   }, age), ...extra };
 }
 
+// Bir gecede aynı ad ya da aynı soyad iki kez çıkmasın (kapıda "Elif Arslan, Emre Arslan, Elif Polat" karışıyordu).
+// Çekiliş sayısı aynı kalır (ad ve soyad için birer çekiliş), alınmışsa listede sıradaki boş ada geçilir;
+// böylece gecenin kalabalığı, görünüşleri, kuralları ve kasası değişmez, yalnız adlar ayrışır.
+// Kayıtta kalabalığın adı tutulmaz (gece her açılışta aynı tohumdan yeniden kurulur), kayıtlar etkilenmez.
+const used = { k: new Set<string>(), e: new Set<string>(), s: new Set<string>() };
+export function resetNames() {
+  used.k.clear();
+  used.e.clear();
+  used.s.clear();
+}
+function freeFrom(arr: readonly string[], i: number, taken: Set<string>) {
+  // havuz biterse (çok kalabalık gece) baştan, tekrarlı olarak devam eder
+  if (taken.size >= arr.length) taken.clear();
+  for (let k = 0; k < arr.length; k++) {
+    const v = arr[(i + k) % arr.length];
+    if (!taken.has(v)) {
+      taken.add(v);
+      return v;
+    }
+  }
+  return arr[i];
+}
 export function randomName(r: Rng, g: Gender) {
-  return `${r.pick(g === "k" ? F_NAMES : M_NAMES)} ${r.pick(SURNAMES)}`;
+  const pool = g === "k" ? F_NAMES : M_NAMES;
+  const fi = Math.floor(r.next() * pool.length);
+  const si = Math.floor(r.next() * SURNAMES.length);
+  return `${freeFrom(pool, fi, used[g])} ${freeFrom(SURNAMES, si, used.s)}`;
 }
 
 function pad(n: number) {
