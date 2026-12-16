@@ -15,3 +15,15 @@ describe("üst arama", () => {
     expect(all.some((m) => m.weapon && m.look.gender === "e")).toBe(true);
   });
 });
+
+// kapıda adlar karışmasın: bir gecede iki farklı kişi aynı adı taşımaz
+describe("adlar ayrışır", () => {
+  it("bir gecede aynı ad iki farklı kişide çıkmaz", () => {
+    for (const v of ["arkasoda", "loca", "bortie", "klinik"] as VenueKey[])
+      for (const n of [1, 2, 3, 4, 5, 6]) {
+        const names = [...new Set(buildNight(v, n, "Test").parties.flatMap((p) => p.members.map((m) => m.name)))];
+        const firsts = names.map((x) => x.split(" ")[0]);
+        expect(firsts.filter((f, i) => firsts.indexOf(f) !== i), `${v}-${n}`).toEqual([]);
+      }
+  });
+});

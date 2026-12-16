@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import { makeRng, type Rng } from "./rng";
-import { makePerson, makeCard, randomLook, randomName, asWoman, SURNAMES, type PersonOpts } from "./people";
+import { makePerson, makeCard, randomLook, randomName, resetNames, asWoman, type PersonOpts } from "./people";
 import { CAST, familyLook } from "./cast";
 import type { NightConfig, Party, Person, Look, VenueKey, BlackEntry, Features, Outfit, Gender, MemberCard, IdCard } from "./types";
 import { gtext } from "./gender";
@@ -208,6 +208,7 @@ function base(venue: VenueKey, n: number, date: string, cap: number, parties: Pa
 
 // ================= ARKA SODA =================
 export function buildArka(n: number, name: string, flags: Flags = {}): NightConfig {
+  resetNames();
   const r = makeRng(n * 7919 + 13);
   const tamer = (e: Partial<Person> = {}) => npc.tamer(r, e);
   const prof = (e: Partial<Person> = {}) => npc.prof(r, e);
@@ -360,6 +361,7 @@ function locaNight(n: number, date: string, cap: number, parties: Party[], r: Rn
 }
 
 export function buildLoca(n: number, name: string, flags: Flags = {}): NightConfig {
+  resetNames();
   const r = makeRng(n * 104729 + 77);
   const o: FillOpts = { group: true, search: true, risk: 0.2, formal: true, bribe: 0.35, forged: true };
   const BL = locaBlacklist();
@@ -496,6 +498,7 @@ function bortieNight(n: number, date: string, cap: number, parties: Party[], r: 
 const kerem = (r: Rng) => cast(r, CAST.kerem, "Kerem Tan", 48, { spend: 0, vibe: 2, items: [t("nights.cast.1"), t("nights.kerem.1"), t("nights.kerem.2")] });
 
 export function buildBortie(n: number, name: string, flags: Flags = {}): NightConfig {
+  resetNames();
   const r = makeRng(n * 15485863 + 5);
   const o: FillOpts = { group: true, search: true, risk: 0.24, formal: true, bribe: 0.35, forged: true, spendMul: 1.3 };
   const BL = BORTIE_BL();
@@ -647,6 +650,7 @@ function klinikNight(n: number, date: string, cap: number, parties: Party[], r: 
 }
 
 export function buildKlinik(n: number, name: string, flags: Flags = {}, player?: Look): NightConfig {
+  resetNames();
   const r = makeRng(n * 32452843 + 11);
   const o: FillOpts = { group: true, search: true, risk: 0.22, formal: true, bribe: 0.3, forged: true, spendMul: 1.8 };
   const prof = (extra: Partial<Person> = {}) => {
@@ -726,6 +730,7 @@ export function buildKlinik(n: number, name: string, flags: Flags = {}, player?:
 
 // ================= EKSTRA VARDİYA =================
 export function buildExtra(venue: VenueKey, k: number, name: string): NightConfig {
+  resetNames();
   const r = makeRng(k * 31337 + (venue === "loca" ? 9 : venue === "bortie" ? 17 : 3));
   const formal = venue !== "arkasoda";
   const o: FillOpts = { group: true, search: true, risk: 0.22, formal, bribe: 0.35, forged: true, spendMul: venue === "bortie" ? 1.3 : undefined };
@@ -999,10 +1004,8 @@ function addDocClues(cfg: NightConfig) {
 // ================= KLİNİK'İN ÜNLÜ MİSAFİRLERİ =================
 // Olayları yok, sadece kendilerini anlatırlar. Temiz bir kalabalık grubunun yerine geçerler;
 // kişi sayısı ve harcama aynı kalır (yanlarına sessiz eşlik eden gelir), kurallara uyarlar.
-const KLINIK_SUR = (() => {
-  const r = makeRng(7717);
-  return { ajda: r.pick(SURNAMES), ali: r.pick(SURNAMES.filter((x) => x !== "Ünal")) };
-})();
+// soyadları sabit: kalabalığın ad listesi değişse de ünlüler aynı kalır
+const KLINIK_SUR = { ajda: "Arslan", ali: "Yıldız" };
 
 // üye kartı dahil tüm kurallara uyan, adı hikayede geçmeyen, yerine başkası konmamış sıradan bir grup
 const STORY_NAMES = ["Kerem Tan", "Haluk Bayrak", "Orhan Sezer", "Selim Gür", "Öner Tüter", "Nazlı Aral", "Mesut Aral", "Leyla Önal", "Can Erdoğan", "Murat Kaya", "Ayhan Vural"];
