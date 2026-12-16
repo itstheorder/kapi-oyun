@@ -11,7 +11,7 @@ import { DEMO } from "./edition";
 import type { Phase } from "./game/flow";
 
 // PostHog proje anahtarı: herkese açık, sadece veri göndermeye yarar (panel okunamaz). Boşsa hiçbir şey gönderilmez.
-export const POSTHOG_KEY = "";
+export const POSTHOG_KEY = "phc_wB3UtGJohKXzfATdWmfakq4m6GtyhH7LWb5dWh96zKmW";
 const HOST = "https://eu.i.posthog.com";
 
 export const ID_KEY = "kapi-anon-id";
