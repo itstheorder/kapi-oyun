@@ -154,7 +154,9 @@ export function startAnalytics() {
   if (started || !canSend()) return;
   started = true;
   sessionStart = Date.now();
-  track("oturum_basladi");
+  // arka planda açılan sekme görünür olunca oturum başlar (aşağıda)
+  let visible = document.visibilityState !== "hidden";
+  if (visible) track("oturum_basladi");
   if (IS_NATIVE) {
     void CapApp.getInfo()
       .then((i) => (version = `${i.version} (${i.build})`))
@@ -163,10 +165,14 @@ export function startAnalytics() {
   // uygulama arka plana geçince ekranın ve oturumun süresi kapanır; dönünce yeniden başlar
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+      if (!visible) return;
+      visible = false;
       closeScreen();
       track("oturum_bitti", { sure_sn: Math.min(6 * 3600, Math.round((Date.now() - sessionStart) / 1000)) });
       flush();
     } else {
+      if (visible) return;
+      visible = true;
       sessionStart = Date.now();
       if (cur) cur = { ...cur, t: Date.now() };
       track("oturum_basladi");
