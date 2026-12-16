@@ -7,6 +7,7 @@ import { useBack } from "../back";
 import { CAN_BUZZ } from "../haptics";
 import { IS_NATIVE } from "../native";
 import { DEMO } from "../edition";
+import { isOff, setOff } from "../analytics";
 
 const ICONS: Record<"music" | "sfx" | "crowd" | "vibe", JSX.Element> = {
   music: <><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="6.5" cy="17" r="2.6" fill="currentColor" /><circle cx="16.5" cy="15" r="2.6" fill="currentColor" /></>,
@@ -30,6 +31,7 @@ export default function Settings({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const app = IS_NATIVE && !DEMO;
+  const [statsOn, setStatsOn] = useState(() => !isOff());
   useBack(open && !privacy, () => setOpen(false));
   useBack(privacy, () => setPrivacy(false));
 
@@ -55,6 +57,9 @@ export default function Settings({ className }: { className?: string }) {
                 <Toggle k="vibe" label={t("ui.SoundButton.SoundButton.5")} />
               </div>
             )}
+            <button className="set-row" aria-pressed={statsOn} onClick={() => { sound.sfx("tap"); setOff(statsOn); setStatsOn(!statsOn); }}>
+              {t("ui.Settings.stats")}: {statsOn ? t("ui.Settings.on") : t("ui.Settings.off")}
+            </button>
             {app && <button className="set-row" onClick={() => { sound.sfx("tap"); setPrivacy(true); }}>{t("ui.Settings.privacy")}</button>}
             <div className="ask-row end">
               <button className="link-btn dark" onClick={() => setOpen(false)}>{t("ui.Settings.close")}</button>

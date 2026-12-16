@@ -114,15 +114,23 @@ Sonuç: **16+** (sık "Mature or Suggestive Themes" yüzünden). "Seyrek" deseyd
   - Users interact / share info / share location: Hayır. Digital purchases: Hayır. Ads: Hayır.
   - Beklenen sonuç: PEGI 12, ESRB Teen, USK 12, IARC 12+ civarı.
 - Target audience: **16-17 ve 18+**. 13 altını seçme: Aileler politikası ve ek kurallar devreye girer.
-- Ads: Hayır. App access: Kısıtlama yok (hesap yok). Data safety: Veri toplanmıyor, veri paylaşılmıyor. Account deletion: hesap yok.
+- Ads: Hayır. App access: Kısıtlama yok (hesap yok). Data safety: aşağıdaki "Gizlilik etiketi" bölümü. Account deletion: hesap yok.
 
 ## Gizlilik etiketi
-- App Store App Privacy: "Data Not Collected". Uygulama hiçbir veri almaz.
-- Google Play Data safety: "No data collected", "No data shared". Şifreleme sorusu: veri yok. Silme isteği: veri yok.
+Oyun anonim kullanım istatistiği gönderir (src/analytics.ts, PostHog EU): ekran ve süreler, gece sonuçları, ekstra vardiya, hikaye seçimleri, platform ve sürüm. Kimlik: cihazda üretilen rastgele numara. Ad, kayıt, IP, konum, reklam kimliği yok. Ayarlar'dan kapatılabilir.
+- App Store App Privacy (1.0.4'ten itibaren; eskiden "Data Not Collected"):
+  - Usage Data > Product Interaction: Analytics. Linked to you: No. Tracking: No.
+  - Identifiers > Device ID: Analytics. Linked to you: No. Tracking: No.
+  - ATT izin penceresi gerekmez (takip yok). ios/App/App/PrivacyInfo.xcprivacy ile aynı.
+- Google Play Data safety:
+  - Data collected: Yes. Data shared: No. Encrypted in transit: Yes. Users can request deletion: No (veri kimseye bağlanamıyor; Ayarlar'dan kapatılabilir).
+  - App activity > App interactions: Collected, not shared, optional (kullanıcı kapatabilir), purpose Analytics.
+  - Device or other IDs: Collected, not shared, optional, purpose Analytics.
 
 ## İnceleme notu (App Review Information > Notes)
 ```
 Kapı is a story game played fully offline. No account or login is needed.
+It sends anonymous usage statistics (screens, night results) with a random install ID; no tracking, no advertising ID. It can be turned off in Settings.
 The whole game is free. There are no in-app purchases and no ads.
 The privacy policy is in the app: Settings (gear icon, top right on the title screen) > Gizlilik politikası.
 The game is in Turkish.
