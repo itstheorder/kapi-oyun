@@ -19,6 +19,7 @@ import { IS_NATIVE } from "./native";
 import { closeTop, useBack } from "./back";
 import { askReview, shouldAskReview } from "./review";
 import type { NightResult, VenueKey } from "./game/types";
+import { extraShift, screen, startAnalytics, track } from "./analytics";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 const runOf = (s: GameState): Run => ({ name: s.name, ext: s.ext, kasa: s.kasa, rep: s.rep, flags: s.flags, paid: s.paid, gear: s.gear, debts: s.debts, repaid: s.repaid });
@@ -59,6 +60,10 @@ export default function App() {
   useEffect(() => {
     if (live) writeSave(g);
   }, [g, live]);
+
+  // oyuncu paneli (anonim): hangi ekranda ne kadar kalındı
+  useEffect(() => startAnalytics(), []);
+  useEffect(() => screen(phase), [phase]);
 
   // müzik ve uğultu sadece kapıda
   useEffect(() => {
@@ -106,6 +111,10 @@ export default function App() {
     // ilk gece bittiyse bir sonraki yeni oyunda giriş atlanabilir
     try { localStorage.setItem(PLAYED_KEY, "1"); } catch { /* depolama kapalı */ }
     const cut = phase.venue === "klinik" ? Math.min(g.debts.kerem, Math.round(r.wage / 2)) : 0;
+    track("gece_bitti", {
+      mekan: phase.venue, gece: phase.n, ekstra: phase.extra, kasa: r.revenue - fines, itibar: r.repDelta,
+      iceri: r.admittedCount, hata: r.wrong, kacan: r.missed, ihlal: r.violations.length, olay: r.incidents, rusvet: r.bribes ?? 0,
+    });
     // gecenin sonucu kayıt noktasıyla aynı anda yazılır, gece iki kez sayılmaz
     upd((s) => ({
       kasa: s.kasa + r.revenue - fines,
@@ -157,6 +166,7 @@ export default function App() {
   }
 
   function choose(id: string, opt: ChoiceOption) {
+    track("secim", { sahne: id, secim: opt.key });
     setG((s) => applyChoice(s, id, opt));
     addClues(choiceClues(id, opt.key));
   }
@@ -180,6 +190,7 @@ export default function App() {
     } else if (p.k === "gate") {
       upd(() => ({ cp: { at: "gate", venue: p.venue } }));
     } else if (p.k === "end") {
+      track("oyun_bitti", { son: g.flags.son ?? null });
       const last = DEMO ? VENUES.arkasoda : VENUES.klinik;
       upd((s) => ({
         history: s.history.some((x) => x.title === last.title) ? s.history : [...s.history, { title: last.title, kasa: s.kasa, rep: s.rep, nights: last.nights + (DEMO ? s.ext : 0) }],
@@ -191,6 +202,7 @@ export default function App() {
 
   function resume(s: SaveData) {
     const { v: _v, savedAt: _t, ...state } = s;
+    track("devam", { kayit: checkpointLabel(s.cp) });
     setG(state);
     setLive(true);
     setNbSeen(s.clues.length);
@@ -212,6 +224,7 @@ export default function App() {
     sound.sfx("page");
     setNbSeen(g.clues.length);
     setNbOpen(true);
+    track("defter", { ipucu: g.clues.length });
   };
   const fresh = g.clues.length > nbSeen;
   const label = (p: { n: number; extra: number; venue: VenueKey }) =>
@@ -242,6 +255,7 @@ export default function App() {
               onDone={(l) => {
                 // yeni oyun burada başlar, eski kayıt bu noktada üzerine yazılır
                 setG(newGame(pendingName, Math.max(0, PLAYER_LOOKS.indexOf(l))));
+                track("yeni_oyun");
                 setLive(true);
                 setNbSeen(0);
                 setRun((x) => x + 1);
@@ -314,6 +328,7 @@ export default function App() {
                 const k = g.ext + 1;
                 const venue = phase.venue;
                 upd(() => ({ ext: k, cp: { at: "night", venue, n: 0, extra: k } }));
+                extraShift(venue, k);
                 go({ k: "night", venue, n: 0, extra: k });
               }}
             />
