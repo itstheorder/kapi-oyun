@@ -118,7 +118,7 @@ Sonuç: **16+** (sık "Mature or Suggestive Themes" yüzünden). "Seyrek" deseyd
 
 ## Gizlilik etiketi
 Oyun anonim kullanım istatistiği gönderir (src/analytics.ts, PostHog EU): ekran ve süreler, gece sonuçları, ekstra vardiya, hikaye seçimleri, platform ve sürüm. Kimlik: cihazda üretilen rastgele numara. Ad, kayıt, IP, konum, reklam kimliği yok. Ayarlar'dan kapatılabilir.
-- App Store App Privacy (1.0.4'ten itibaren; eskiden "Data Not Collected"):
+- App Store App Privacy (1.0.3 build 5'ten itibaren; eskiden "Data Not Collected"):
   - Usage Data > Product Interaction: Analytics. Linked to you: No. Tracking: No.
   - Identifiers > Device ID: Analytics. Linked to you: No. Tracking: No.
   - ATT izin penceresi gerekmez (takip yok). ios/App/App/PrivacyInfo.xcprivacy ile aynı.
